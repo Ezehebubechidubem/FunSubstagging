@@ -18,9 +18,7 @@ const { createAdminRouter } = require("./admin");
 const { createIacafeGateway } = require("./services/vtuGateway");
 const { createMySubWalletGateway } = require("./services/mySubWalletGateway");
 const { createVtuProviderManager } = require("./services/vtuProviderManager");
-const { createProviderDebugLogger, redactText } = require("./services/providerDebugLogger");
 const { extractProviderArray } = require("./services/providerResponseParser");
-const { loadDataPlanCatalogues } = require("./services/dataPlanCatalogueLoader");
 const createReferralModule =
   require("./fera");
 const {
@@ -33,7 +31,6 @@ normalizeBettingServiceId
 } = require('./markup');
 
 const app = express();
-const providerDebugLogger = createProviderDebugLogger();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
@@ -43,22 +40,14 @@ const envNumber = (value, fallback) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-function safeProviderOrigin(value) {
-  try {
-    return new URL(String(value || "")).origin;
-  } catch (_) {
-    return null;
-  }
-}
-
 function safeProviderErrorSummary(err) {
   const body = err?.response?.data || {};
   return {
-    message: redactText(err?.message || "Provider request failed", 240),
+    message: String(err?.message || "Provider request failed").slice(0, 240),
     status: Number(err?.response?.status || 0) || null,
-    code: redactText(err?.code || "", 80) || null,
-    providerCode: redactText(body?.error?.code || body?.code || "", 100) || null,
-    providerMessage: redactText(body?.error?.message || body?.message || "", 240) || null,
+    code: String(err?.code || "").slice(0, 80) || null,
+    providerCode: String(body?.error?.code || body?.code || "").slice(0, 100) || null,
+    providerMessage: String(body?.error?.message || body?.message || "").slice(0, 240) || null,
   };
 }
 
@@ -66,7 +55,6 @@ const iacafe = createIacafeGateway({
   baseURL: process.env.IACAFE_BASE_URL,
   apiKey: process.env.IACAFE_API_KEY,
   authType: process.env.IACAFE_AUTH_TYPE || "bearer",
-  debugLogger: providerDebugLogger,
 });
 
 const cloudinary =
@@ -142,11 +130,7 @@ app.use(helmet({
     }
   }
 }));
-app.use(cors({
-  origin: FRONTEND_URL === "*" ? true : FRONTEND_URL,
-  credentials: true,
-  exposedHeaders: ["X-FUNSUB-Request-ID"],
-}));
+app.use(cors({ origin: FRONTEND_URL === '*' ? true : FRONTEND_URL, credentials: true }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(UPLOAD_ROOT));
 
@@ -169,10 +153,6 @@ app.use(
   })
 );
 
-// Trace provider switching, service catalogue requests and VTU purchases.
-// Only metadata is logged; credentials, tokens, PINs and customer input are excluded.
-app.use(providerDebugLogger.requestMiddleware);
-
 // Use the same DATABASE_URL environment variable as the original live FUNSUB backend.
 // Keep all provider credentials in the backend host environment; never place them in frontend files.
 const DATABASE_CONNECTION_STRING = process.env.DATABASE_URL;
@@ -189,14 +169,12 @@ const mySubWallet = createMySubWalletGateway({
   apiKey: process.env.MYSUBWALLET_API_KEY,
   baseURL: process.env.MYSUBWALLET_BASE_URL || "https://api.mysubwallet.ng/api",
   timeout: envNumber(process.env.MYSUBWALLET_TIMEOUT_MS, 30000),
-  debugLogger: providerDebugLogger,
 });
 
 const vtuProviderManager = createVtuProviderManager({
   pool,
   iacafe,
   mysubwallet: mySubWallet,
-  debugLogger: providerDebugLogger,
 });
 const referralModule =
   createReferralModule({
@@ -430,7 +408,6 @@ const {
   respondError,
   addNotification,
   vtuProviderManager,
-  providerDebugLogger,
   providerStatus: {
     iacafe: Boolean(process.env.IACAFE_API_KEY && process.env.IACAFE_BASE_URL),
     mysubwallet: mySubWallet.isConfigured(),
@@ -2223,12 +2200,7 @@ async function processServicePayment(req, res, serviceType, serviceName) {
       });
     }
 
-    providerDebugLogger.log('provider.purchase.response_received', {
-      service: normalizedServiceType,
-      provider: providerName,
-      providerResponse: providerDebugLogger.summarizePayload(providerResponse),
-      normalizedState: classifyProviderResponse(providerResponse),
-    });
+    console.log("PROVIDER RESPONSE:", JSON.stringify(providerResponse, null, 2));
 
     const providerState = classifyProviderResponse(providerResponse);
     const providerText = extractProviderText(providerResponse);
@@ -7284,6 +7256,7 @@ app.get('/api/wallet/balance', requireAuth, async (req, res) => {
 app.post('/api/wallet/fund/initiate', requireAuth, async (req, res) => {
   try {
     console.log('--- FUND INITIATE START ---');
+    console.log('REQ BODY:', req.body);
     console.log('USER ID:', req.user?.id);
 
     const requestedAmount = toNumber(req.body?.requested_amount ?? req.body?.amount, 0);
@@ -7334,10 +7307,11 @@ app.post('/api/wallet/fund/initiate', requireAuth, async (req, res) => {
       reference
     };
 
+    console.log('VIRTUAL ACCOUNT PAYLOAD:', virtualPayload);
 
     const virtualAccount = await flutterwaveCreateVirtualAccount(virtualPayload);
 
-    console.log('FLUTTERWAVE VIRTUAL ACCOUNT RESPONSE RECEIVED:', { success: Boolean(virtualAccount), hasData: Boolean(virtualAccount?.data) });
+    console.log('FLUTTERWAVE VIRTUAL ACCOUNT RESPONSE:', virtualAccount);
 
     const accountNumber =
       virtualAccount?.account_number ||
@@ -7809,13 +7783,6 @@ function extractArray(payload) {
 /* BILLS / SERVICES */
 
 app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
-  const debugStartedAt = Date.now();
-  let debugServiceType = String(req.params.serviceType || '').toLowerCase();
-  let debugProvider = null;
-  providerDebugLogger.log('catalogue.request.started', {
-    service: debugServiceType,
-    queryParameterNames: Object.keys(req.query || {}).slice(0, 20),
-  });
   try {
     const serviceType = normalizeServiceType(req.params.serviceType);
 
@@ -7842,7 +7809,6 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
       const networkId = toNumber(req.query.network_id || req.query.networkId, 0) || null;
       const provider = req.query.provider || undefined;
       const activeProvider = await vtuProviderManager.getProviderName("data");
-      debugProvider = activeProvider;
 
       const explicitServiceId = String(
         req.query.service_id ||
@@ -7852,12 +7818,6 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
 
       const mappedServiceId = networkId ? getNetworkServiceId(networkId, activeProvider) : null;
       const service_id = explicitServiceId || mappedServiceId;
-      providerDebugLogger.log('catalogue.provider.selected', {
-        service: 'data',
-        provider: activeProvider,
-        networkId,
-        serviceId: service_id || null,
-      });
 
       if (!service_id) {
         return respondError(
@@ -7867,99 +7827,48 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
         );
       }
 
-      // AICAF exposes regular variations and budget-data through separate
-      // endpoints. Either catalogue may be temporarily unavailable while the
-      // other remains healthy, so load them independently and keep partial data.
-      // MySubWallet has no AICAF budget-data endpoint, so it only loads regular.
-      const dataCatalogueSources = await loadDataPlanCatalogues({
-        fetchRegular: () => vtuProviderManager.invoke("data", "getVariations", {
-          product: 'data',
-          service_id
-        }, activeProvider),
-        fetchBudget: activeProvider === "iacafe"
-          ? () => vtuProviderManager.invoke("data", "getBudgetPlans", {
-              network_id: networkId || undefined,
-              provider
-            }, activeProvider)
-          : undefined,
-        onFailure: ({ source, error }) => {
-          const event = source === 'regular'
-            ? 'catalogue.regular_plans.failed'
-            : 'catalogue.budget_plans.failed';
-          providerDebugLogger.logError(event, error, {
-            service: 'data',
-            provider: activeProvider,
-            networkId,
-            serviceId: service_id,
-            fallbackAvailable: activeProvider === 'iacafe',
-          });
-          console.error(
-            source === 'regular' ? 'REGULAR DATA PLANS ERROR:' : 'BUDGET DATA PLANS ERROR:',
-            safeProviderErrorSummary(error)
-          );
-        },
+      const regularRes = await vtuProviderManager.invoke("data", "getVariations", {
+        product: 'data',
+        service_id
+      }, activeProvider).catch((err) => {
+        console.error('REGULAR DATA PLANS ERROR:', safeProviderErrorSummary(err));
+        throw err;
       });
 
-      const regularRes = dataCatalogueSources.regularResponse;
-      const budgetRes = dataCatalogueSources.budgetResponse;
-
-      if (dataCatalogueSources.failures.length > 0) {
-        providerDebugLogger.log('catalogue.partial_success', {
-          service: 'data',
-          provider: activeProvider,
-          serviceId: service_id,
-          networkId,
-          failedSources: dataCatalogueSources.failures.map(({ source }) => source),
-          succeededSources: dataCatalogueSources.succeededSources,
-        });
-      }
+      const budgetRes = activeProvider === "iacafe"
+        ? await iacafe.getBudgetPlans({
+            network_id: networkId || undefined,
+            provider
+          }).catch((err) => {
+            console.error('BUDGET DATA PLANS ERROR:', safeProviderErrorSummary(err));
+            return null;
+          })
+        : { plans: [] };
 
       const regularPlansRaw = extractArray(regularRes);
       const budgetPlansRaw = extractArray(budgetRes);
 
-      const regularPlans = regularPlansRaw.map((plan) => {
-        const planId = plan.variation_id ?? plan.id ?? plan.code;
-        return {
-          id: planId,
-          name: plan.name ?? plan.variation_name ?? plan.data_plan ?? 'Data Plan',
-          rawPrice: Number(plan.reseller_price ?? plan.price ?? plan.amount ?? plan.rawPrice ?? 0),
-          availability: plan.availability ?? 'Available',
-          source: 'regular',
-          purchase_route: '/data',
-          purchase_key: planId,
-          meta: plan
-        };
-      });
+      const regularPlans = regularPlansRaw.map((plan) => ({
+        id: plan.variation_id ?? plan.id ?? plan.code,
+        name: plan.name ?? plan.variation_name ?? plan.data_plan ?? 'Data Plan',
+        rawPrice: Number(plan.reseller_price ?? plan.price ?? plan.amount ?? plan.rawPrice ?? 0),
+        availability: plan.availability ?? 'Available',
+        source: 'regular',
+        meta: plan
+      }));
 
-      const budgetPlans = budgetPlansRaw.map((plan) => {
-        const planId = plan.data_plan ?? plan.id ?? plan.code;
-        return {
-          id: planId,
-          name: plan.name ?? plan.data_plan ?? 'Data Plan',
-          rawPrice: Number(plan.api_user_price ?? plan.price ?? 0),
-          availability: plan.availability ?? 'Available',
-          source: 'budget-data',
-          purchase_route: '/budget-data',
-          purchase_key: planId,
-          meta: plan
-        };
-      });
+      const budgetPlans = budgetPlansRaw.map((plan) => ({
+        id: plan.data_plan ?? plan.id ?? plan.code,
+        name: plan.name ?? 'Data Plan',
+        rawPrice: Number(plan.api_user_price ?? plan.price ?? 0),
+        availability: plan.availability ?? 'Available',
+        source: 'budget-data',
+        meta: plan
+      }));
 
       const allPlans = [...regularPlans, ...budgetPlans].filter((plan) => {
         const available = String(plan.availability).toLowerCase() === 'available';
         return available || includeUnavailable;
-      });
-      providerDebugLogger.log('catalogue.plans.normalized', {
-        service: 'data',
-        provider: activeProvider,
-        networkId,
-        serviceId: service_id,
-        regularPlanCount: regularPlans.length,
-        budgetPlanCount: budgetPlans.length,
-        returnedPlanCount: allPlans.length,
-        includeUnavailable,
-        regularResponse: providerDebugLogger.summarizePayload(regularRes),
-        budgetResponse: budgetRes ? providerDebugLogger.summarizePayload(budgetRes) : { type: 'unavailable_or_failed' },
       });
 
       const withPricing = [];
@@ -7982,16 +7891,8 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
         });
       }
 
-      providerDebugLogger.log('catalogue.request.succeeded', {
-        service: 'data',
-        provider: activeProvider,
-        serviceId: service_id,
-        returnedPlanCount: withPricing.length,
-        durationMs: Date.now() - debugStartedAt,
-      });
       return respondOk(res, {
         serviceType: 'data',
-        provider: activeProvider,
         network_id: networkId,
         service_id,
         plans: withPricing
@@ -8011,14 +7912,9 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
         return respondError(res, 400, 'service_id is required for cable plans');
       }
 
-      const cableProvider = await vtuProviderManager.getProviderName("cable_tv");
-      debugProvider = cableProvider;
-      providerDebugLogger.log('catalogue.provider.selected', {
-        service: 'cable_tv', provider: cableProvider, serviceId: service_id,
-      });
       const cableRes = await vtuProviderManager.invoke("cable_tv", "getCablePlans", {
         service_id
-      }, cableProvider).catch((err) => {
+      }).catch((err) => {
         console.error('CABLE PLANS ERROR:', safeProviderErrorSummary(err));
         throw err;
       });
@@ -8039,11 +7935,6 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
           return available || includeUnavailable;
         });
 
-      providerDebugLogger.log('catalogue.plans.normalized', {
-        service: 'cable_tv', provider: cableProvider, serviceId: service_id,
-        returnedPlanCount: plans.length,
-        providerResponse: providerDebugLogger.summarizePayload(cableRes),
-      });
       const withPricing = [];
       for (const plan of plans) {
         const pricing = buildRolePricing('cable_tv', plan.rawPrice, req.user?.role, {
@@ -8064,13 +7955,8 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
         });
       }
 
-      providerDebugLogger.log('catalogue.request.succeeded', {
-        service: 'cable_tv', provider: cableProvider, serviceId: service_id,
-        returnedPlanCount: withPricing.length, durationMs: Date.now() - debugStartedAt,
-      });
       return respondOk(res, {
         serviceType: 'cable_tv',
-        provider: cableProvider,
         service_id,
         plans: withPricing
       }, 'Cable plans loaded');
@@ -8078,11 +7964,10 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
 
     // OTHER SERVICES: RETURN SUPPORTED OPTIONS
     const optionsProvider = await vtuProviderManager.getProviderName(serviceType);
-    debugProvider = optionsProvider;
-    providerDebugLogger.log('catalogue.provider.selected', {
-      service: serviceType, provider: optionsProvider,
+    const providersRes = await vtuProviderManager.invoke(serviceType, "getProviders", {}, optionsProvider).catch((err) => {
+      console.error('PROVIDERS ERROR:', safeProviderErrorSummary(err));
+      return null;
     });
-    const providersRes = await vtuProviderManager.invoke(serviceType, "getProviders", {}, optionsProvider);
 
     const providers = providersRes?.data || {};
     let options = [];
@@ -8125,25 +8010,17 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
         break;
     }
 
-    providerDebugLogger.log('catalogue.options.normalized', {
-      service: serviceType, provider: optionsProvider, optionCount: options.length,
-      providerResponse: providerDebugLogger.summarizePayload(providersRes),
-      durationMs: Date.now() - debugStartedAt,
-    });
     return respondOk(res, {
       serviceType,
-      provider: optionsProvider,
       options
     }, 'Service options loaded');
   } catch (err) {
-    providerDebugLogger.logError('catalogue.request.failed', err, {
-      service: debugServiceType,
-      provider: debugProvider,
-      durationMs: Date.now() - debugStartedAt,
-    });
     console.error('LOAD PLANS ERROR:', {
       serviceType: req.params.serviceType,
-      ...safeProviderErrorSummary(err),
+      status: err?.response?.status || null,
+      code: err?.code || null,
+      message: err?.message || 'Unable to load plans',
+      providerResponse: { code: err?.response?.data?.error?.code || err?.response?.data?.code || null, message: err?.response?.data?.error?.message || err?.response?.data?.message || null }
     });
 
     return respondError(
@@ -8169,14 +8046,13 @@ app.get('/api/webhooks/flutterwave', (req, res) => {
 
 app.post('/api/webhooks/flutterwave', async (req, res) => {
   try {
-    console.log('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
-      event: 'flutterwave.webhook.received',
-      timestamp: new Date().toISOString(),
-      hasVerificationHash: Boolean(req.headers['verif-hash']),
-      hasAlternateVerificationHeader: Boolean(req.headers['x-flw-secret-hash']),
-      bodyIsObject: Boolean(req.body && typeof req.body === 'object'),
-      bodyFieldNames: Object.keys(req.body || {}).slice(0, 20),
-    }));
+    console.log('========== FLW WEBHOOK HIT ==========');
+    console.log('Expected Hash:', process.env.FLW_WEBHOOK_HASH);
+    console.log('Received Hash:', req.headers['verif-hash']);
+    console.log('Received x-flw-secret-hash:', req.headers['x-flw-secret-hash']);
+    console.log('Headers:', req.headers);
+    console.log('Raw Body:', req.rawBody);
+    console.log('Parsed Body:', req.body);
 
     if (!isValidFlutterwaveWebhook(req)) {
       console.log('INVALID FLW SIGNATURE');
@@ -8332,15 +8208,12 @@ app.post('/api/webhooks/iacafe', async (req, res) => {
 /* BETTING */
 
 app.get('/api/services/betting/options', requireAuth, async (req, res) => {
-  const debugStartedAt = Date.now();
-  let debugProvider = null;
   try {
     const optionsProvider = await vtuProviderManager.getProviderName("betting");
-    debugProvider = optionsProvider;
-    providerDebugLogger.log('catalogue.provider.selected', {
-      service: 'betting', provider: optionsProvider,
+    const providersRes = await vtuProviderManager.invoke("betting", "getProviders", {}, optionsProvider).catch((err) => {
+      console.error('BETTING PROVIDERS ERROR:', safeProviderErrorSummary(err));
+      return null;
     });
-    const providersRes = await vtuProviderManager.invoke("betting", "getProviders", {}, optionsProvider);
 
     const providers = providersRes?.data || {};
     const options = (providers.betting || []).map((x) => ({
@@ -8348,26 +8221,15 @@ app.get('/api/services/betting/options', requireAuth, async (req, res) => {
       name: String(x).trim(),
     }));
 
-    providerDebugLogger.log('catalogue.options.normalized', {
-      service: 'betting', provider: optionsProvider,
-      optionCount: options.length,
-      providerResponse: providerDebugLogger.summarizePayload(providersRes),
-      durationMs: Date.now() - debugStartedAt,
-    });
     return respondOk(
       res,
       {
         serviceType: 'betting',
-        provider: optionsProvider,
         options,
       },
       'Betting options loaded'
     );
   } catch (err) {
-    providerDebugLogger.logError('catalogue.request.failed', err, {
-      service: 'betting', provider: debugProvider,
-      durationMs: Date.now() - debugStartedAt,
-    });
     console.error('LOAD BETTING OPTIONS ERROR:', safeProviderErrorSummary(err));
     return respondError(
       res,
@@ -8575,15 +8437,6 @@ app.use((err, req, res, next) => {
     await query('SELECT 1');
     await initDb();
     await vtuProviderManager.ensureSchema();
-    providerDebugLogger.log('provider.runtime.ready', {
-      debugEnabled: providerDebugLogger.enabled,
-      iacafeConfigured: Boolean(process.env.IACAFE_BASE_URL && process.env.IACAFE_API_KEY),
-      iacafeOrigin: safeProviderOrigin(process.env.IACAFE_BASE_URL),
-      aicafAuthScheme: String(process.env.IACAFE_AUTH_TYPE || "bearer").toLowerCase(),
-      mysubwalletConfigured: mySubWallet.isConfigured(),
-      mysubwalletOrigin: safeProviderOrigin(process.env.MYSUBWALLET_BASE_URL || "https://api.mysubwallet.ng/api"),
-      mysubwalletAuthScheme: "Token",
-    });
     await ensureAdminSchema();
     await ensureKycLivenessSchema();
     await referralModule.backfillReferralCodes();

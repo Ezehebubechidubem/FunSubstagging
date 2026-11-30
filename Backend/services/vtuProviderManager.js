@@ -36,7 +36,7 @@ function normalizeService(service) {
   return value;
 }
 
-function createVtuProviderManager({ pool, iacafe, mysubwallet, debugLogger = null }) {
+function createVtuProviderManager({ pool, iacafe, mysubwallet }) {
   if (!pool) throw new Error("VTU provider manager requires a database pool.");
   if (!iacafe) throw new Error("VTU provider manager requires the existing AICAF gateway.");
   if (!mysubwallet) throw new Error("VTU provider manager requires the MySubWallet gateway.");
@@ -75,30 +75,15 @@ function createVtuProviderManager({ pool, iacafe, mysubwallet, debugLogger = nul
       throw new Error(`Unsupported VTU service key: ${serviceKey}`);
     }
 
-    const startedAt = Date.now();
-    try {
-      const result = await pool.query(
-        `SELECT provider_name FROM vtu_provider_settings WHERE service_key = $1 LIMIT 1`,
-        [serviceKey]
-      );
-      const providerName = result.rows[0]?.provider_name || SERVICE_CAPABILITIES[serviceKey][0] || "iacafe";
-      if (!SERVICE_CAPABILITIES[serviceKey].includes(providerName)) {
-        throw new Error(`Provider '${providerName}' is not supported for ${SERVICE_LABELS[serviceKey]}.`);
-      }
-      debugLogger?.log("provider.selection.read", {
-        service: serviceKey,
-        provider: providerName,
-        source: result.rows[0] ? "database" : "service_default",
-        durationMs: Date.now() - startedAt,
-      });
-      return providerName;
-    } catch (error) {
-      debugLogger?.logError("provider.selection.read_failed", error, {
-        service: serviceKey,
-        durationMs: Date.now() - startedAt,
-      });
-      throw error;
+    const result = await pool.query(
+      `SELECT provider_name FROM vtu_provider_settings WHERE service_key = $1 LIMIT 1`,
+      [serviceKey]
+    );
+    const providerName = result.rows[0]?.provider_name || SERVICE_CAPABILITIES[serviceKey][0] || "iacafe";
+    if (!SERVICE_CAPABILITIES[serviceKey].includes(providerName)) {
+      throw new Error(`Provider '${providerName}' is not supported for ${SERVICE_LABELS[serviceKey]}.`);
     }
+    return providerName;
   }
 
   function getGatewayByName(providerName) {
@@ -120,39 +105,14 @@ function createVtuProviderManager({ pool, iacafe, mysubwallet, debugLogger = nul
   async function invoke(service, method, args = {}, providerName) {
     const serviceKey = normalizeService(service);
     const selectedProvider = providerName || await getProviderName(serviceKey);
-    const startedAt = Date.now();
-    debugLogger?.log("provider.operation.started", {
-      service: serviceKey,
-      provider: selectedProvider,
-      operation: method,
-    });
-
-    try {
-      if (!SERVICE_CAPABILITIES[serviceKey]?.includes(selectedProvider)) {
-        throw new Error(`Provider '${selectedProvider}' is not allowed for ${SERVICE_LABELS[serviceKey] || serviceKey}.`);
-      }
-      const gateway = getGatewayByName(selectedProvider);
-      if (typeof gateway[method] !== "function") {
-        throw new Error(`${selectedProvider} does not implement ${method} for ${serviceKey}.`);
-      }
-      const result = await gateway[method](args);
-      debugLogger?.log("provider.operation.succeeded", {
-        service: serviceKey,
-        provider: selectedProvider,
-        operation: method,
-        durationMs: Date.now() - startedAt,
-        resultSummary: debugLogger.summarizePayload(result),
-      });
-      return result;
-    } catch (error) {
-      debugLogger?.logError("provider.operation.failed", error, {
-        service: serviceKey,
-        provider: selectedProvider,
-        operation: method,
-        durationMs: Date.now() - startedAt,
-      });
-      throw error;
+    if (!SERVICE_CAPABILITIES[serviceKey]?.includes(selectedProvider)) {
+      throw new Error(`Provider '${selectedProvider}' is not allowed for ${SERVICE_LABELS[serviceKey] || serviceKey}.`);
     }
+    const gateway = getGatewayByName(selectedProvider);
+    if (typeof gateway[method] !== "function") {
+      throw new Error(`${selectedProvider} does not implement ${method} for ${serviceKey}.`);
+    }
+    return gateway[method](args);
   }
 
   async function getProviderSettings() {
@@ -174,47 +134,25 @@ function createVtuProviderManager({ pool, iacafe, mysubwallet, debugLogger = nul
   async function setProvider(service, providerName, adminId) {
     const serviceKey = normalizeService(service);
     const normalizedProvider = String(providerName || "").trim().toLowerCase();
-    const startedAt = Date.now();
-    debugLogger?.log("provider.selection.change_requested", {
-      service: serviceKey,
-      provider: normalizedProvider,
-    });
-
-    try {
-      const allowed = SERVICE_CAPABILITIES[serviceKey];
-      if (!allowed) throw new Error(`Unsupported service: ${serviceKey}`);
-      if (!allowed.includes(normalizedProvider)) {
-        throw new Error(`${normalizedProvider} is not available for ${SERVICE_LABELS[serviceKey]}.`);
-      }
-      const previousProvider = await getProviderName(serviceKey);
-      // Validate credentials before making a provider active in the service router.
-      getGatewayByName(normalizedProvider);
-
-      await pool.query(
-        `INSERT INTO vtu_provider_settings (service_key, provider_name, updated_by, updated_at)
-         VALUES ($1, $2, $3, NOW())
-         ON CONFLICT (service_key) DO UPDATE
-         SET provider_name = EXCLUDED.provider_name,
-             updated_by = EXCLUDED.updated_by,
-             updated_at = NOW()`,
-        [serviceKey, normalizedProvider, adminId || null]
-      );
-
-      debugLogger?.log("provider.selection.changed", {
-        service: serviceKey,
-        previousProvider,
-        provider: normalizedProvider,
-        durationMs: Date.now() - startedAt,
-      });
-      return { service: serviceKey, provider: normalizedProvider };
-    } catch (error) {
-      debugLogger?.logError("provider.selection.change_failed", error, {
-        service: serviceKey,
-        provider: normalizedProvider,
-        durationMs: Date.now() - startedAt,
-      });
-      throw error;
+    const allowed = SERVICE_CAPABILITIES[serviceKey];
+    if (!allowed) throw new Error(`Unsupported service: ${serviceKey}`);
+    if (!allowed.includes(normalizedProvider)) {
+      throw new Error(`${normalizedProvider} is not available for ${SERVICE_LABELS[serviceKey]}.`);
     }
+    // Validate credentials before making a provider active in the service router.
+    getGatewayByName(normalizedProvider);
+
+    await pool.query(
+      `INSERT INTO vtu_provider_settings (service_key, provider_name, updated_by, updated_at)
+       VALUES ($1, $2, $3, NOW())
+       ON CONFLICT (service_key) DO UPDATE
+       SET provider_name = EXCLUDED.provider_name,
+           updated_by = EXCLUDED.updated_by,
+           updated_at = NOW()`,
+      [serviceKey, normalizedProvider, adminId || null]
+    );
+
+    return { service: serviceKey, provider: normalizedProvider };
   }
 
   function getProviderCapabilities() {

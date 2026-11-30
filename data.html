@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46469456657-1"></script>
+  <script src="api-config.js?v=46497080836-1"></script>
   <script src="transaction-status.js"></script>
 
   <meta charset="UTF-8" />
@@ -813,20 +813,8 @@
 
       const data = await response.json().catch(() => ({}));
       if (loadSequence !== planLoadSequence || String(network).toLowerCase() !== currentNetwork) return;
-      if (!response.ok) {
-        const requestId = response.headers.get("X-FUNSUB-Request-ID") || "not supplied";
-        console.error("FUNSUB DATA CATALOGUE REQUEST FAILED:", {
-          httpStatus: response.status,
-          requestId,
-          message: data?.message || "Unable to load data plans"
-        });
-        throw new Error(`${data?.message || "Unable to load data plans"} (Reference: ${requestId})`);
-      }
-      console.log("PLANS RESPONSE:", {
-        provider: data?.provider || "not returned",
-        service_id: data?.service_id || serviceID,
-        planCount: Array.isArray(data?.plans) ? data.plans.length : 0
-      });
+      if (!response.ok) throw new Error(data?.message || "Unable to load data plans");
+      console.log("PLANS RESPONSE:", data);
 
       const plans = Array.isArray(data?.plans) ? data.plans : [];
 

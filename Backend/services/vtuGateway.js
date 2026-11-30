@@ -84,10 +84,9 @@ function getErrorMessage(data) {
 }
 
 class ProviderClient {
-  constructor({ name, baseURL, apiKey, authType = "bearer", timeout = 30000, debugLogger = null }) {
+  constructor({ name, baseURL, apiKey, authType = "bearer", timeout = 30000 }) {
     if (!name) throw new Error("Provider name is required");
     this.name = name;
-    this.debugLogger = debugLogger;
     this.configured = Boolean(baseURL && apiKey);
     this.http = axios.create({
       baseURL: String(baseURL || "https://provider-not-configured.invalid").replace(/\/$/, ""),
@@ -119,66 +118,14 @@ class ProviderClient {
     return this.configured;
   }
 
-  async get(path, params) {
+  get(path, params) {
     this.assertConfigured();
-    const startedAt = Date.now();
-    this.debugLogger?.log("provider.http.request", {
-      provider: this.name,
-      method: "GET",
-      path: String(path),
-      queryParameterNames: Object.keys(params || {}).slice(0, 20),
-    });
-    try {
-      const response = await this.http.get(path, { params });
-      this.debugLogger?.log("provider.http.response", {
-        provider: this.name,
-        method: "GET",
-        path: String(path),
-        httpStatus: response.status,
-        durationMs: Date.now() - startedAt,
-        responseSummary: this.debugLogger.summarizePayload(response.data),
-      });
-      return response.data;
-    } catch (error) {
-      this.debugLogger?.logError("provider.http.failure", error, {
-        provider: this.name,
-        method: "GET",
-        path: String(path),
-        durationMs: Date.now() - startedAt,
-      });
-      throw error;
-    }
+    return this.http.get(path, { params }).then((r) => r.data);
   }
 
-  async post(path, body) {
+  post(path, body) {
     this.assertConfigured();
-    const startedAt = Date.now();
-    this.debugLogger?.log("provider.http.request", {
-      provider: this.name,
-      method: "POST",
-      path: String(path),
-      bodyFieldNames: Object.keys(clean(body)).slice(0, 30),
-    });
-    try {
-      const response = await this.http.post(path, clean(body));
-      this.debugLogger?.log("provider.http.response", {
-        provider: this.name,
-        method: "POST",
-        path: String(path),
-        httpStatus: response.status,
-        durationMs: Date.now() - startedAt,
-        responseSummary: this.debugLogger.summarizePayload(response.data),
-      });
-      return response.data;
-    } catch (error) {
-      this.debugLogger?.logError("provider.http.failure", error, {
-        provider: this.name,
-        method: "POST",
-        path: String(path),
-        durationMs: Date.now() - startedAt,
-      });
-      throw error;
-    }
+    return this.http.post(path, clean(body)).then((r) => r.data);
   }
 }
 
@@ -539,7 +486,6 @@ function createIacafeGateway({
   authType = "bearer",
   timeout = 30000,
   fallback,
-  debugLogger = null,
 } = {}) {
   return createVtuGateway({
     primary: {
@@ -548,7 +494,6 @@ function createIacafeGateway({
       apiKey,
       authType,
       timeout,
-      debugLogger,
       bettingVerifyPath: "/verify-customer",
       bettingBuyPath: "/betting",
       electricityVerifyPath: "/verify-customer",
@@ -561,7 +506,6 @@ function createIacafeGateway({
           apiKey: fallback.apiKey,
           authType: fallback.authType || "bearer",
           timeout: fallback.timeout || timeout,
-          debugLogger,
           bettingVerifyPath: fallback.bettingVerifyPath || "/verify-customer",
           bettingBuyPath: fallback.bettingBuyPath || "/betting",
           electricityVerifyPath: fallback.electricityVerifyPath || "/verify-customer",

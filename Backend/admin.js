@@ -16,7 +16,6 @@ function createAdminRouter({
   respondError,
   addNotification,
   vtuProviderManager,
-  providerDebugLogger = null,
   providerStatus = {}
 }) {
   if (!pool) throw new Error("Admin router: pool is required");
@@ -7834,9 +7833,6 @@ router.patch(
           return respondError(res, 503, "VTU provider manager is unavailable.");
         }
         const services = await vtuProviderManager.getProviderSettings();
-        providerDebugLogger?.log("admin.provider_settings.loaded", {
-          serviceCount: services.length,
-        });
         return respondOk(res, {
           services,
           providerStatus: {
@@ -7868,19 +7864,11 @@ router.patch(
         if (!service || !providerName) {
           return respondError(res, 400, "Service and provider are required.");
         }
-        providerDebugLogger?.log("admin.provider_switch.requested", {
-          service,
-          provider: providerName,
-        });
         const updated = await vtuProviderManager.setProvider(
           service,
           providerName,
           req.admin?.id || req.admin?.user_id || null
         );
-        providerDebugLogger?.log("admin.provider_switch.completed", {
-          service: updated.service,
-          provider: updated.provider,
-        });
         await writeAdminLog(
           req.admin.id,
           "vtu_service_provider_changed",
@@ -7889,10 +7877,6 @@ router.patch(
         );
         return respondOk(res, updated, `${updated.service} provider changed to ${updated.provider}.`);
       } catch (err) {
-        providerDebugLogger?.logError("admin.provider_switch.failed", err, {
-          service: cleanText(req.params.service).toLowerCase(),
-          provider: cleanText(req.body?.provider || req.body?.provider_name).toLowerCase(),
-        });
         const message = String(err?.message || "Unable to update VTU provider.");
         const clientError = /unsupported|not available|not allowed/i.test(message);
         return respondError(res, clientError ? 400 : 500, message);

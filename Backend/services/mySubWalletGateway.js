@@ -268,7 +268,6 @@ function createMySubWalletGateway({
   timeout = Number(
     process.env.MYSUBWALLET_TIMEOUT_MS || 30000
   ),
-  debugLogger = null,
 } = {}) {
   const client = axios.create({
     baseURL: String(baseURL).replace(/\/$/, ""),
@@ -293,77 +292,27 @@ function createMySubWalletGateway({
 
   async function get(path, params) {
     assertConfigured();
-    const startedAt = Date.now();
-    debugLogger?.log("provider.http.request", {
-      provider: "mysubwallet",
-      method: "GET",
-      path: String(path),
-      queryParameterNames: Object.keys(params || {}).slice(0, 20),
-      authScheme: "Token",
+
+    const response = await client.get(path, {
+      params,
+      headers: {
+        Authorization: `Token ${apiKey}`,
+      },
     });
 
-    try {
-      const response = await client.get(path, {
-        params,
-        headers: { Authorization: `Token ${apiKey}` },
-      });
-      const data = unwrapApiFailure(response.data);
-      debugLogger?.log("provider.http.response", {
-        provider: "mysubwallet",
-        method: "GET",
-        path: String(path),
-        httpStatus: response.status,
-        durationMs: Date.now() - startedAt,
-        responseSummary: debugLogger.summarizePayload(data),
-      });
-      return data;
-    } catch (error) {
-      debugLogger?.logError("provider.http.failure", error, {
-        provider: "mysubwallet",
-        method: "GET",
-        path: String(path),
-        durationMs: Date.now() - startedAt,
-        authScheme: "Token",
-      });
-      throw error;
-    }
+    return unwrapApiFailure(response.data);
   }
 
   async function post(path, body) {
     assertConfigured();
-    const startedAt = Date.now();
-    debugLogger?.log("provider.http.request", {
-      provider: "mysubwallet",
-      method: "POST",
-      path: String(path),
-      bodyFieldNames: Object.keys(body || {}).slice(0, 30),
-      authScheme: "Token",
+
+    const response = await client.post(path, body, {
+      headers: {
+        Authorization: `Token ${apiKey}`,
+      },
     });
 
-    try {
-      const response = await client.post(path, body, {
-        headers: { Authorization: `Token ${apiKey}` },
-      });
-      const data = unwrapApiFailure(response.data);
-      debugLogger?.log("provider.http.response", {
-        provider: "mysubwallet",
-        method: "POST",
-        path: String(path),
-        httpStatus: response.status,
-        durationMs: Date.now() - startedAt,
-        responseSummary: debugLogger.summarizePayload(data),
-      });
-      return data;
-    } catch (error) {
-      debugLogger?.logError("provider.http.failure", error, {
-        provider: "mysubwallet",
-        method: "POST",
-        path: String(path),
-        durationMs: Date.now() - startedAt,
-        authScheme: "Token",
-      });
-      throw error;
-    }
+    return unwrapApiFailure(response.data);
   }
 
   function normalizePurchaseResponse(response) {
@@ -709,6 +658,11 @@ function createMySubWalletGateway({
   }) {
     const recipient = nigeriaPhone(phone);
 
+    console.log("MYSUBWALLET AIRTIME RECIPIENT:", {
+      digits: recipient.length,
+      localFormat: recipient.startsWith("0"),
+    });
+
     return normalizePurchaseResponse(
       await post("/topup", {
         network: networkId(service_id),
@@ -743,6 +697,11 @@ function createMySubWalletGateway({
 
     const sourceNetwork =
       plan?.meta?.network || service_id;
+
+    console.log("MYSUBWALLET DATA RECIPIENT:", {
+      digits: recipient.length,
+      localFormat: recipient.startsWith("0"),
+    });
 
     return normalizePurchaseResponse(
       await post("/data", {
