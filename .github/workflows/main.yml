@@ -1,0 +1,328 @@
+name: Extract FunSub ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      # =========================================
+      # 1. CHECKOUT GITHUB REPOSITORY
+      # =========================================
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # =========================================
+      # 2. EXTRACT ZIP AND CONFIGURE BACKEND
+      # =========================================
+      - name: Extract ZIP and configure backend
+        env:
+          FUNSUB_BACKEND_URL: ${{ vars.FUNSUB_BACKEND_URL }}
+
+        run: |
+          set -euo pipefail
+
+          echo "======================================"
+          echo "FUNSUB DEPLOYMENT STARTED"
+          echo "======================================"
+
+          # ---------------------------------------
+          # FIND THE FUNSUB ZIP FILE
+          # ---------------------------------------
+
+          ZIP_FILE=""
+
+          for candidate in \
+            "FunSub-provider-debug-build.zip" \
+            "FunSub-GitHub-Pages-Fixed.zip"
+          do
+            if [ -f "$candidate" ]; then
+              ZIP_FILE="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo ""
+            echo "ERROR: FunSub ZIP was not found."
+            echo ""
+            echo "Expected one of these files:"
+            echo "1. FunSub-provider-debug-build.zip"
+            echo "2. FunSub-GitHub-Pages-Fixed.zip"
+            echo ""
+            echo "ZIP files currently available:"
+            find . -maxdepth 1 -type f -iname '*.zip' -print || true
+            exit 1
+          fi
+
+          echo "ZIP file detected: $ZIP_FILE"
+
+          # ---------------------------------------
+          # CHECK BACKEND URL
+          # ---------------------------------------
+
+          if [ -z "${FUNSUB_BACKEND_URL:-}" ]; then
+            echo "ERROR: FUNSUB_BACKEND_URL is missing."
+            echo "Configure it under GitHub Actions Variables."
+            exit 1
+          fi
+
+          echo "Backend URL variable detected."
+
+          # ---------------------------------------
+          # CREATE TEMPORARY EXTRACTION DIRECTORY
+          # ---------------------------------------
+
+          TEMP_DIR="$(mktemp -d)"
+          UNPACK_DIR="$TEMP_DIR/unpacked"
+
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+
+          mkdir -p "$UNPACK_DIR"
+
+          # ---------------------------------------
+          # EXTRACT ZIP
+          # ---------------------------------------
+
+          echo ""
+          echo "Extracting FunSub ZIP..."
+
+          unzip -oq "$ZIP_FILE" -d "$UNPACK_DIR"
+
+          echo "ZIP extraction completed."
+
+          # ---------------------------------------
+          # LOCATE FRONTEND CONFIGURATION
+          # ---------------------------------------
+
+          CONFIG_SOURCE="$(
+            find "$UNPACK_DIR" \
+              -maxdepth 4 \
+              -type f \
+              -name "api-config.js" \
+              -print -quit
+          )"
+
+          if [ -z "$CONFIG_SOURCE" ]; then
+            echo "ERROR: api-config.js was not found in the ZIP."
+            echo "Files found in the extracted ZIP:"
+            find "$UNPACK_DIR" -maxdepth 3 -type f | head -100
+            exit 1
+          fi
+
+          SOURCE_DIR="$(dirname "$CONFIG_SOURCE")"
+
+          if [ ! -f "$SOURCE_DIR/index.html" ]; then
+            echo "ERROR: Frontend index.html was not found."
+            echo "Detected source directory: $SOURCE_DIR"
+            exit 1
+          fi
+
+          echo "Frontend source detected: $SOURCE_DIR"
+
+          # ---------------------------------------
+          # COPY APPLICATION FILES
+          # ---------------------------------------
+
+          echo ""
+          echo "Copying application files..."
+
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            "$SOURCE_DIR/" ./
+
+          echo "Application files copied."
+
+          # =======================================
+          # 3. GENERATE BACKEND CONFIGURATION
+          # =======================================
+
+          echo ""
+          echo "Generating backend configuration..."
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const raw = String(
+            process.env.FUNSUB_BACKEND_URL || ""
+          ).trim();
+
+          let parsed;
+
+          try {
+            parsed = new URL(raw);
+          } catch (error) {
+            throw new Error(
+              "Invalid FUNSUB_BACKEND_URL."
+            );
+          }
+
+          if (parsed.protocol !== "https:") {
+            throw new Error(
+              "Backend URL must use HTTPS."
+            );
+          }
+
+          if (
+            parsed.username ||
+            parsed.password ||
+            parsed.search ||
+            parsed.hash
+          ) {
+            throw new Error(
+              "Use only the backend base URL."
+            );
+          }
+
+          const pathname = parsed.pathname.replace(/\/+$/, "");
+
+          if (/\/api$/i.test(pathname)) {
+            throw new Error(
+              "Remove /api from the backend URL."
+            );
+          }
+
+          const backendURL =
+            parsed.origin + pathname;
+
+          const config = `(function (window) {
+            "use strict";
+
+            var base = ${JSON.stringify(backendURL)};
+
+            window.FUNSUB_API_BASE = base;
+            window.FUNSUB_BACKEND_URL = base;
+            window.FUNSUB_API_CONFIG_LOADED = true;
+            window.FUNSUB_API_CONFIG_ERROR = "";
+
+          })(window);
+          `;
+
+          fs.writeFileSync(
+            "api-config.js",
+            config,
+            "utf8"
+          );
+
+          const savedConfig = fs.readFileSync(
+            "api-config.js",
+            "utf8"
+          );
+
+          if (
+            !savedConfig.includes(
+              "FUNSUB_API_CONFIG_LOADED = true"
+            )
+          ) {
+            throw new Error(
+              "Backend configuration verification failed."
+            );
+          }
+
+          console.log(
+            "Backend configuration generated successfully."
+          );
+
+          console.log(
+            "Backend address:",
+            backendURL
+          );
+          NODE
+
+          # =======================================
+          # 4. UPDATE FRONTEND CACHE VERSIONS
+          # =======================================
+
+          echo ""
+          echo "Updating frontend cache versions..."
+
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+
+          const version =
+            `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`;
+
+          const files = fs.readdirSync(".").filter(
+            file => file.toLowerCase().endsWith(".html")
+          );
+
+          let updated = 0;
+
+          for (const file of files) {
+            let html = fs.readFileSync(file, "utf8");
+
+            const changed = html.replace(
+              /api-config\.js(?:\?v=[^"' >]*)?/g,
+              `api-config.js?v=${version}`
+            );
+
+            if (changed !== html) {
+              fs.writeFileSync(file, changed, "utf8");
+              updated++;
+              console.log(`Updated: ${file}`);
+            }
+          }
+
+          if (updated === 0) {
+            throw new Error(
+              "No HTML pages referencing api-config.js were found."
+            );
+          }
+
+          console.log(
+            `Updated configuration cache version in ${updated} HTML files.`
+          );
+          NODE
+
+          # =======================================
+          # 5. VERIFY FRONTEND CONFIGURATION
+          # =======================================
+
+          echo ""
+          echo "Checking frontend configuration..."
+
+          if [ ! -s api-config.js ]; then
+            echo "ERROR: api-config.js is missing or empty."
+            exit 1
+          fi
+
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html is missing."
+            exit 1
+          fi
+
+          echo "Frontend configuration verified."
+
+          # =======================================
+          # 6. DEPLOYMENT SUMMARY
+          # =======================================
+
+          echo ""
+          echo "======================================"
+          echo "FUNSUB CONFIGURATION COMPLETED"
+          echo "======================================"
+
+          echo "ZIP used: $ZIP_FILE"
+          echo "Backend URL configured successfully."
+          echo "Frontend files copied successfully."
+          echo "Cache versions updated successfully."
+
+      # =========================================
+      # 7. COMMIT UPDATED FILES TO GITHUB
+      # =========================================
+
+      - name: Commit updated files to GitHub
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update FunSub frontend and backend configuration"
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          
