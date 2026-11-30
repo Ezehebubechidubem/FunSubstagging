@@ -1,0 +1,19 @@
+FUNSUB SINGLE-BACKEND INTEGRATION
+================================
+
+Base frontend: FunSub MySubWallet/AICAF icons update project.
+Backend foundation: original FunSub Main AICAF backend.
+
+- Original PostgreSQL pool, wallet, authentication, referrals and markup module retained.
+- MySubWallet gateway and provider manager integrated into the same server.js and admin.js.
+- Admin provider selection is stored in the existing DATABASE_URL database.
+- Provider choice applies to options/plans, verification, purchases and requery/status handling for supported services.
+- AICAF remains the original provider gateway and remains available for its existing ePIN routes.
+- All frontend pages (user and admin) share one deployment-configured API base through api-config.js.
+- For GitHub Pages, the deploy workflow injects the GitHub Actions variable FUNSUB_BACKEND_URL; no backend host is hardcoded in source files.
+- Existing markup.js is unchanged from FunSub Main.
+- Login and registration branding/back arrows removed; vertical spacing compacted.
+- Dashboard announcement slider remains visible as a blank media frame when empty; admin promos support image or video URLs.
+- Transaction receipt logos restored; provider icons include local fallbacks.
+
+Before production: configure both provider credentials, confirm AICAF and MySubWallet keys are active, and test each service with a test/small transaction.

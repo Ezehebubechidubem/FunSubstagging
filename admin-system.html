@@ -1,0 +1,4395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>FunSub Admin - System</title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --border: #dddddd;
+
+      --gold: #d4af37;
+      --gold-soft: #fff9e6;
+
+      --success: #087443;
+      --success-bg: #ecfdf3;
+
+      --danger: #b42318;
+      --danger-bg: #fee4e2;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.12);
+
+      --sidebar-bg: #050505;
+      --sidebar-text: #ffffff;
+    }
+
+    body.dark {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --text: #ffffff;
+      --muted: #b8c0cc;
+      --border: #2b2f38;
+
+      --gold: #d4af37;
+      --gold-soft: #2c2410;
+
+      --success: #69d39a;
+      --success-bg: #123222;
+
+      --danger: #ff7b7b;
+      --danger-bg: #381b1b;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+      --sidebar-bg: #050505;
+      --sidebar-text: #ffffff;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+    }
+
+    body.sidebar-open {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* MOBILE OVERLAY */
+
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+
+      background:
+        rgba(0,0,0,.58);
+
+      z-index: 4500;
+
+      display: none;
+
+      opacity: 0;
+      pointer-events: none;
+
+      transition:
+        opacity .2s ease;
+    }
+
+    .mobile-overlay.show {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      position: fixed;
+
+      top: 0;
+      left: 0;
+      bottom: 0;
+
+      width: 250px;
+
+      background:
+        var(--sidebar-bg);
+
+      color:
+        var(--sidebar-text);
+
+      z-index: 5000;
+
+      padding:
+        20px 15px;
+
+      display: flex;
+      flex-direction: column;
+
+      overflow-y: auto;
+
+      transition:
+        transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+
+      padding:
+        8px 10px 25px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+
+      border-radius: 14px;
+
+      background:
+        var(--gold);
+
+      color: #ffffff;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 22px;
+      font-weight: 800;
+
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      color: #ffffff;
+
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-subtitle {
+      color: #bcbcbc;
+
+      font-size: 12px;
+
+      margin-top: 3px;
+    }
+
+    .nav {
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 7px;
+    }
+
+    .nav-btn {
+      width: 100%;
+
+      min-height: 46px;
+
+      border: none;
+
+      border-radius: 12px;
+
+      padding: 0 14px;
+
+      background:
+        transparent;
+
+      color:
+        #ffffff;
+
+      text-align: left;
+
+      font-size: 15px;
+      font-weight: 600;
+
+      display: block;
+    }
+
+    .nav-btn:hover {
+      background:
+        rgba(255,255,255,.07);
+    }
+
+    .nav-btn.active {
+      background:
+        var(--gold);
+
+      color:
+        #ffffff;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+
+      display: flex;
+      flex-direction: column;
+
+      gap: 8px;
+
+      padding-top: 20px;
+    }
+
+    .side-btn {
+      width: 100%;
+
+      min-height: 54px;
+
+      border:
+        1px solid #333333;
+
+      border-radius: 14px;
+
+      background:
+        transparent;
+
+      color:
+        #ffffff;
+
+      text-align: left;
+
+      padding:
+        0 18px;
+
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .side-btn:hover {
+      border-color:
+        var(--gold);
+
+      background:
+        rgba(255,255,255,.04);
+    }
+
+    .side-btn.danger {
+      color:
+        #ff8d8d;
+    }
+
+    /* MAIN */
+
+    .main {
+      margin-left: 250px;
+
+      min-height: 100vh;
+
+      background:
+        var(--bg);
+
+      padding-bottom: 45px;
+    }
+
+    .topbar {
+      min-height: 72px;
+
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+
+      padding:
+        14px 22px;
+
+      background:
+        var(--card);
+
+      border-bottom:
+        1px solid var(--border);
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 1000;
+    }
+
+    .hamburger {
+      display: none;
+
+      width: 44px;
+      height: 44px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius: 12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size: 22px;
+    }
+
+    .page-heading {
+      min-width: 0;
+    }
+
+    .page-heading h1 {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .page-heading p {
+      margin-top: 4px;
+
+      color:
+        var(--muted);
+
+      font-size: 13px;
+    }
+
+    .admin-mini {
+      margin-left: auto;
+
+      display: flex;
+      align-items: center;
+
+      gap: 10px;
+    }
+
+    .admin-mini-info {
+      text-align: right;
+    }
+
+    .admin-mini-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .admin-mini-role {
+      margin-top: 2px;
+
+      color:
+        var(--muted);
+
+      font-size: 11px;
+    }
+
+    .admin-avatar {
+      width: 40px;
+      height: 40px;
+
+      border-radius: 50%;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      border:
+        1px solid var(--gold);
+
+      display: grid;
+      place-items: center;
+
+      font-weight: 800;
+    }
+
+    .content {
+      max-width: 1250px;
+
+      margin: 0 auto;
+
+      padding:
+        25px 22px;
+    }
+
+    .page-intro {
+      margin-bottom: 20px;
+    }
+
+    .page-intro h2 {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .page-intro p {
+      margin-top: 6px;
+
+      color:
+        var(--muted);
+
+      font-size: 14px;
+
+      line-height: 1.5;
+    }
+
+    /* STAT CARDS */
+
+    .system-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(3, 1fr);
+
+      gap: 14px;
+
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius: 18px;
+
+      box-shadow:
+        var(--shadow);
+
+      padding: 18px;
+    }
+
+    .stat-top {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+
+      border-radius: 12px;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      display: grid;
+      place-items: center;
+
+      font-size: 20px;
+    }
+
+    .stat-label {
+      color:
+        var(--muted);
+
+      font-size: 12px;
+
+      margin-top: 14px;
+    }
+
+    .stat-value {
+      margin-top: 6px;
+
+      font-size: 18px;
+
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    .success-value {
+      color:
+        var(--success);
+    }
+
+    .danger-value {
+      color:
+        var(--danger);
+    }
+
+    /* CARD */
+
+    .card {
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius: 18px;
+
+      box-shadow:
+        var(--shadow);
+
+      padding: 21px;
+
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+
+      align-items: flex-start;
+
+      justify-content: space-between;
+
+      gap: 15px;
+
+      margin-bottom: 18px;
+    }
+
+    .card-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .card-header p {
+      margin-top: 5px;
+
+      color:
+        var(--muted);
+
+      font-size: 12px;
+
+      line-height: 1.5;
+    }
+
+    .card-icon {
+      width: 41px;
+      height: 41px;
+
+      border-radius: 11px;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      display: grid;
+      place-items: center;
+
+      flex-shrink: 0;
+
+      font-size: 18px;
+    }
+    .vtu-provider-card{border:1px solid var(--border);border-radius:16px;padding:15px;background:var(--card);box-shadow:0 5px 18px rgba(0,0,0,.04);min-width:0;transition:border-color .18s ease,transform .18s ease}
+    .vtu-provider-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+    .vtu-provider-card-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:10px}
+    .vtu-provider-card select{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font:inherit}
+    .vtu-provider-active{display:flex;align-items:center;gap:7px;margin-top:9px;color:var(--muted);font-size:11px}
+    .vtu-provider-active:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--success);flex:none}
+    .vtu-provider-save{margin-top:12px;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:11px;background:var(--gold);color:#171300;font-weight:800;cursor:pointer}
+    .vtu-provider-save:disabled{opacity:.6;cursor:wait}
+    .vtu-provider-readonly{padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg);font-size:13px;font-weight:700;color:var(--text)}
+
+    /* SYSTEM HEALTH */
+
+    .health-row {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      padding:
+        14px 0;
+
+      border-bottom:
+        1px solid var(--border);
+    }
+
+    .health-row:last-child {
+      border-bottom: none;
+    }
+
+    .health-left {
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      min-width: 0;
+    }
+
+    .health-icon {
+      width: 36px;
+      height: 36px;
+
+      border-radius: 10px;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid var(--border);
+
+      color:
+        var(--gold);
+
+      display: grid;
+      place-items: center;
+
+      flex-shrink: 0;
+    }
+
+    .health-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .health-description {
+      margin-top: 3px;
+
+      color:
+        var(--muted);
+
+      font-size: 10px;
+    }
+
+    .health-value {
+      text-align: right;
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    .health-badge {
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      padding:
+        7px 10px;
+
+      border-radius: 999px;
+
+      font-size: 11px;
+
+      font-weight: 800;
+    }
+
+    .health-badge.good {
+      background:
+        var(--success-bg);
+
+      color:
+        var(--success);
+    }
+
+    .health-badge.bad {
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+    }
+
+    .health-badge.neutral {
+      background:
+        var(--gold-soft);
+
+      color:
+        #8a6d00;
+    }
+
+    .health-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background:
+        currentColor;
+    }
+
+    /* PRICING */
+
+    .pricing-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2, 1fr);
+
+      gap: 11px;
+    }
+
+    .pricing-item {
+      border:
+        1px solid var(--border);
+
+      border-radius: 13px;
+
+      padding: 14px;
+
+      background:
+        var(--bg);
+    }
+
+    .pricing-service {
+      font-size: 13px;
+
+      font-weight: 800;
+
+      text-transform:
+        capitalize;
+    }
+
+    .pricing-percent {
+      margin-top: 8px;
+
+      font-size: 21px;
+
+      font-weight: 800;
+
+      color:
+        var(--gold);
+    }
+
+    .pricing-meta {
+      margin-top: 5px;
+
+      color:
+        var(--muted);
+
+      font-size: 10px;
+    }
+
+    .empty {
+      padding:
+        24px 10px;
+
+      text-align: center;
+
+      color:
+        var(--muted);
+
+      font-size: 12px;
+    }
+
+    /* LOG TOOLBAR */
+
+    .logs-toolbar {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      margin-bottom: 14px;
+    }
+
+    .logs-summary {
+      color:
+        var(--muted);
+
+      font-size: 12px;
+    }
+
+    .logs-actions {
+      display: flex;
+
+      gap: 8px;
+    }
+
+    .action-button {
+      min-height: 42px;
+
+      border-radius: 10px;
+
+      padding:
+        0 13px;
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      border:
+        1px solid var(--border);
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+    }
+
+    .action-button:hover {
+      border-color:
+        var(--gold);
+    }
+
+    .action-button.gold {
+      border: none;
+
+      background:
+        var(--gold);
+
+      color:
+        #ffffff;
+    }
+
+    .logs-list {
+      display: grid;
+
+      gap: 9px;
+    }
+
+    .log-item {
+      border:
+        1px solid var(--border);
+
+      border-radius: 13px;
+
+      background:
+        var(--bg);
+
+      padding: 13px;
+    }
+
+    .log-top {
+      display: flex;
+
+      align-items: flex-start;
+
+      justify-content: space-between;
+
+      gap: 12px;
+    }
+
+    .log-action {
+      font-size: 13px;
+
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    .log-time {
+      color:
+        var(--muted);
+
+      font-size: 10px;
+
+      white-space: nowrap;
+
+      text-align: right;
+    }
+
+    .log-admin {
+      margin-top: 6px;
+
+      color:
+        var(--muted);
+
+      font-size: 11px;
+
+      word-break: break-word;
+    }
+
+    .log-details {
+      margin-top: 10px;
+
+      border-top:
+        1px solid var(--border);
+
+      padding-top: 9px;
+
+      color:
+        var(--muted);
+
+      font-size: 10px;
+
+      line-height: 1.5;
+
+      white-space: pre-wrap;
+
+      word-break: break-word;
+    }
+
+    /* ALL LOGS MODAL */
+
+    .all-logs-overlay {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 7000;
+
+      display: none;
+
+      background:
+        rgba(0,0,0,.65);
+
+      padding: 15px;
+
+      overflow-y: auto;
+    }
+
+    .all-logs-overlay.show {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+    }
+
+    .all-logs-modal {
+      width: 100%;
+
+      max-width: 850px;
+
+      max-height:
+        calc(100vh - 30px);
+
+      overflow-y: auto;
+
+      border-radius: 20px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      box-shadow:
+        0 25px 80px rgba(0,0,0,.35);
+
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+
+      align-items: flex-start;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      position: sticky;
+
+      top: -20px;
+
+      background:
+        var(--card);
+
+      padding:
+        3px 0 12px;
+
+      z-index: 2;
+    }
+
+    .modal-header h3 {
+      font-size: 19px;
+
+      font-weight: 800;
+    }
+
+    .modal-header p {
+      margin-top: 4px;
+
+      color:
+        var(--muted);
+
+      font-size: 11px;
+    }
+
+    .close-button {
+      width: 38px;
+      height: 38px;
+
+      border: none;
+
+      border-radius: 50%;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      font-size: 24px;
+
+      border:
+        1px solid var(--border);
+
+      flex-shrink: 0;
+    }
+
+    .date-group {
+      margin-top: 16px;
+    }
+
+    .date-group:first-child {
+      margin-top: 4px;
+    }
+
+    .date-heading {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      margin-bottom: 9px;
+
+      padding:
+        10px 12px;
+
+      border-radius: 11px;
+
+      background:
+        var(--gold-soft);
+
+      border:
+        1px solid rgba(212,175,55,.25);
+    }
+
+    .date-heading-title {
+      font-size: 12px;
+
+      font-weight: 800;
+
+      color:
+        var(--gold);
+    }
+
+    .date-heading-count {
+      color:
+        var(--muted);
+
+      font-size: 10px;
+    }
+
+    .grouped-logs {
+      display: grid;
+
+      gap: 8px;
+    }
+
+    .full-log {
+      border:
+        1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding: 12px;
+
+      background:
+        var(--bg);
+    }
+
+    .full-log-main {
+      display: flex;
+
+      align-items: flex-start;
+
+      justify-content: space-between;
+
+      gap: 12px;
+    }
+
+    .full-log-action {
+      font-size: 12px;
+
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    .full-log-time {
+      color:
+        var(--muted);
+
+      font-size: 10px;
+
+      white-space: nowrap;
+
+      text-align: right;
+    }
+
+    .full-log-admin {
+      margin-top: 5px;
+
+      color:
+        var(--muted);
+
+      font-size: 10px;
+
+      word-break: break-word;
+    }
+
+    .full-log-details {
+      margin-top: 8px;
+
+      border-top:
+        1px solid var(--border);
+
+      padding-top: 8px;
+
+      color:
+        var(--muted);
+
+      font-size: 10px;
+
+      line-height: 1.5;
+
+      white-space: pre-wrap;
+
+      word-break: break-word;
+    }
+    /* LOADING */
+
+    .loading {
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 8px;
+    }
+
+    .mini-spinner {
+      width: 14px;
+      height: 14px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius: 50%;
+
+      animation:
+        spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform:
+          rotate(360deg);
+      }
+    }
+
+    /* TOAST */
+
+    .toast {
+      position: fixed;
+
+      left: 50%;
+
+      bottom: 20px;
+
+      transform:
+        translate(-50%,120px);
+
+      z-index: 10000;
+
+      max-width:
+        calc(100% - 30px);
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+
+      border-radius: 12px;
+
+      padding:
+        12px 15px;
+
+      box-shadow:
+        var(--shadow);
+
+      transition:
+        transform .25s ease;
+
+      font-size: 12px;
+
+      text-align: center;
+    }
+
+    .toast.show {
+      transform:
+        translate(-50%,0);
+    }
+
+    .toast.error {
+      border-color:
+        var(--danger);
+
+      color:
+        var(--danger);
+    }
+
+    .toast.success {
+      border-color:
+        var(--success);
+
+      color:
+        var(--success);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width:1000px) {
+
+      .system-grid {
+        grid-template-columns:
+          repeat(2,1fr);
+      }
+
+    }
+
+    @media (max-width:760px) {
+
+      .sidebar {
+        width:
+          min(460px,82vw);
+
+        transform:
+          translateX(-100%);
+
+        padding:
+          28px 22px;
+      }
+
+      .sidebar.open {
+        transform:
+          translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+
+        width: 100%;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      .topbar {
+        padding:
+          12px 16px;
+      }
+
+      .page-heading h1 {
+        font-size: 21px;
+      }
+
+      .page-heading p {
+        display: none;
+      }
+
+      .admin-mini-info {
+        display: none;
+      }
+
+      .content {
+        padding:
+          20px 14px;
+      }
+
+    }
+
+    @media (max-width:600px) {
+
+      .system-grid {
+        grid-template-columns:1fr;
+      }
+
+      .pricing-grid {
+        grid-template-columns:1fr;
+      }
+
+      .logs-toolbar {
+        align-items:
+          flex-start;
+
+        flex-direction:
+          column;
+      }
+
+      .logs-actions {
+        width:100%;
+      }
+
+      .action-button {
+        flex:1;
+      }
+
+      .log-top,
+      .full-log-main {
+        flex-direction:column;
+      }
+
+      .log-time,
+      .full-log-time {
+        text-align:left;
+        white-space:normal;
+      }
+
+    }
+
+    @media (max-width:450px) {
+
+      .card {
+        padding:17px;
+
+        border-radius:15px;
+      }
+
+      .stat-card {
+        padding:16px;
+      }
+
+      .all-logs-modal {
+        padding:16px;
+      }
+
+    }
+
+  
+
+    .provider-pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      background: rgba(0,0,0,.68);
+    }
+    .provider-pin-overlay.show { display: flex; }
+    .provider-pin-sheet {
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px 16px 24px;
+      border-radius: 24px 24px 0 0;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 -15px 40px rgba(0,0,0,.25);
+      animation: providerPinSlideUp .22s ease;
+    }
+    @keyframes providerPinSlideUp {
+      from { transform: translateY(100%); opacity: .4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .provider-pin-top { display: flex; justify-content: flex-end; }
+    .provider-pin-close {
+      width: 36px; height: 36px; border: 0; border-radius: 50%;
+      background: transparent; color: var(--text); font-size: 28px; cursor: pointer;
+    }
+    .provider-pin-title { margin-top: 3px; text-align: center; font-size: 22px; font-weight: 800; }
+    .provider-pin-brand { margin: 6px 0 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    .provider-pin-boxes { display: flex; justify-content: center; gap: 7px; margin-bottom: 15px; }
+    .provider-pin-box {
+      display: flex; align-items: center; justify-content: center;
+      width: 39px; height: 48px; border: 1.7px solid var(--border);
+      border-radius: 11px; background: var(--bg); color: var(--text);
+      font-size: 21px; font-weight: 800;
+    }
+    .provider-pin-box.filled { border-color: var(--gold); background: var(--gold-soft); }
+    .provider-pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .provider-pin-keypad button {
+      height: 64px; border: 0; border-radius: 12px; background: var(--card);
+      color: var(--text); box-shadow: 0 0 0 1px var(--border) inset; font-size: 25px; cursor: pointer;
+    }
+    .provider-pin-keypad button:active { transform: scale(.98); }
+    .provider-pin-empty { visibility: hidden; pointer-events: none; }
+    .provider-readonly {
+      width: 100%; padding: 11px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg); color: var(--text); font-weight: 700;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div
+    id="mobileOverlay"
+    class="mobile-overlay"
+    aria-hidden="true"
+  ></div>
+
+
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="system"
+      >
+        System
+      </button>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main">
+
+    <header class="topbar">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+
+
+      <div class="page-heading">
+
+        <h1>
+          System
+        </h1>
+
+        <p>
+          Pricing, system health and administration logs.
+        </p>
+
+      </div>
+
+
+      <div class="admin-mini">
+
+        <div class="admin-mini-info">
+
+          <div
+            id="adminName"
+            class="admin-mini-name"
+          >
+            Administrator
+          </div>
+
+          <div class="admin-mini-role">
+            ADMIN
+          </div>
+
+        </div>
+
+
+        <div
+          id="adminAvatar"
+          class="admin-avatar"
+        >
+          A
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="content">
+
+      <div class="page-intro">
+
+        <h2>
+          System Overview
+        </h2>
+
+        <p>
+          Monitor system health, review pricing
+          rules and inspect recent administrator activity.
+        </p>
+
+      </div>
+
+
+      <section class="system-grid">
+
+        <div class="stat-card">
+
+          <div class="stat-top">
+
+            <div>
+
+              <div class="stat-label">
+                Database
+              </div>
+
+              <div
+                id="databaseStatus"
+                class="stat-value"
+              >
+                Loading...
+              </div>
+
+            </div>
+
+            <div class="stat-icon">
+              🗄
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-top">
+
+            <div>
+
+              <div class="stat-label">
+                Database Latency
+              </div>
+
+              <div
+                id="databaseLatency"
+                class="stat-value"
+              >
+                Measuring...
+              </div>
+
+            </div>
+
+            <div class="stat-icon">
+              ⚡
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-top">
+
+            <div>
+
+              <div class="stat-label">
+                Pricing Rules
+              </div>
+
+              <div
+                id="pricingCount"
+                class="stat-value"
+              >
+                0
+              </div>
+
+            </div>
+
+            <div class="stat-icon">
+              ₦
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h3>
+              System Health
+            </h3>
+
+            <p>
+              Current database and server status.
+            </p>
+
+          </div>
+
+          <div class="card-icon">
+            🖥
+          </div>
+
+        </div>
+
+
+        <div class="health-row">
+
+          <div class="health-left">
+
+            <div class="health-icon">
+              🗄
+            </div>
+
+            <div>
+
+              <div class="health-name">
+                Database
+              </div>
+
+              <div class="health-description">
+                PostgreSQL connection status
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="healthDatabaseBadge"
+            class="health-badge neutral"
+          >
+
+            <span class="health-dot"></span>
+
+            <span>
+              Checking...
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="health-row">
+
+          <div class="health-left">
+
+            <div class="health-icon">
+              ⚡
+            </div>
+
+            <div>
+
+              <div class="health-name">
+                Database Latency
+              </div>
+
+              <div class="health-description">
+                Latest measured database response time
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="healthLatency"
+            class="health-value"
+          >
+            Measuring...
+          </div>
+
+        </div>
+
+
+        <div class="health-row">
+
+          <div class="health-left">
+
+            <div class="health-icon">
+              🛡
+            </div>
+
+            <div>
+
+              <div class="health-name">
+                Admin Authorization
+              </div>
+
+              <div class="health-description">
+                Current administrator authentication
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="healthAdminAuth"
+            class="health-badge good"
+          >
+
+            <span class="health-dot"></span>
+
+            <span>
+              Protected
+            </span>
+
+          </div>
+
+        </div>
+
+      </section>
+      <section class="card" id="vtuProviderCard">
+        <div class="card-header">
+          <div>
+            <h3>VTU Service Providers</h3>
+            <p>Select AICAF or MySubWallet for each service.</p>
+          </div>
+          <div class="card-icon">⇄</div>
+        </div>
+        <div id="vtuProviderEnvironment" style="margin:12px 0;padding:12px;border-radius:10px;background:var(--gold-soft);color:var(--text);font-size:13px;">Loading provider configuration...</div>
+        <div id="vtuProviderSettings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+          <div class="empty">Loading service providers...</div>
+        </div>
+
+      </section>
+
+      <section class="card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h3>
+              Pricing Rules
+            </h3>
+
+            <p>
+              Current markup percentages configured for services.
+            </p>
+
+          </div>
+
+          <div class="card-icon">
+            ₦
+          </div>
+
+        </div>
+
+
+        <div
+          id="pricingGrid"
+          class="pricing-grid"
+        >
+
+          <div class="empty">
+            Loading pricing rules...
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h3>
+              Recent Admin Logs
+            </h3>
+
+            <p>
+              The five most recent administrator activities.
+            </p>
+
+          </div>
+
+          <div class="card-icon">
+            📋
+          </div>
+
+        </div>
+
+
+        <div class="logs-toolbar">
+
+          <div
+            id="logsSummary"
+            class="logs-summary"
+          >
+            Loading logs...
+          </div>
+
+
+          <div class="logs-actions">
+
+            <button
+              type="button"
+              id="refreshLogs"
+              class="action-button"
+            >
+              Refresh
+            </button>
+
+
+            <button
+              type="button"
+              id="seeAllLogs"
+              class="action-button gold"
+            >
+              See All Logs
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="recentLogs"
+          class="logs-list"
+        >
+
+          <div class="empty">
+            Loading admin logs...
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <div
+    id="allLogsOverlay"
+    class="all-logs-overlay"
+  >
+
+    <div class="all-logs-modal">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h3>
+            All Admin Logs
+          </h3>
+
+          <p>
+            Administrator activity grouped by date.
+          </p>
+
+        </div>
+
+
+        <button
+          type="button"
+          id="closeAllLogs"
+          class="close-button"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div
+        id="allLogsContent"
+      >
+
+        <div class="empty">
+          Loading logs...
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+  <div id="providerPinOverlay" class="provider-pin-overlay" aria-hidden="true">
+    <div class="provider-pin-sheet" role="dialog" aria-modal="true" aria-labelledby="providerPinTitle">
+      <div class="provider-pin-top">
+        <button type="button" id="providerPinClose" class="provider-pin-close" aria-label="Close PIN verification">×</button>
+      </div>
+      <div id="providerPinTitle" class="provider-pin-title">Verify Admin PIN</div>
+      <div class="provider-pin-brand">FunSub Secure Keypad</div>
+      <div id="providerPinBoxes" class="provider-pin-boxes" aria-hidden="true">
+        <div class="provider-pin-box"></div><div class="provider-pin-box"></div>
+        <div class="provider-pin-box"></div><div class="provider-pin-box"></div>
+        <div class="provider-pin-box"></div><div class="provider-pin-box"></div>
+        <div class="provider-pin-box"></div><div class="provider-pin-box"></div>
+      </div>
+      <input id="providerPinInput" type="password" maxlength="8" inputmode="numeric" autocomplete="off"
+        aria-label="Eight-digit Admin PIN" style="position:absolute;left:-99999px;opacity:0;">
+      <div id="providerPinMessage" style="min-height:36px;margin-bottom:15px;text-align:center;color:var(--muted);font-size:13px;">
+        Enter your 8-digit Admin PIN to save this provider.
+      </div>
+      <div class="provider-pin-keypad">
+        <button type="button" data-provider-pin-key="1">1</button>
+        <button type="button" data-provider-pin-key="2">2</button>
+        <button type="button" data-provider-pin-key="3">3</button>
+        <button type="button" data-provider-pin-key="4">4</button>
+        <button type="button" data-provider-pin-key="5">5</button>
+        <button type="button" data-provider-pin-key="6">6</button>
+        <button type="button" data-provider-pin-key="7">7</button>
+        <button type="button" data-provider-pin-key="8">8</button>
+        <button type="button" data-provider-pin-key="9">9</button>
+        <button type="button" class="provider-pin-empty" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" data-provider-pin-key="0">0</button>
+        <button type="button" id="providerPinBackspace" aria-label="Delete last digit">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="toast"
+    class="toast"
+  ></div>
+
+
+  <script>
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    let allAdminLogs = [];
+
+
+    function getAdminToken() {
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function decodeJwt(
+      token
+    ) {
+
+      try {
+
+        const parts =
+          String(
+            token || ""
+          ).split(".");
+
+
+        if (
+          parts.length !== 3
+        ) {
+
+          return null;
+
+        }
+
+
+        let base64 =
+          parts[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+
+        while (
+          base64.length % 4
+        ) {
+
+          base64 += "=";
+
+        }
+
+
+        return JSON.parse(
+          atob(base64)
+        );
+
+      } catch (_) {
+
+        return null;
+
+      }
+
+    }
+
+
+    function isTokenExpired(
+      token
+    ) {
+
+      if (!token) {
+        return true;
+      }
+
+
+      const payload =
+        decodeJwt(token);
+
+
+      if (!payload) {
+        return false;
+      }
+
+
+      if (
+        payload.exp === undefined ||
+        payload.exp === null
+      ) {
+
+        return false;
+
+      }
+
+
+      const exp =
+        Number(payload.exp);
+
+
+      if (
+        !Number.isFinite(exp) ||
+        exp <= 0
+      ) {
+
+        return false;
+
+      }
+
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+
+    }
+
+
+    function logoutAdmin() {
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_challenge"
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }
+
+
+    function checkSession() {
+
+      const token =
+        getAdminToken();
+
+
+      if (
+        !token ||
+        isTokenExpired(
+          token
+        )
+      ) {
+
+        logoutAdmin();
+
+        return false;
+
+      }
+
+
+      return true;
+
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ) {
+
+      if (
+        !checkSession()
+      ) {
+
+        throw new Error(
+          "Admin session expired."
+        );
+
+      }
+
+
+      const token =
+        getAdminToken();
+
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers || {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+            ...options,
+            headers
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+
+      }
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data?.message ||
+          "Admin request failed."
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    function setTheme(
+      theme
+    ) {
+
+      const dark =
+        theme === "dark";
+
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+
+      if (button) {
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+      }
+
+    }
+
+
+    function toggleTheme() {
+
+      const current =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) || "light";
+
+
+      setTheme(
+        current === "dark"
+          ? "light"
+          : "dark"
+      );
+
+    }
+
+
+    function openSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+
+      document
+        .getElementById(
+          "hamburger"
+        )
+        .setAttribute(
+          "aria-expanded",
+          "true"
+        );
+
+    }
+
+
+    function closeSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+
+      document
+        .getElementById(
+          "hamburger"
+        )
+        .setAttribute(
+          "aria-expanded",
+          "false"
+        );
+
+    }
+
+
+    function navigateToPage(
+      page
+    ) {
+
+      const pageMap = {
+
+        dashboard:
+          "admin-dashboard.html",
+
+        users:
+          "admin-users.html",
+
+        transactions:
+          "admin-transactions.html",
+
+        kyc:
+          "admin-kyc.html",
+
+        communications:
+          "admin-communications.html",
+
+        security:
+          "admin-security.html",
+
+        system:
+          "admin-system.html"
+
+      };
+
+
+      const target =
+        pageMap[page];
+
+
+      if (!target) {
+
+        return;
+
+      }
+
+
+      window.location.replace(
+        target
+      );
+
+    }
+
+
+    function getInitials(
+      name
+    ) {
+
+      const value =
+        String(
+          name ||
+          "Admin"
+        ).trim();
+
+
+      if (!value) {
+        return "A";
+      }
+
+
+      const parts =
+        value.split(/\s+/);
+
+
+      if (
+        parts.length === 1
+      ) {
+
+        return parts[0]
+          .slice(0,2)
+          .toUpperCase();
+
+      }
+
+
+      return (
+        parts[0][0] +
+        parts[
+          parts.length - 1
+        ][0]
+      ).toUpperCase();
+
+    }
+
+
+    function showToast(
+      message,
+      type = ""
+    ) {
+
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+
+      toast.textContent =
+        message || "";
+
+
+      toast.className =
+        `toast show ${type}`;
+
+
+      clearTimeout(
+        showToast.timer
+      );
+
+
+      showToast.timer =
+        setTimeout(
+          () => {
+
+            toast.classList.remove(
+              "show"
+            );
+
+          },
+          3200
+        );
+
+    }
+
+
+    function escapeHtml(
+      value
+    ) {
+
+      return String(
+        value ?? ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    function formatDateTime(
+      value
+    ) {
+
+      if (!value) {
+        return "-";
+      }
+
+
+      const date =
+        new Date(value);
+
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return String(value);
+
+      }
+
+
+      return date.toLocaleString(
+        "en-NG",
+        {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }
+      );
+
+    }
+
+
+    function formatTime(
+      value
+    ) {
+
+      if (!value) {
+        return "-";
+      }
+
+
+      const date =
+        new Date(value);
+
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return "-";
+
+      }
+
+
+      return date.toLocaleTimeString(
+        "en-NG",
+        {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }
+      );
+
+    }
+
+
+    function getLogDate(
+      log
+    ) {
+
+      return (
+        log?.created_at ||
+        log?.createdAt ||
+        log?.timestamp ||
+        log?.date ||
+        null
+      );
+
+    }
+
+
+    function getLogAction(
+      log
+    ) {
+
+      return (
+        log?.action ||
+        log?.event ||
+        log?.type ||
+        "Admin activity"
+      );
+
+    }
+
+
+    function getLogAdmin(
+      log
+    ) {
+
+      return (
+        log?.admin_name ||
+        log?.adminName ||
+        log?.full_name ||
+        log?.admin_email ||
+        "Administrator"
+      );
+
+    }
+
+
+    function getLogDetails(
+      log
+    ) {
+
+      const possible =
+        log?.details ||
+        log?.metadata ||
+        log?.meta ||
+        log?.data ||
+        null;
+
+
+      if (
+        possible === null ||
+        possible === undefined ||
+        possible === ""
+      ) {
+
+        return "";
+
+      }
+
+
+      if (
+        typeof possible ===
+        "string"
+      ) {
+
+        return possible;
+
+      }
+
+
+      try {
+
+        return JSON.stringify(
+          possible,
+          null,
+          2
+        );
+
+      } catch (_) {
+
+        return String(
+          possible
+        );
+
+      }
+
+    }
+
+
+    function dateKey(
+      value
+    ) {
+
+      const date =
+        new Date(value);
+
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return "Unknown date";
+
+      }
+
+
+      const year =
+        date.getFullYear();
+
+
+      const month =
+        String(
+          date.getMonth() + 1
+        ).padStart(
+          2,
+          "0"
+        );
+
+
+      const day =
+        String(
+          date.getDate()
+        ).padStart(
+          2,
+          "0"
+        );
+
+
+      return (
+        `${year}-${month}-${day}`
+      );
+
+    }
+
+
+    function getFriendlyDateGroup(
+      key
+    ) {
+
+      if (
+        key === "Unknown date"
+      ) {
+
+        return key;
+
+      }
+
+
+      const now =
+        new Date();
+
+
+      const todayKey =
+        dateKey(now);
+
+
+      if (
+        key === todayKey
+      ) {
+
+        return "Today";
+
+      }
+
+
+      const yesterday =
+        new Date(now);
+
+
+      yesterday.setDate(
+        yesterday.getDate() - 1
+      );
+
+
+      const yesterdayKey =
+        dateKey(
+          yesterday
+        );
+
+
+      if (
+        key === yesterdayKey
+      ) {
+
+        return "Yesterday";
+
+      }
+
+
+      const date =
+        new Date(
+          `${key}T00:00:00`
+        );
+
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return key;
+
+      }
+
+
+      return date.toLocaleDateString(
+        "en-NG",
+        {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }
+      );
+
+    }
+
+
+    function normalizeLogs(
+      data
+    ) {
+
+      const logs =
+        data?.logs ||
+        data?.data?.logs ||
+        data?.adminLogs ||
+        data?.data?.adminLogs ||
+        [];
+
+
+      return Array.isArray(logs)
+        ? logs
+        : [];
+
+    }
+
+
+    function isHealthyStatus(
+      value
+    ) {
+
+      const status =
+        String(
+          value || ""
+        )
+          .trim()
+          .toLowerCase();
+
+
+      return [
+        "healthy",
+        "connected",
+        "online",
+        "ok",
+        "operational",
+        "up"
+      ].includes(
+        status
+      );
+
+    }
+
+
+    function setHealthBadge(
+      element,
+      status
+    ) {
+
+      if (!element) {
+        return;
+      }
+
+
+      const text =
+        String(
+          status ||
+          "Unknown"
+        ).trim();
+
+
+      const lower =
+        text.toLowerCase();
+
+
+      if (
+        isHealthyStatus(
+          lower
+        )
+      ) {
+
+        element.className =
+          "health-badge good";
+
+
+        element.innerHTML = `
+          <span class="health-dot"></span>
+          <span>
+            ${escapeHtml(text)}
+          </span>
+        `;
+
+
+        return;
+
+      }
+
+
+      if (
+        lower === "checking" ||
+        lower === "loading"
+      ) {
+
+        element.className =
+          "health-badge neutral";
+
+
+        element.innerHTML = `
+          <span class="health-dot"></span>
+          <span>
+            ${escapeHtml(text)}
+          </span>
+        `;
+
+
+        return;
+
+      }
+
+
+      element.className =
+        "health-badge bad";
+
+
+      element.innerHTML = `
+        <span class="health-dot"></span>
+        <span>
+          ${escapeHtml(text)}
+        </span>
+      `;
+
+    }
+
+
+    function formatLatency(
+      value
+    ) {
+
+      const n =
+        Number(value);
+
+
+      if (
+        !Number.isFinite(n) ||
+        n <= 0
+      ) {
+
+        return "Measuring...";
+
+      }
+
+
+      return (
+        `${n.toFixed(2)} ms`
+      );
+
+    }
+
+
+    async function loadProfile() {
+
+      const data =
+        await adminFetch(
+          "/me"
+        );
+
+
+      const admin =
+        data?.admin ||
+        data?.data?.admin ||
+        {};
+
+
+      const name =
+        admin.full_name ||
+        "Admin";
+
+
+      document.getElementById(
+        "adminName"
+      ).textContent =
+        name;
+
+
+      document.getElementById(
+        "adminAvatar"
+      ).textContent =
+        getInitials(
+          name
+        );
+
+    }
+
+
+    async function loadHealth() {
+
+      const startedAt =
+        performance.now();
+
+
+      const data =
+        await adminFetch(
+          "/health"
+        );
+
+
+      const finishedAt =
+        performance.now();
+
+
+      const requestLatency =
+        finishedAt -
+        startedAt;
+
+
+      const health =
+        data?.health ||
+        data?.data?.health ||
+        data ||
+        {};
+
+
+      const database =
+        health.database ||
+        health.status ||
+        "Unknown";
+
+
+      const backendLatency =
+        Number(
+          health.databaseLatencyMs ??
+          health.database_latency_ms ??
+          health.latencyMs ??
+          health.latency_ms ??
+          0
+        );
+
+
+      const displayLatency =
+        backendLatency > 0
+          ? backendLatency
+          : requestLatency;
+
+
+      document.getElementById(
+        "databaseStatus"
+      ).textContent =
+        database;
+
+
+      document.getElementById(
+        "databaseLatency"
+      ).textContent =
+        formatLatency(
+          displayLatency
+        );
+
+
+      document.getElementById(
+        "healthLatency"
+      ).textContent =
+        formatLatency(
+          displayLatency
+        );
+
+
+      const databaseStatus =
+        document.getElementById(
+          "databaseStatus"
+        );
+
+
+      databaseStatus.className =
+        isHealthyStatus(
+          database
+        )
+          ? "stat-value success-value"
+          : "stat-value danger-value";
+
+
+      setHealthBadge(
+        document.getElementById(
+          "healthDatabaseBadge"
+        ),
+        database
+      );
+
+
+      setHealthBadge(
+        document.getElementById(
+          "healthAdminAuth"
+        ),
+        "Protected"
+      );
+
+    }
+
+
+    let pendingProviderSave = null;
+    let providerPinSubmitting = false;
+
+    function renderProviderPinBoxes() {
+      const value = document.getElementById("providerPinInput").value || "";
+      document.querySelectorAll("#providerPinBoxes .provider-pin-box").forEach((box, index) => {
+        const filled = index < value.length;
+        box.textContent = filled ? "•" : "";
+        box.classList.toggle("filled", filled);
+      });
+    }
+
+    function openProviderPinModal(service, provider, button) {
+      pendingProviderSave = { service, provider, button };
+      providerPinSubmitting = false;
+      const input = document.getElementById("providerPinInput");
+      input.value = "";
+      renderProviderPinBoxes();
+      document.getElementById("providerPinMessage").textContent =
+        "Enter your 8-digit Admin PIN to save this provider.";
+      const overlay = document.getElementById("providerPinOverlay");
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closeProviderPinModal() {
+      const overlay = document.getElementById("providerPinOverlay");
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden", "true");
+      document.getElementById("providerPinInput").value = "";
+      renderProviderPinBoxes();
+      pendingProviderSave = null;
+      providerPinSubmitting = false;
+      document.body.style.overflow = "";
+    }
+
+    async function submitProviderPin() {
+      if (providerPinSubmitting || !pendingProviderSave) return;
+      const input = document.getElementById("providerPinInput");
+      const message = document.getElementById("providerPinMessage");
+      const pin = String(input.value || "").trim();
+      if (!/^\d{8}$/.test(pin)) {
+        message.textContent = "Admin PIN must be exactly 8 digits.";
+        return;
+      }
+      const pending = pendingProviderSave;
+      providerPinSubmitting = true;
+      pending.button.disabled = true;
+      pending.button.textContent = "Saving...";
+      message.textContent = "Verifying PIN and saving provider...";
+      try {
+        await adminFetch(`/vtu/providers/${encodeURIComponent(pending.service)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: pending.provider, adminPin: pin })
+        });
+        closeProviderPinModal();
+        showToast(`${pending.service.replaceAll("_", " ")} provider changed to ${pending.provider}.`, "success");
+        await loadVtuProviderSettings();
+      } catch (error) {
+        message.textContent = error.message || "Unable to update provider.";
+        input.value = "";
+        renderProviderPinBoxes();
+        providerPinSubmitting = false;
+        pending.button.disabled = false;
+        pending.button.textContent = "Save provider";
+      }
+    }
+
+    function appendProviderPinDigit(digit) {
+      if (providerPinSubmitting || !pendingProviderSave) return;
+      const input = document.getElementById("providerPinInput");
+      if (input.value.length >= 8) return;
+      input.value += digit;
+      renderProviderPinBoxes();
+      if (input.value.length === 8) submitProviderPin();
+    }
+
+    document.getElementById("providerPinClose").addEventListener("click", closeProviderPinModal);
+    document.getElementById("providerPinOverlay").addEventListener("click", (event) => {
+      if (event.target.id === "providerPinOverlay") closeProviderPinModal();
+    });
+    document.querySelectorAll("[data-provider-pin-key]").forEach((button) => {
+      button.addEventListener("click", () => appendProviderPinDigit(button.getAttribute("data-provider-pin-key")));
+    });
+    document.getElementById("providerPinBackspace").addEventListener("click", () => {
+      if (providerPinSubmitting) return;
+      const input = document.getElementById("providerPinInput");
+      input.value = input.value.slice(0, -1);
+      renderProviderPinBoxes();
+    });
+    document.getElementById("providerPinInput").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 8);
+      renderProviderPinBoxes();
+      if (event.target.value.length === 8) submitProviderPin();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!document.getElementById("providerPinOverlay").classList.contains("show")) return;
+      // The focused input handles its own keyboard input event; process keydown
+      // only when focus has moved to the keypad or another modal element.
+      if (event.target && event.target.id === "providerPinInput") return;
+      if (/^\d$/.test(event.key)) {
+        appendProviderPinDigit(event.key);
+        event.preventDefault();
+      } else if (event.key === "Backspace") {
+        if (!providerPinSubmitting) {
+          const input = document.getElementById("providerPinInput");
+          input.value = input.value.slice(0, -1);
+          renderProviderPinBoxes();
+        }
+        event.preventDefault();
+      } else if (event.key === "Escape") {
+        if (!providerPinSubmitting) closeProviderPinModal();
+      }
+    });
+
+    async function loadVtuProviderSettings() {
+      const container = document.getElementById("vtuProviderSettings");
+      const environment = document.getElementById("vtuProviderEnvironment");
+      if (!container) return;
+
+      try {
+        const data = await adminFetch("/vtu/providers");
+        const services = data?.services || [];
+        const status = data?.providerStatus || {};
+        environment.textContent = `Single FunSub backend. AICAF API: ${status.iacafe ? "configured" : "not configured"}; MySubWallet API: ${status.mysubwallet ? "configured" : "not configured"}.`;
+        environment.style.border = "1px solid var(--success)";
+
+        if (!services.length) {
+          container.innerHTML = '<div class="empty">No provider settings were returned.</div>';
+          return;
+        }
+
+        container.innerHTML = services.map((item) => {
+          const providers = item.providers || [];
+          const options = providers.map((provider) => {
+            const configured = provider === "mysubwallet" ? status.mysubwallet : status.iacafe;
+            const disabled = !configured ? "disabled" : "";
+            const selected = provider === item.provider ? "selected" : "";
+            const label = provider === "iacafe" ? "AICAF" : "MySubWallet";
+            return `<option value="${escapeHtml(provider)}" ${selected} ${disabled}>${label}${disabled ? " (not configured)" : ""}</option>`;
+          }).join("");
+          const providerControl = providers.length === 1
+            ? `<div class="vtu-provider-readonly">${providers[0] === "mysubwallet" ? "MySubWallet only" : "AICAF only"}</div>`
+            : `<select data-vtu-service="${escapeHtml(item.service)}">${options}</select>`;
+          const saveButton = providers.length > 1
+            ? `<button class="vtu-provider-save" type="button" data-vtu-save="${escapeHtml(item.service)}">Save provider</button>`
+            : "";
+          const activeLabel = item.provider === "mysubwallet" ? "MySubWallet" : "AICAF";
+          return `<div class="vtu-provider-card">
+            <div class="vtu-provider-card-title">${escapeHtml(item.label || item.service)}</div>
+            ${providerControl}
+            <div class="vtu-provider-active">Active: ${escapeHtml(activeLabel)}</div>
+            ${saveButton}
+          </div>`;
+        }).join("");
+
+        container.querySelectorAll("[data-vtu-save]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const service = button.getAttribute("data-vtu-save");
+            const select = container.querySelector(`[data-vtu-service="${service}"]`);
+            const provider = select?.value;
+            if (!provider || provider === (services.find((item) => item.service === service)?.provider)) return;
+            openProviderPinModal(service, provider, button);
+          });
+        });
+      } catch (error) {
+        environment.textContent = error.message || "Unable to load provider settings.";
+        container.innerHTML = '<div class="empty">Unable to load VTU provider settings. Check the FunSub backend and admin session.</div>';
+      }
+    }
+
+
+    async function loadPricing() {
+
+      const data =
+        await adminFetch(
+          "/pricing"
+        );
+
+
+      const rules =
+        data?.pricingRules ||
+        data?.data?.pricingRules ||
+        data?.pricing ||
+        data?.data?.pricing ||
+        [];
+
+
+      const grid =
+        document.getElementById(
+          "pricingGrid"
+        );
+
+
+      document.getElementById(
+        "pricingCount"
+      ).textContent =
+        Array.isArray(rules)
+          ? rules.length.toLocaleString(
+              "en-NG"
+            )
+          : "0";
+
+
+      if (
+        !Array.isArray(rules) ||
+        rules.length === 0
+      ) {
+
+        grid.innerHTML = `
+          <div
+            class="empty"
+            style="grid-column:1/-1;"
+          >
+            No pricing rules found.
+          </div>
+        `;
+
+
+        return;
+
+      }
+
+
+      grid.innerHTML =
+        rules
+          .map(
+            rule => {
+
+              const service =
+                rule?.service_type ||
+                rule?.serviceType ||
+                rule?.category ||
+                "service";
+
+
+              const percentage =
+                Number(
+                  rule?.markup_percent ??
+                  rule?.markupPercent ??
+                  rule?.percent ??
+                  0
+                );
+
+
+              return `
+                <div
+                  class="pricing-item"
+                >
+
+                  <div
+                    class="pricing-service"
+                  >
+                    ${escapeHtml(
+                      service
+                    )}
+                  </div>
+
+
+                  <div
+                    class="pricing-percent"
+                  >
+                    ${
+                      Number.isFinite(
+                        percentage
+                      )
+                        ? `${percentage}%`
+                        : "0%"
+                    }
+                  </div>
+
+
+                  <div
+                    class="pricing-meta"
+                  >
+                    Markup percentage
+                  </div>
+
+                </div>
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    function renderRecentLogs(
+      logs
+    ) {
+
+      const container =
+        document.getElementById(
+          "recentLogs"
+        );
+
+
+      const recent =
+        Array.isArray(logs)
+          ? logs
+              .slice()
+              .sort(
+                (
+                  a,
+                  b
+                ) => {
+
+                  const aDate =
+                    new Date(
+                      getLogDate(a)
+                    ).getTime();
+
+
+                  const bDate =
+                    new Date(
+                      getLogDate(b)
+                    ).getTime();
+
+
+                  return (
+                    bDate -
+                    aDate
+                  );
+
+                }
+              )
+              .slice(0,5)
+          : [];
+
+
+      document.getElementById(
+        "logsSummary"
+      ).textContent =
+        recent.length
+          ? `Showing ${recent.length} most recent logs.`
+          : "No admin logs found.";
+
+
+      if (
+        recent.length === 0
+      ) {
+
+        container.innerHTML = `
+          <div class="empty">
+            No admin logs found.
+          </div>
+        `;
+
+
+        return;
+
+      }
+
+
+      container.innerHTML =
+        recent
+          .map(
+            log => {
+
+              const created =
+                getLogDate(log);
+
+
+              const details =
+                getLogDetails(log);
+
+
+              return `
+                <div
+                  class="log-item"
+                >
+
+                  <div
+                    class="log-top"
+                  >
+
+                    <div
+                      class="log-action"
+                    >
+                      ${escapeHtml(
+                        getLogAction(log)
+                      )}
+                    </div>
+
+
+                    <div
+                      class="log-time"
+                    >
+                      ${escapeHtml(
+                        formatDateTime(
+                          created
+                        )
+                      )}
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    class="log-admin"
+                  >
+                    ${escapeHtml(
+                      getLogAdmin(log)
+                    )}
+                  </div>
+
+
+                  ${
+                    details
+                      ? `
+                        <div
+                          class="log-details"
+                        >
+                          ${escapeHtml(
+                            details
+                          )}
+                        </div>
+                      `
+                      : ""
+                  }
+
+                </div>
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    function groupLogsByDate(
+      logs
+    ) {
+
+      const groups =
+        new Map();
+
+
+      logs
+        .slice()
+        .sort(
+          (
+            a,
+            b
+          ) => {
+
+            const aTime =
+              new Date(
+                getLogDate(a)
+              ).getTime();
+
+
+            const bTime =
+              new Date(
+                getLogDate(b)
+              ).getTime();
+
+
+            return (
+              bTime -
+              aTime
+            );
+
+          }
+        )
+        .forEach(
+          log => {
+
+            const key =
+              dateKey(
+                getLogDate(log)
+              );
+
+
+            if (
+              !groups.has(key)
+            ) {
+
+              groups.set(
+                key,
+                []
+              );
+
+            }
+
+
+            groups
+              .get(key)
+              .push(log);
+
+          }
+        );
+
+
+      return groups;
+
+    }
+    function renderAllLogs(
+      logs
+    ) {
+
+      const container =
+        document.getElementById(
+          "allLogsContent"
+        );
+
+
+      if (
+        !Array.isArray(logs) ||
+        logs.length === 0
+      ) {
+
+        container.innerHTML = `
+          <div class="empty">
+            No admin logs found.
+          </div>
+        `;
+
+
+        return;
+
+      }
+
+
+      const groups =
+        groupLogsByDate(
+          logs
+        );
+
+
+      let html = "";
+
+
+      groups.forEach(
+        (
+          groupLogs,
+          key
+        ) => {
+
+          html += `
+            <section
+              class="date-group"
+            >
+
+              <div
+                class="date-heading"
+              >
+
+                <div
+                  class="date-heading-title"
+                >
+                  ${escapeHtml(
+                    getFriendlyDateGroup(
+                      key
+                    )
+                  )}
+                </div>
+
+
+                <div
+                  class="date-heading-count"
+                >
+                  ${groupLogs.length}
+                  ${
+                    groupLogs.length === 1
+                      ? "log"
+                      : "logs"
+                  }
+                </div>
+
+              </div>
+
+
+              <div
+                class="grouped-logs"
+              >
+
+                ${
+                  groupLogs
+                    .map(
+                      log => {
+
+                        const created =
+                          getLogDate(log);
+
+
+                        const details =
+                          getLogDetails(log);
+
+
+                        return `
+                          <div
+                            class="full-log"
+                          >
+
+                            <div
+                              class="full-log-main"
+                            >
+
+                              <div>
+
+                                <div
+                                  class="full-log-action"
+                                >
+                                  ${escapeHtml(
+                                    getLogAction(
+                                      log
+                                    )
+                                  )}
+                                </div>
+
+
+                                <div
+                                  class="full-log-admin"
+                                >
+                                  ${escapeHtml(
+                                    getLogAdmin(
+                                      log
+                                    )
+                                  )}
+                                </div>
+
+                              </div>
+
+
+                              <div
+                                class="full-log-time"
+                              >
+
+                                ${escapeHtml(
+                                  formatTime(
+                                    created
+                                  )
+                                )}
+
+                                <br>
+
+                                ${escapeHtml(
+                                  formatDateTime(
+                                    created
+                                  )
+                                )}
+
+                              </div>
+
+                            </div>
+
+
+                            ${
+                              details
+                                ? `
+                                  <div
+                                    class="full-log-details"
+                                  >
+                                    ${escapeHtml(
+                                      details
+                                    )}
+                                  </div>
+                                `
+                                : ""
+                            }
+
+                          </div>
+                        `;
+
+                      }
+                    )
+                    .join("")
+                }
+
+              </div>
+
+            </section>
+          `;
+
+        }
+      );
+
+
+      container.innerHTML =
+        html;
+
+    }
+
+
+    async function loadLogs(
+      showRefreshToast = false
+    ) {
+
+      const container =
+        document.getElementById(
+          "recentLogs"
+        );
+
+
+      container.innerHTML = `
+        <div class="empty">
+
+          <span
+            class="loading"
+          >
+
+            <span
+              class="mini-spinner"
+            ></span>
+
+            Loading admin logs...
+
+          </span>
+
+        </div>
+      `;
+
+
+      try {
+
+        const data =
+          await adminFetch(
+            "/logs"
+          );
+
+
+        allAdminLogs =
+          normalizeLogs(
+            data
+          );
+
+
+        renderRecentLogs(
+          allAdminLogs
+        );
+
+
+        if (
+          showRefreshToast
+        ) {
+
+          showToast(
+            "Admin logs refreshed.",
+            "success"
+          );
+
+        }
+
+      } catch (error) {
+
+        container.innerHTML = `
+          <div
+            class="empty"
+            style="color:var(--danger);"
+          >
+            ${escapeHtml(
+              error?.message ||
+              "Unable to load admin logs."
+            )}
+          </div>
+        `;
+
+
+        if (
+          showRefreshToast
+        ) {
+
+          showToast(
+            error?.message ||
+            "Unable to load admin logs.",
+            "error"
+          );
+
+        }
+
+      }
+
+    }
+
+
+    function openAllLogs() {
+
+      renderAllLogs(
+        allAdminLogs
+      );
+
+
+      document
+        .getElementById(
+          "allLogsOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+
+      document.body.style.overflow =
+        "hidden";
+
+    }
+
+
+    function closeAllLogs() {
+
+      document
+        .getElementById(
+          "allLogsOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+
+      document.body.style.overflow =
+        "";
+
+    }
+
+
+    /* NAVIGATION */
+
+    document
+      .querySelectorAll(
+        ".nav-btn"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            event => {
+
+              event.preventDefault();
+
+
+              const page =
+                button.dataset.page;
+
+
+              closeSidebar();
+
+
+              if (page) {
+
+                navigateToPage(
+                  page
+                );
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+
+    /* HAMBURGER */
+
+    document.getElementById(
+      "hamburger"
+    ).addEventListener(
+      "click",
+      event => {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+
+        const sidebar =
+          document.getElementById(
+            "sidebar"
+          );
+
+
+        if (
+          sidebar.classList.contains(
+            "open"
+          )
+        ) {
+
+          closeSidebar();
+
+        } else {
+
+          openSidebar();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * RIGHT-SIDE TAP FIX
+     */
+    document.getElementById(
+      "mobileOverlay"
+    ).addEventListener(
+      "pointerdown",
+      event => {
+
+        event.preventDefault();
+
+        closeSidebar();
+
+      }
+    );
+
+
+    /*
+     * EXTRA OUTSIDE CLICK PROTECTION
+     */
+    document.addEventListener(
+      "pointerdown",
+      event => {
+
+        const sidebar =
+          document.getElementById(
+            "sidebar"
+          );
+
+
+        if (
+          window.innerWidth <= 760 &&
+          sidebar.classList.contains(
+            "open"
+          ) &&
+          !sidebar.contains(
+            event.target
+          ) &&
+          !event.target.closest(
+            "#hamburger"
+          )
+        ) {
+
+          closeSidebar();
+
+        }
+
+      },
+      true
+    );
+
+
+    /* THEME */
+
+    document.getElementById(
+      "themeButton"
+    ).addEventListener(
+      "click",
+      event => {
+
+        event.preventDefault();
+
+        toggleTheme();
+
+      }
+    );
+
+
+    /* LOGOUT */
+
+    document.getElementById(
+      "logoutButton"
+    ).addEventListener(
+      "click",
+      event => {
+
+        event.preventDefault();
+
+        logoutAdmin();
+
+      }
+    );
+
+
+    /* LOG REFRESH */
+
+    document.getElementById(
+      "refreshLogs"
+    ).addEventListener(
+      "click",
+      () => {
+
+        loadLogs(true);
+
+      }
+    );
+
+
+    /* SEE ALL LOGS */
+
+    document.getElementById(
+      "seeAllLogs"
+    ).addEventListener(
+      "click",
+      () => {
+
+        openAllLogs();
+
+      }
+    );
+
+
+    /* CLOSE ALL LOGS */
+
+    document.getElementById(
+      "closeAllLogs"
+    ).addEventListener(
+      "click",
+      () => {
+
+        closeAllLogs();
+
+      }
+    );
+
+
+    /* CLOSE ALL LOGS BY OUTSIDE TAP */
+
+    document.getElementById(
+      "allLogsOverlay"
+    ).addEventListener(
+      "pointerdown",
+      event => {
+
+        if (
+          event.target.id ===
+          "allLogsOverlay"
+        ) {
+
+          closeAllLogs();
+
+        }
+
+      }
+    );
+
+
+    /* RESIZE */
+
+    window.addEventListener(
+      "resize",
+      () => {
+
+        if (
+          window.innerWidth > 760
+        ) {
+
+          closeSidebar();
+
+        }
+
+      }
+    );
+
+
+    /* THEME INITIALIZATION */
+
+    const savedTheme =
+      localStorage.getItem(
+        ADMIN_THEME_KEY
+      ) || "light";
+
+
+    setTheme(
+      savedTheme
+    );
+
+
+    /* SESSION CHECK */
+
+    if (
+      !checkSession()
+    ) {
+
+      throw new Error(
+        "Admin session required."
+      );
+
+    }
+
+
+    /* LOAD PAGE DATA */
+
+    Promise.all([
+      loadProfile(),
+      loadHealth(),
+      loadVtuProviderSettings(),
+      loadPricing(),
+      loadLogs()
+    ]).catch(
+      error => {
+
+        console.error(
+          "SYSTEM PAGE LOAD ERROR:",
+          error
+        );
+
+      }
+    );
+
+
+    /*
+     * Same JWT expiry behavior
+     * as the other admin pages.
+     */
+    setInterval(
+      () => {
+
+        const token =
+          getAdminToken();
+
+
+        if (
+          token &&
+          isTokenExpired(
+            token
+          )
+        ) {
+
+          logoutAdmin();
+
+        }
+
+      },
+      15000
+    );
+
+
+    /*
+     * Re-check session when the page
+     * becomes visible again.
+     */
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if (
+          !document.hidden
+        ) {
+
+          checkSession();
+
+        }
+
+      }
+    );
+
+  </script>
+  <script src="admin-session.js"></script>
+
+</body>
+
+</html>

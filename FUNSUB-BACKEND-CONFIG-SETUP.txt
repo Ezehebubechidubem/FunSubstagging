@@ -1,0 +1,65 @@
+FUNSUB FRONTEND / BACKEND URL SETUP
+===================================
+
+This project serves its frontend from GitHub Pages and its API from a separate
+Render backend. Every frontend page (user, admin, login and registration) uses
+ONE shared value: window.FUNSUB_API_BASE.
+
+IMPORTANT: GitHub Pages is a static host. A browser cannot read a private
+environment variable stored inside a different Render service. Therefore,
+for this GitHub Pages deployment, provide the public backend URL to the GitHub
+Pages build as an Actions variable. The URL is not written into the source
+HTML or JavaScript by hand.
+
+GITHUB SETTINGS (frontend)
+--------------------------
+1. Open the GitHub repository that publishes chidubem.github.io.
+2. Go to Settings > Secrets and variables > Actions > Variables.
+3. Create a repository variable:
+      Name:  FUNSUB_BACKEND_URL
+      Value: the public URL of the one Render backend, e.g. https://your-service.onrender.com
+   Use the real URL Render gives you. Do not add /api and do not add a trailing slash.
+4. Go to Settings > Pages > Build and deployment.
+5. Set Source to: GitHub Actions.
+6. Push this project to the main branch or run the workflow named
+   "Deploy FunSub frontend to GitHub Pages" manually.
+
+The workflow generates api-config.js during deployment. It does not commit the
+Render address into the frontend source. Changing the backend later means
+changing this one GitHub Actions variable and running the deployment again.
+
+RENDER SETTINGS (backend)
+-------------------------
+1. Set FRONTEND_URL to the frontend origin, for example:
+      https://chidubem.github.io
+   You may use * temporarily for testing, but use the exact frontend origin
+   for production.
+2. Set RATE_LIMIT_MAX=300. The code now defaults to 300 if this variable is
+   absent; an older Render value of 5 would still override that default.
+3. Keep DATABASE_URL, JWT_SECRET, AICAF credentials, MySubWallet credentials,
+   Flutterwave credentials and other provider secrets in Render only.
+4. Deploy the backend.
+
+The Render variable FUNSUB_BACKEND_URL is used if the Express backend itself
+serves the frontend. It is not directly readable by a separate GitHub Pages
+site. If the frontend remains on GitHub Pages, the GitHub Actions variable
+above is required. If both frontend and backend are served by the same Render
+service, the backend can generate /api-config.js from its own FUNSUB_BACKEND_URL
+instead.
+
+LOGIN ENDPOINTS USED BY THE FRONTEND
+------------------------------------
+User login:
+  POST {FUNSUB_BACKEND_URL}/api/auth/login
+
+User registration:
+  POST {FUNSUB_BACKEND_URL}/api/auth/register
+
+Admin login (password stage):
+  POST {FUNSUB_BACKEND_URL}/api/admin/login
+
+Admin PIN setup/verification:
+  POST {FUNSUB_BACKEND_URL}/api/admin/pin/initial-setup
+  POST {FUNSUB_BACKEND_URL}/api/admin/verify
+
+Do not share passwords, admin PINs, JWTs or provider API keys in screenshots.

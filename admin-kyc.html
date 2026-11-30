@@ -1,0 +1,5433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub Admin - KYC
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial,sans-serif;
+    }
+
+    :root{
+
+      --bg:#ffffff;
+      --card:#ffffff;
+
+      --text:#111111;
+      --muted:#666666;
+
+      --border:#dddddd;
+
+      --gold:#d4af37;
+      --gold-soft:#fff9e6;
+
+      --success:#087443;
+      --success-bg:#ecfdf3;
+
+      --danger:#b42318;
+      --danger-bg:#fee4e2;
+
+      --warning:#8a6d00;
+      --warning-bg:#fff9e6;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.12);
+
+      --sidebar-bg:#050505;
+      --sidebar-text:#ffffff;
+    }
+
+    body.dark{
+
+      --bg:#0f1115;
+      --card:#1a1d24;
+
+      --text:#ffffff;
+      --muted:#b8c0cc;
+
+      --border:#2b2f38;
+
+      --gold:#d4af37;
+      --gold-soft:#2c2410;
+
+      --success:#69d39a;
+      --success-bg:#123222;
+
+      --danger:#ff7b7b;
+      --danger-bg:#381b1b;
+
+      --warning:#f0ca57;
+      --warning-bg:#2c2410;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+      --sidebar-bg:#050505;
+      --sidebar-text:#ffffff;
+    }
+
+    html,
+    body{
+      min-height:100%;
+    }
+
+    body{
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+    }
+
+    body.sidebar-open,
+    body.modal-open{
+      overflow:hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea{
+      font:inherit;
+    }
+
+    button{
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    .mobile-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      background:
+        rgba(0,0,0,.58);
+
+      z-index:4500;
+
+      display:none;
+
+      opacity:0;
+      pointer-events:none;
+
+      transition:
+        opacity .2s ease;
+    }
+
+    .mobile-overlay.show{
+
+      display:block;
+
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    .sidebar{
+
+      position:fixed;
+
+      top:0;
+      left:0;
+      bottom:0;
+
+      width:250px;
+
+      background:
+        var(--sidebar-bg);
+
+      color:
+        var(--sidebar-text);
+
+      z-index:5000;
+
+      padding:
+        20px 15px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      overflow-y:auto;
+
+      transition:
+        transform .25s ease;
+    }
+
+    .brand{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      padding:
+        8px 10px 25px;
+    }
+
+    .brand-mark{
+
+      width:46px;
+      height:46px;
+
+      border-radius:14px;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+    }
+
+    .brand-name{
+
+      color:#ffffff;
+
+      font-size:20px;
+
+      font-weight:800;
+    }
+
+    .brand-subtitle{
+
+      color:#bcbcbc;
+
+      font-size:12px;
+
+      margin-top:3px;
+    }
+
+    .nav{
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:7px;
+    }
+
+    .nav-btn{
+
+      width:100%;
+
+      min-height:46px;
+
+      border:none;
+
+      border-radius:12px;
+
+      padding:
+        0 14px;
+
+      background:
+        transparent;
+
+      color:#ffffff;
+
+      text-align:left;
+
+      font-size:15px;
+
+      font-weight:600;
+    }
+
+    .nav-btn:hover{
+
+      background:
+        rgba(255,255,255,.07);
+    }
+
+    .nav-btn.active{
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+    }
+
+    .sidebar-bottom{
+
+      margin-top:auto;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:8px;
+
+      padding-top:20px;
+    }
+
+    .side-btn{
+
+      width:100%;
+
+      min-height:54px;
+
+      border:
+        1px solid #333333;
+
+      border-radius:14px;
+
+      background:
+        transparent;
+
+      color:#ffffff;
+
+      text-align:left;
+
+      padding:
+        0 18px;
+
+      font-size:16px;
+
+      font-weight:500;
+    }
+
+    .side-btn:hover{
+
+      border-color:
+        var(--gold);
+
+      background:
+        rgba(255,255,255,.04);
+    }
+
+    .side-btn.danger{
+
+      color:#ff8d8d;
+    }
+
+    .main{
+
+      margin-left:250px;
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      padding-bottom:45px;
+    }
+
+    .topbar{
+
+      min-height:72px;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      padding:
+        14px 22px;
+
+      background:
+        var(--card);
+
+      border-bottom:
+        1px solid var(--border);
+
+      position:sticky;
+
+      top:0;
+
+      z-index:1000;
+    }
+
+    .hamburger{
+
+      display:none;
+
+      width:44px;
+      height:44px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:22px;
+    }
+
+    .page-heading{
+
+      min-width:0;
+    }
+
+    .page-heading h1{
+
+      font-size:24px;
+
+      font-weight:800;
+    }
+
+    .page-heading p{
+
+      margin-top:4px;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+    }
+
+    .admin-mini{
+
+      margin-left:auto;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+    }
+
+    .admin-mini-info{
+
+      text-align:right;
+    }
+
+    .admin-mini-name{
+
+      font-size:13px;
+
+      font-weight:800;
+    }
+
+    .admin-mini-role{
+
+      margin-top:2px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+    }
+
+    .admin-avatar{
+
+      width:40px;
+      height:40px;
+
+      border-radius:50%;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      border:
+        1px solid var(--gold);
+
+      display:grid;
+
+      place-items:center;
+
+      font-weight:800;
+    }
+
+    .content{
+
+      max-width:1250px;
+
+      margin:0 auto;
+
+      padding:
+        25px 22px;
+    }
+
+    .page-intro{
+
+      margin-bottom:20px;
+    }
+
+    .page-intro h2{
+
+      font-size:24px;
+
+      font-weight:800;
+    }
+
+    .page-intro p{
+
+      margin-top:6px;
+
+      color:
+        var(--muted);
+
+      font-size:14px;
+
+      line-height:1.5;
+    }
+
+    .stats-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,1fr);
+
+      gap:14px;
+
+      margin-bottom:18px;
+    }
+
+    .stat-card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:18px;
+
+      box-shadow:
+        var(--shadow);
+
+      padding:18px;
+    }
+
+    .stat-label{
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+    }
+
+    .stat-value{
+
+      margin-top:7px;
+
+      font-size:22px;
+
+      font-weight:800;
+    }
+
+    .stat-value.gold{
+      color:var(--gold);
+    }
+
+    .stat-value.success{
+      color:var(--success);
+    }
+
+    .stat-value.danger{
+      color:var(--danger);
+    }
+
+    .card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:18px;
+
+      box-shadow:
+        var(--shadow);
+
+      padding:20px;
+
+      margin-bottom:18px;
+    }
+
+    .filters{
+
+      display:grid;
+
+      grid-template-columns:
+        1.7fr 1fr 1fr auto;
+
+      gap:10px;
+
+      margin-bottom:15px;
+    }
+
+    .input,
+    .select{
+
+      width:100%;
+
+      height:48px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      padding:
+        0 13px;
+
+      outline:none;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+    }
+
+    .input:focus,
+    .select:focus{
+
+      border-color:
+        var(--gold);
+    }
+
+    .button{
+
+      min-height:48px;
+
+      border:none;
+
+      border-radius:12px;
+
+      padding:
+        0 15px;
+
+      font-weight:800;
+    }
+
+    .button:disabled{
+
+      opacity:.55;
+
+      cursor:
+        not-allowed;
+    }
+
+    .gold-button{
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+    }
+
+    .secondary-button{
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+    }
+
+    .success-button{
+
+      background:
+        var(--success);
+
+      color:#ffffff;
+    }
+
+    .danger-button{
+
+      background:
+        var(--danger);
+
+      color:#ffffff;
+    }
+
+    .kyc-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(2,1fr);
+
+      gap:12px;
+    }
+
+    .kyc-card{
+
+      border:
+        1px solid var(--border);
+
+      border-radius:16px;
+
+      padding:15px;
+
+      background:
+        var(--bg);
+    }
+
+    .kyc-top{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      justify-content:space-between;
+
+      gap:12px;
+    }
+
+    .kyc-name{
+
+      font-size:17px;
+
+      font-weight:800;
+    }
+
+    .kyc-email{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      word-break:break-word;
+    }
+    .status-badge{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      padding:
+        6px 10px;
+
+      border-radius:999px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+      text-transform:
+        capitalize;
+
+      white-space:
+        nowrap;
+    }
+
+    .status-pending{
+
+      background:
+        var(--warning-bg);
+
+      color:
+        var(--warning);
+    }
+
+    .status-approved{
+
+      background:
+        var(--success-bg);
+
+      color:
+        var(--success);
+    }
+
+    .status-rejected{
+
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+    }
+
+    .kyc-meta{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(3,1fr);
+
+      gap:8px;
+
+      margin-top:14px;
+    }
+
+    .meta-box{
+
+      border:
+        1px solid var(--border);
+
+      border-radius:10px;
+
+      padding:10px;
+    }
+
+    .meta-label{
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      margin-bottom:4px;
+    }
+
+    .meta-value{
+
+      font-size:12px;
+
+      font-weight:700;
+
+      word-break:break-word;
+    }
+
+    .kyc-actions{
+
+      display:grid;
+
+      grid-template-columns:
+        1fr;
+
+      gap:8px;
+
+      margin-top:12px;
+    }
+
+    .empty{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      padding:
+        35px 15px;
+
+      font-size:13px;
+    }
+
+    .pagination{
+
+      margin-top:15px;
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:10px;
+    }
+
+    .pagination-info{
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+    }
+
+    .pagination-buttons{
+
+      display:flex;
+
+      gap:8px;
+    }
+
+    .pagination-buttons button{
+
+      min-width:80px;
+
+      height:40px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:10px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+    }
+
+    .pagination-buttons button:disabled{
+
+      opacity:.45;
+
+      cursor:
+        not-allowed;
+    }
+
+    .modal-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:7000;
+
+      display:none;
+
+      align-items:center;
+
+      justify-content:center;
+
+      padding:15px;
+
+      background:
+        rgba(0,0,0,.68);
+
+      overflow-y:auto;
+    }
+
+    .modal-overlay.show{
+
+      display:flex;
+    }
+
+    .modal{
+
+      width:100%;
+
+      max-width:820px;
+
+      max-height:
+        calc(100vh - 30px);
+
+      overflow-y:auto;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border-radius:22px;
+
+      padding:20px;
+
+      box-shadow:
+        0 25px 80px rgba(0,0,0,.38);
+    }
+
+    .modal-header{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      justify-content:space-between;
+
+      gap:12px;
+    }
+
+    .modal-title{
+
+      font-size:21px;
+
+      font-weight:800;
+    }
+
+    .modal-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+    }
+
+    .modal-close{
+
+      width:38px;
+      height:38px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:50%;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      font-size:25px;
+
+      flex-shrink:0;
+    }
+
+    .detail-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(2,1fr);
+
+      gap:10px;
+
+      margin-top:18px;
+    }
+
+    .detail-box{
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      padding:12px;
+
+      background:
+        var(--bg);
+    }
+
+    .detail-label{
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      margin-bottom:5px;
+    }
+
+    .detail-value{
+
+      font-size:13px;
+
+      font-weight:700;
+
+      word-break:break-word;
+
+      line-height:1.45;
+    }
+
+    .selfie-section{
+
+      margin-top:20px;
+
+      border-top:
+        1px solid var(--border);
+
+      padding-top:18px;
+    }
+
+    .selfie-title{
+
+      font-size:17px;
+
+      font-weight:800;
+    }
+
+    .selfie-subtitle{
+
+      margin-top:4px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.5;
+    }
+
+    .selfie-preview-wrap{
+
+      margin-top:12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:16px;
+
+      padding:10px;
+
+      background:
+        var(--bg);
+    }
+
+    .selfie-preview{
+
+      display:block;
+
+      width:100%;
+
+      max-height:480px;
+
+      object-fit:contain;
+
+      border-radius:12px;
+
+      background:#050505;
+    }
+
+    .selfie-placeholder{
+
+      min-height:220px;
+
+      border-radius:12px;
+
+      border:
+        1px dashed var(--border);
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      text-align:center;
+
+      padding:20px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+    }
+
+    .document-link{
+
+      display:inline-block;
+
+      margin-top:9px;
+
+      color:
+        var(--gold);
+
+      font-size:11px;
+
+      font-weight:800;
+
+      text-decoration:none;
+    }
+
+    .document-link:hover{
+
+      text-decoration:
+        underline;
+    }
+
+    .review-section{
+
+      margin-top:20px;
+
+      border-top:
+        1px solid var(--border);
+
+      padding-top:18px;
+    }
+
+    .review-title{
+
+      font-size:16px;
+
+      font-weight:800;
+    }
+
+    .review-current{
+
+      margin-top:7px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.5;
+    }
+
+    .form-group{
+
+      margin-top:13px;
+    }
+
+    .form-group label{
+
+      display:block;
+
+      margin-bottom:7px;
+
+      font-size:12px;
+
+      font-weight:800;
+    }
+
+    .textarea{
+
+      width:100%;
+
+      min-height:100px;
+
+      resize:vertical;
+
+      padding:12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      outline:none;
+    }
+
+    .textarea:focus{
+
+      border-color:
+        var(--gold);
+    }
+
+    .review-buttons{
+
+      display:grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap:8px;
+
+      margin-top:12px;
+    }
+
+    /*
+     * SAME DIGITAL ADMIN PIN UI
+     * USED BY THE USERS ADMIN PAGE.
+     */
+
+    .pin-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:12000;
+
+      background:
+        rgba(0,0,0,.65);
+
+      display:none;
+
+      align-items:flex-end;
+
+      justify-content:center;
+
+      padding:0;
+    }
+
+    .pin-overlay.show{
+
+      display:flex;
+    }
+
+    .pin-sheet{
+
+      width:100%;
+
+      max-width:700px;
+
+      max-height:92vh;
+
+      overflow-y:auto;
+
+      -webkit-overflow-scrolling:touch;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border-radius:
+        24px 24px 0 0;
+
+      padding:
+        18px 16px 24px;
+
+      animation:
+        slideUp .22s ease;
+
+      box-shadow:
+        0 -15px 40px rgba(0,0,0,.25);
+    }
+
+    @keyframes slideUp{
+
+      from{
+        transform:
+          translateY(100%);
+
+        opacity:.4;
+      }
+
+      to{
+        transform:
+          translateY(0);
+
+        opacity:1;
+      }
+
+    }
+
+    .pin-top{
+
+      display:flex;
+
+      justify-content:flex-end;
+    }
+
+    .pin-close{
+
+      width:36px;
+      height:36px;
+
+      border:none;
+
+      border-radius:50%;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      font-size:28px;
+    }
+
+    .pin-title{
+
+      text-align:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      margin-top:3px;
+    }
+
+    .pin-brand{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      margin:
+        6px 0 18px;
+    }
+
+    .pin-boxes{
+
+      display:flex;
+
+      justify-content:center;
+
+      gap:7px;
+
+      margin-bottom:15px;
+    }
+
+    .pin-box{
+
+      width:43px;
+      height:52px;
+
+      border-radius:12px;
+
+      border:
+        1.7px solid var(--border);
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      font-size:22px;
+
+      font-weight:800;
+    }
+
+    .pin-box.filled{
+
+      border-color:
+        var(--gold);
+
+      background:
+        var(--gold-soft);
+    }
+
+    .pin-keypad{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(3,1fr);
+
+      gap:9px;
+    }
+
+    .pin-keypad button{
+
+      height:68px;
+
+      border:none;
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      box-shadow:
+        0 0 0 1px
+        var(--border)
+        inset;
+
+      font-size:26px;
+    }
+
+    .pin-keypad button:active{
+
+      transform:
+        scale(.98);
+    }
+
+    .pin-empty{
+
+      visibility:hidden;
+
+      pointer-events:none;
+    }
+
+    .pin-message{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      line-height:1.5;
+
+      min-height:18px;
+
+      margin-bottom:15px;
+    }
+
+    .toast{
+
+      position:fixed;
+
+      left:50%;
+
+      bottom:20px;
+
+      transform:
+        translate(-50%,120px);
+
+      z-index:15000;
+
+      max-width:
+        calc(100% - 30px);
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      padding:
+        12px 15px;
+
+      box-shadow:
+        var(--shadow);
+
+      transition:
+        transform .25s ease;
+
+      font-size:12px;
+
+      text-align:center;
+    }
+
+    .toast.show{
+
+      transform:
+        translate(-50%,0);
+    }
+
+    .toast.success{
+
+      border-color:
+        var(--success);
+
+      color:
+        var(--success);
+    }
+
+    .toast.error{
+
+      border-color:
+        var(--danger);
+
+      color:
+        var(--danger);
+    }
+
+    .spinner{
+
+      width:15px;
+      height:15px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      display:inline-block;
+
+      animation:
+        spin .7s linear infinite;
+
+      vertical-align:middle;
+
+      margin-right:6px;
+    }
+
+    @keyframes spin{
+
+      to{
+        transform:
+          rotate(360deg);
+      }
+
+    }
+    @media(max-width:1000px){
+
+      .stats-grid{
+
+        grid-template-columns:
+          repeat(2,1fr);
+      }
+
+      .filters{
+
+        grid-template-columns:
+          1fr 1fr;
+      }
+
+      .kyc-grid{
+
+        grid-template-columns:
+          1fr;
+      }
+
+    }
+
+    @media(max-width:760px){
+
+      .sidebar{
+
+        width:
+          min(
+            460px,
+            82vw
+          );
+
+        transform:
+          translateX(-100%);
+
+        padding:
+          28px 22px;
+      }
+
+      .sidebar.open{
+
+        transform:
+          translateX(0);
+      }
+
+      .main{
+
+        margin-left:0;
+
+        width:100%;
+      }
+
+      .hamburger{
+
+        display:block;
+      }
+
+      .topbar{
+
+        padding:
+          12px 16px;
+      }
+
+      .page-heading h1{
+
+        font-size:21px;
+      }
+
+      .page-heading p{
+
+        display:none;
+      }
+
+      .admin-mini-info{
+
+        display:none;
+      }
+
+      .content{
+
+        padding:
+          20px 14px;
+      }
+
+    }
+
+    @media(max-width:600px){
+
+      .stats-grid{
+
+        grid-template-columns:
+          1fr;
+      }
+
+      .filters{
+
+        grid-template-columns:
+          1fr;
+      }
+
+      .kyc-meta{
+
+        grid-template-columns:
+          1fr 1fr;
+      }
+
+      .detail-grid{
+
+        grid-template-columns:
+          1fr;
+      }
+
+      .review-buttons{
+
+        grid-template-columns:
+          1fr;
+      }
+
+    }
+
+    @media(max-width:450px){
+
+      .card{
+
+        padding:16px;
+      }
+
+      .modal{
+
+        padding:16px;
+      }
+
+      .pin-box{
+
+        width:37px;
+
+        height:47px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+  <div
+    id="mobileOverlay"
+    class="mobile-overlay"
+    aria-hidden="true"
+  ></div>
+
+
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main">
+
+    <header class="topbar">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+        aria-label="Open menu"
+      >
+        ☰
+      </button>
+
+
+      <div class="page-heading">
+
+        <h1>
+          KYC
+        </h1>
+
+        <p>
+          Review customer identity verification requests.
+        </p>
+
+      </div>
+
+
+      <div class="admin-mini">
+
+        <div class="admin-mini-info">
+
+          <div
+            id="adminName"
+            class="admin-mini-name"
+          >
+            Administrator
+          </div>
+
+          <div class="admin-mini-role">
+            ADMIN
+          </div>
+
+        </div>
+
+
+        <div
+          id="adminAvatar"
+          class="admin-avatar"
+        >
+          A
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="content">
+
+      <div class="page-intro">
+
+        <h2>
+          Identity Verification
+        </h2>
+
+        <p>
+          Review submitted identity information, residential address and selfie before approving or rejecting the KYC request.
+        </p>
+
+      </div>
+
+
+      <section class="stats-grid">
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Total Requests
+          </div>
+
+          <div
+            id="totalKyc"
+            class="stat-value"
+          >
+            0
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Pending Review
+          </div>
+
+          <div
+            id="pendingKyc"
+            class="stat-value gold"
+          >
+            0
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Approved
+          </div>
+
+          <div
+            id="approvedKyc"
+            class="stat-value success"
+          >
+            0
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Rejected
+          </div>
+
+          <div
+            id="rejectedKyc"
+            class="stat-value danger"
+          >
+            0
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <div class="filters">
+
+          <input
+            id="searchInput"
+            class="input"
+            type="search"
+            placeholder="Search name, email, phone or KYC ID"
+          >
+
+
+          <select
+            id="statusFilter"
+            class="select"
+          >
+
+            <option value="">
+              All statuses
+            </option>
+
+            <option value="pending">
+              Pending
+            </option>
+
+            <option value="approved">
+              Approved
+            </option>
+
+            <option value="rejected">
+              Rejected
+            </option>
+
+          </select>
+
+
+          <select
+            id="sortSelect"
+            class="select"
+          >
+
+            <option value="newest">
+              Newest
+            </option>
+
+            <option value="oldest">
+              Oldest
+            </option>
+
+          </select>
+
+
+          <button
+            type="button"
+            id="refreshKyc"
+            class="button gold-button"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+
+        <div
+          id="kycGrid"
+          class="kyc-grid"
+        >
+
+          <div
+            class="empty"
+            style="grid-column:1/-1;"
+          >
+            Loading KYC requests...
+          </div>
+
+        </div>
+
+
+        <div class="pagination">
+
+          <div
+            id="paginationInfo"
+            class="pagination-info"
+          >
+            No requests
+          </div>
+
+
+          <div class="pagination-buttons">
+
+            <button
+              type="button"
+              id="previousPage"
+              disabled
+            >
+              Previous
+            </button>
+
+            <button
+              type="button"
+              id="nextPage"
+              disabled
+            >
+              Next
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <div
+    id="kycModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div>
+
+          <div
+            id="modalTitle"
+            class="modal-title"
+          >
+            KYC Review
+          </div>
+
+          <div
+            id="modalSubtitle"
+            class="modal-subtitle"
+          >
+            -
+          </div>
+
+        </div>
+
+
+        <button
+          type="button"
+          id="closeModal"
+          class="modal-close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div
+        id="detailGrid"
+        class="detail-grid"
+      ></div>
+
+
+      <section class="selfie-section">
+
+        <div class="selfie-title">
+          Submitted Selfie
+        </div>
+
+        <div class="selfie-subtitle">
+          Review the user's selfie before making the KYC decision.
+        </div>
+
+
+        <div
+          id="selfiePreviewWrap"
+          class="selfie-preview-wrap"
+        ></div>
+
+      </section>
+
+
+      <section class="review-section">
+
+        <div class="review-title">
+          Review Decision
+        </div>
+
+
+        <div
+          id="reviewCurrent"
+          class="review-current"
+        ></div>
+
+
+        <div class="form-group">
+
+          <label
+            for="reviewReason"
+          >
+            Admin Note
+          </label>
+
+          <textarea
+            id="reviewReason"
+            class="textarea"
+            placeholder="Enter an admin note or rejection reason."
+          ></textarea>
+
+        </div>
+
+
+        <div class="review-buttons">
+
+          <button
+            type="button"
+            id="approveButton"
+            class="button success-button"
+          >
+            Approve KYC
+          </button>
+
+
+          <button
+            type="button"
+            id="rejectButton"
+            class="button danger-button"
+          >
+            Reject KYC
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </div>
+  <!--
+    THIS IS THE SAME DIGITAL PIN STYLE
+    AS THE USERS ADMIN PAGE.
+  -->
+
+  <div
+    id="pinOverlay"
+    class="pin-overlay"
+  >
+
+    <div class="pin-sheet">
+
+      <div class="pin-top">
+
+        <button
+          type="button"
+          id="pinClose"
+          class="pin-close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="pin-title">
+        Enter Admin PIN
+      </div>
+
+
+      <div class="pin-brand">
+        FunSub Secure Keypad
+      </div>
+
+
+      <div
+        id="pinBoxes"
+        class="pin-boxes"
+      >
+
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+
+      </div>
+
+
+      <input
+        id="pinInput"
+        type="password"
+        maxlength="8"
+        inputmode="numeric"
+        autocomplete="off"
+        style="
+          position:absolute;
+          left:-99999px;
+          opacity:0;
+        "
+      >
+
+
+      <div
+        id="pinMessage"
+        class="pin-message"
+      >
+        Enter your 8-digit Admin PIN.
+      </div>
+
+
+      <div class="pin-keypad">
+
+        <button
+          type="button"
+          data-key="1"
+        >
+          1
+        </button>
+
+        <button
+          type="button"
+          data-key="2"
+        >
+          2
+        </button>
+
+        <button
+          type="button"
+          data-key="3"
+        >
+          3
+        </button>
+
+        <button
+          type="button"
+          data-key="4"
+        >
+          4
+        </button>
+
+        <button
+          type="button"
+          data-key="5"
+        >
+          5
+        </button>
+
+        <button
+          type="button"
+          data-key="6"
+        >
+          6
+        </button>
+
+        <button
+          type="button"
+          data-key="7"
+        >
+          7
+        </button>
+
+        <button
+          type="button"
+          data-key="8"
+        >
+          8
+        </button>
+
+        <button
+          type="button"
+          data-key="9"
+        >
+          9
+        </button>
+
+        <button
+          type="button"
+          class="pin-empty"
+        ></button>
+
+        <button
+          type="button"
+          data-key="0"
+        >
+          0
+        </button>
+
+        <button
+          type="button"
+          id="pinBackspace"
+        >
+          ⌫
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div
+    id="toast"
+    class="toast"
+  ></div>
+
+
+  <script>
+
+    "use strict";
+
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    const PAGE_SIZE =
+      20;
+
+
+    let allKycRequests =
+      [];
+
+    let visibleKycRequests =
+      [];
+
+    let currentKyc =
+      null;
+
+    let currentPage =
+      0;
+
+    let searchTimer =
+      null;
+
+
+    /*
+     * Same pattern as the Users page:
+     *
+     * pendingAction is the function that
+     * receives the entered 8-digit PIN.
+     */
+    let pendingAction =
+      null;
+
+
+    let pendingKycStatus =
+      "";
+
+    let pendingKycNote =
+      "";
+
+
+    function getAdminToken(){
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function decodeJwt(
+      token
+    ){
+
+      try{
+
+        const parts =
+          String(
+            token || ""
+          )
+            .split(".");
+
+
+        if(
+          parts.length !== 3
+        ){
+
+          return null;
+
+        }
+
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+
+        while(
+          base64.length % 4
+        ){
+
+          base64 += "=";
+
+        }
+
+
+        return JSON.parse(
+          atob(
+            base64
+          )
+        );
+
+      }catch(_){
+
+        return null;
+
+      }
+
+    }
+
+
+    function isTokenExpired(
+      token
+    ){
+
+      if(!token){
+
+        return true;
+
+      }
+
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+
+      if(!payload){
+
+        return false;
+
+      }
+
+
+      if(
+        payload.exp ===
+          undefined ||
+        payload.exp ===
+          null
+      ){
+
+        return false;
+
+      }
+
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+
+      if(
+        !Number.isFinite(
+          exp
+        ) ||
+        exp <= 0
+      ){
+
+        return false;
+
+      }
+
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+
+    }
+
+
+    function logoutAdmin(){
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_challenge"
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }
+
+
+    function checkSession(){
+
+      const token =
+        getAdminToken();
+
+
+      if(
+        !token ||
+        isTokenExpired(
+          token
+        )
+      ){
+
+        logoutAdmin();
+
+        return false;
+
+      }
+
+
+      return true;
+
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ){
+
+      if(
+        !checkSession()
+      ){
+
+        throw new Error(
+          "Admin session expired."
+        );
+
+      }
+
+
+      const token =
+        getAdminToken();
+
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers || {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+
+            ...options,
+
+            headers
+
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if(
+        response.status ===
+        401
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+
+      }
+
+
+      if(
+        response.status ===
+        403
+      ){
+
+        throw new Error(
+          data?.message ||
+          "Admin authorization required."
+        );
+
+      }
+
+
+      if(
+        !response.ok
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.error ||
+          `Admin request failed (${response.status}).`
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    function setTheme(
+      theme
+    ){
+
+      const dark =
+        theme === "dark";
+
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+
+      if(button){
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+      }
+
+    }
+
+
+    function toggleTheme(){
+
+      const current =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) ||
+        "light";
+
+
+      setTheme(
+        current ===
+          "dark"
+          ? "light"
+          : "dark"
+      );
+
+    }
+
+
+    function openSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function closeSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function navigateToPage(
+      page
+    ){
+
+      const pageMap = {
+
+        dashboard:
+          "admin-dashboard.html",
+
+        users:
+          "admin-users.html",
+
+        transactions:
+          "admin-transactions.html",
+
+        kyc:
+          "admin-kyc.html",
+
+        communications:
+          "admin-communications.html",
+
+        security:
+          "admin-security.html",
+
+        system:
+          "admin-system.html"
+
+      };
+
+
+      const target =
+        pageMap[page];
+
+
+      if(!target){
+
+        return;
+
+      }
+
+
+      window.location.replace(
+        target
+      );
+
+    }
+
+
+    function escapeHtml(
+      value
+    ){
+
+      return String(
+        value ??
+        ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    function formatDateTime(
+      value
+    ){
+
+      if(!value){
+
+        return "-";
+
+      }
+
+
+      const date =
+        new Date(
+          value
+        );
+
+
+      if(
+        Number.isNaN(
+          date.getTime()
+        )
+      ){
+
+        return String(
+          value
+        );
+
+      }
+
+
+      return date.toLocaleString(
+        "en-NG",
+        {
+          year:"numeric",
+          month:"short",
+          day:"numeric",
+          hour:"2-digit",
+          minute:"2-digit"
+        }
+      );
+
+    }
+    function getKycStatus(
+      item
+    ){
+
+      return (
+        item?.status ||
+        "pending"
+      );
+
+    }
+
+
+    function normalizeStatus(
+      value
+    ){
+
+      return String(
+        value ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+
+    }
+
+
+    function getKycId(
+      item
+    ){
+
+      return (
+        item?.id ||
+        ""
+      );
+
+    }
+
+
+    function getUserName(
+      item
+    ){
+
+      return (
+        item?.full_name ||
+        "Unknown User"
+      );
+
+    }
+
+
+    function getUserEmail(
+      item
+    ){
+
+      return (
+        item?.email ||
+        ""
+      );
+
+    }
+
+
+    function normalizeKycList(
+      data
+    ){
+
+      const list =
+        data?.kycRequests ||
+        data?.data?.kycRequests ||
+        [];
+
+
+      return Array.isArray(
+        list
+      )
+        ? list
+        : [];
+
+    }
+
+
+    function sortRequests(
+      list
+    ){
+
+      const sort =
+        document.getElementById(
+          "sortSelect"
+        ).value;
+
+
+      return [...list].sort(
+        (
+          a,
+          b
+        ) => {
+
+          const dateA =
+            new Date(
+              a?.submitted_at ||
+              a?.created_at ||
+              0
+            ).getTime();
+
+
+          const dateB =
+            new Date(
+              b?.submitted_at ||
+              b?.created_at ||
+              0
+            ).getTime();
+
+
+          return sort ===
+            "oldest"
+            ? dateA - dateB
+            : dateB - dateA;
+
+        }
+      );
+
+    }
+
+
+    function applyClientPagination(){
+
+      const start =
+        currentPage *
+        PAGE_SIZE;
+
+
+      const end =
+        start +
+        PAGE_SIZE;
+
+
+      visibleKycRequests =
+        allKycRequests.slice(
+          start,
+          end
+        );
+
+
+      renderKyc();
+
+    }
+
+
+    function calculateStats(){
+
+      let pending =
+        0;
+
+      let approved =
+        0;
+
+      let rejected =
+        0;
+
+
+      allKycRequests.forEach(
+        item => {
+
+          const status =
+            normalizeStatus(
+              getKycStatus(
+                item
+              )
+            );
+
+
+          if(
+            status ===
+            "pending"
+          ){
+
+            pending++;
+
+          }
+
+
+          if(
+            status ===
+            "approved"
+          ){
+
+            approved++;
+
+          }
+
+
+          if(
+            status ===
+            "rejected"
+          ){
+
+            rejected++;
+
+          }
+
+        }
+      );
+
+
+      document.getElementById(
+        "totalKyc"
+      ).textContent =
+        allKycRequests.length
+          .toLocaleString(
+            "en-NG"
+          );
+
+
+      document.getElementById(
+        "pendingKyc"
+      ).textContent =
+        pending.toLocaleString(
+          "en-NG"
+        );
+
+
+      document.getElementById(
+        "approvedKyc"
+      ).textContent =
+        approved.toLocaleString(
+          "en-NG"
+        );
+
+
+      document.getElementById(
+        "rejectedKyc"
+      ).textContent =
+        rejected.toLocaleString(
+          "en-NG"
+        );
+
+    }
+
+
+    function renderKyc(){
+
+      const grid =
+        document.getElementById(
+          "kycGrid"
+        );
+
+
+      grid.innerHTML =
+        "";
+
+
+      if(
+        !visibleKycRequests.length
+      ){
+
+        grid.innerHTML = `
+          <div
+            class="empty"
+            style="grid-column:1/-1;"
+          >
+            No KYC requests found.
+          </div>
+        `;
+
+
+        updatePagination();
+
+        return;
+
+      }
+
+
+      visibleKycRequests.forEach(
+        item => {
+
+          const card =
+            document.createElement(
+              "div"
+            );
+
+
+          card.className =
+            "kyc-card";
+
+
+          const status =
+            normalizeStatus(
+              getKycStatus(
+                item
+              )
+            );
+
+
+          const name =
+            getUserName(
+              item
+            );
+
+
+          const email =
+            getUserEmail(
+              item
+            );
+
+
+          const id =
+            getKycId(
+              item
+            );
+
+
+          const idType =
+            item?.id_type ||
+            "-";
+
+
+          const state =
+            item?.state ||
+            "-";
+
+
+          const selfie =
+            String(
+              item?.selfie_url ||
+              ""
+            ).trim();
+
+
+          const submittedAt =
+            item?.submitted_at ||
+            item?.created_at ||
+            null;
+
+
+          card.innerHTML = `
+
+            <div
+              class="kyc-top"
+            >
+
+              <div>
+
+                <div
+                  class="kyc-name"
+                >
+                  ${escapeHtml(
+                    name
+                  )}
+                </div>
+
+                <div
+                  class="kyc-email"
+                >
+                  ${escapeHtml(
+                    email
+                  )}
+                </div>
+
+              </div>
+
+
+              <span
+                class="status-badge status-${escapeHtml(
+                  status
+                )}"
+              >
+                ${escapeHtml(
+                  status
+                )}
+              </span>
+
+            </div>
+
+
+            <div
+              class="kyc-meta"
+            >
+
+              <div
+                class="meta-box"
+              >
+
+                <div
+                  class="meta-label"
+                >
+                  ID Type
+                </div>
+
+                <div
+                  class="meta-value"
+                >
+                  ${escapeHtml(
+                    idType
+                  )}
+                </div>
+
+              </div>
+
+
+              <div
+                class="meta-box"
+              >
+
+                <div
+                  class="meta-label"
+                >
+                  State
+                </div>
+
+                <div
+                  class="meta-value"
+                >
+                  ${escapeHtml(
+                    state
+                  )}
+                </div>
+
+              </div>
+
+
+              <div
+                class="meta-box"
+              >
+
+                <div
+                  class="meta-label"
+                >
+                  Selfie
+                </div>
+
+                <div
+                  class="meta-value"
+                >
+                  ${
+                    selfie
+                      ? "Submitted"
+                      : "Missing"
+                  }
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="kyc-email"
+              style="margin-top:10px;"
+            >
+              Submitted:
+              ${escapeHtml(
+                formatDateTime(
+                  submittedAt
+                )
+              )}
+            </div>
+
+
+            <div
+              class="kyc-actions"
+            >
+
+              <button
+                type="button"
+                class="button gold-button"
+                data-action="review"
+                data-kyc-id="${escapeHtml(
+                  id
+                )}"
+              >
+                Review KYC
+              </button>
+
+            </div>
+
+          `;
+
+
+          grid.appendChild(
+            card
+          );
+
+        }
+      );
+
+
+      updatePagination();
+
+    }
+
+
+    function updatePagination(){
+
+      const total =
+        allKycRequests.length;
+
+
+      const start =
+        total
+          ? currentPage *
+              PAGE_SIZE +
+            1
+          : 0;
+
+
+      const end =
+        Math.min(
+          (
+            currentPage + 1
+          ) *
+          PAGE_SIZE,
+          total
+        );
+
+
+      document.getElementById(
+        "paginationInfo"
+      ).textContent =
+        total
+          ? `Showing ${start} - ${end} of ${total}`
+          : "No requests";
+
+
+      document.getElementById(
+        "previousPage"
+      ).disabled =
+        currentPage ===
+        0;
+
+
+      document.getElementById(
+        "nextPage"
+      ).disabled =
+        end >= total;
+
+    }
+
+
+    async function loadProfile(){
+
+      try{
+
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin ||
+          {};
+
+
+        const name =
+          admin.full_name ||
+          admin.name ||
+          "Admin";
+
+
+        document.getElementById(
+          "adminName"
+        ).textContent =
+          name;
+
+
+        const initials =
+          String(
+            name
+          )
+            .trim()
+            .split(
+              /\s+/
+            )
+            .map(
+              part =>
+                part[0]
+            )
+            .join("")
+            .slice(
+              0,
+              2
+            )
+            .toUpperCase();
+
+
+        document.getElementById(
+          "adminAvatar"
+        ).textContent =
+          initials ||
+          "A";
+
+      }catch(error){
+
+        console.error(
+          "ADMIN PROFILE ERROR:",
+          error
+        );
+
+      }
+
+    }
+
+
+    async function loadKyc(){
+
+      const search =
+        document.getElementById(
+          "searchInput"
+        )
+          .value
+          .trim();
+
+
+      const status =
+        document.getElementById(
+          "statusFilter"
+        ).value;
+
+
+      const params =
+        new URLSearchParams();
+
+
+      if(search){
+
+        params.set(
+          "search",
+          search
+        );
+
+      }
+
+
+      if(status){
+
+        params.set(
+          "status",
+          status
+        );
+
+      }
+
+
+      const grid =
+        document.getElementById(
+          "kycGrid"
+        );
+
+
+      grid.innerHTML = `
+        <div
+          class="empty"
+          style="grid-column:1/-1;"
+        >
+          <span class="spinner"></span>
+          Loading KYC requests...
+        </div>
+      `;
+
+
+      try{
+
+        const query =
+          params.toString();
+
+
+        const data =
+          await adminFetch(
+            `/kyc${
+              query
+                ? "?" + query
+                : ""
+            }`
+          );
+
+
+        allKycRequests =
+          normalizeKycList(
+            data
+          );
+
+
+        allKycRequests =
+          sortRequests(
+            allKycRequests
+          );
+
+
+        currentPage =
+          0;
+
+
+        calculateStats();
+
+        applyClientPagination();
+
+      }catch(error){
+
+        console.error(
+          "LOAD KYC ERROR:",
+          error
+        );
+
+
+        grid.innerHTML = `
+          <div
+            class="empty"
+            style="
+              grid-column:1/-1;
+              color:var(--danger);
+            "
+          >
+            ${escapeHtml(
+              error?.message ||
+              "Unable to load KYC requests."
+            )}
+          </div>
+        `;
+
+
+        updatePagination();
+
+      }
+
+    }
+
+
+    function renderSelfie(
+      kyc
+    ){
+
+      const wrap =
+        document.getElementById(
+          "selfiePreviewWrap"
+        );
+
+
+      const selfieUrl =
+        String(
+          kyc?.selfie_url ||
+          ""
+        ).trim();
+
+
+      if(!selfieUrl){
+
+        wrap.innerHTML = `
+          <div
+            class="selfie-placeholder"
+          >
+            No selfie was submitted.
+          </div>
+        `;
+
+
+        return;
+
+      }
+
+
+      wrap.innerHTML = `
+
+        <img
+          class="selfie-preview"
+          src="${escapeHtml(
+            selfieUrl
+          )}"
+          alt="KYC Selfie"
+          onerror="
+            this.style.display='none';
+            document.getElementById('selfieImageError').style.display='flex';
+          "
+        >
+
+
+        <div
+          id="selfieImageError"
+          class="selfie-placeholder"
+          style="display:none;"
+        >
+          Unable to preview the selfie image.
+        </div>
+
+
+        <a
+          class="document-link"
+          href="${escapeHtml(
+            selfieUrl
+          )}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open Selfie
+        </a>
+
+      `;
+
+    }
+
+
+    function renderKycDetails(
+      kyc
+    ){
+
+      const detailGrid =
+        document.getElementById(
+          "detailGrid"
+        );
+
+
+      const status =
+        normalizeStatus(
+          kyc?.status
+        );
+
+
+      detailGrid.innerHTML = `
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            KYC ID
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.id ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            User ID
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.user_id ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Full Name
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.full_name ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Email
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.email ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Phone
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.phone ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Date of Birth
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.date_of_birth
+                ? String(
+                    kyc.date_of_birth
+                  ).slice(
+                    0,
+                    10
+                  )
+                : "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            ID Type
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.id_type ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            ID Number
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.id_number ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            State
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.state ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Status
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              status
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Submitted At
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              formatDateTime(
+                kyc?.submitted_at
+              )
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Reviewed At
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              formatDateTime(
+                kyc?.reviewed_at
+              )
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+          style="grid-column:1/-1;"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Residential Address
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.address ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+
+        <div
+          class="detail-box"
+          style="grid-column:1/-1;"
+        >
+
+          <div
+            class="detail-label"
+          >
+            Current Admin Note
+          </div>
+
+          <div
+            class="detail-value"
+          >
+            ${escapeHtml(
+              kyc?.admin_note ||
+              "-"
+            )}
+          </div>
+
+        </div>
+
+      `;
+
+
+      document.getElementById(
+        "modalTitle"
+      ).textContent =
+        kyc?.full_name ||
+        "KYC Review";
+
+
+      document.getElementById(
+        "modalSubtitle"
+      ).textContent =
+        `${kyc?.email || ""} · ${status}`;
+
+
+      document.getElementById(
+        "reviewCurrent"
+      ).textContent =
+        `Current status: ${status}. Choose Approve KYC or Reject KYC.`;
+
+    }
+    async function openKycDetails(
+      kycId
+    ){
+
+      if(!kycId){
+
+        showToast(
+          "KYC request ID is missing.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      try{
+
+        const data =
+          await adminFetch(
+            `/kyc/${encodeURIComponent(
+              kycId
+            )}`
+          );
+
+
+        const kyc =
+          data?.kyc ||
+          data?.data?.kyc ||
+          null;
+
+
+        if(!kyc){
+
+          throw new Error(
+            "KYC request details were not returned."
+          );
+
+        }
+
+
+        currentKyc =
+          kyc;
+
+
+        renderKycDetails(
+          kyc
+        );
+
+
+        renderSelfie(
+          kyc
+        );
+
+
+        document.getElementById(
+          "reviewReason"
+        ).value =
+          kyc?.admin_note ||
+          "";
+
+
+        const status =
+          normalizeStatus(
+            kyc?.status
+          );
+
+
+        const approveButton =
+          document.getElementById(
+            "approveButton"
+          );
+
+
+        const rejectButton =
+          document.getElementById(
+            "rejectButton"
+          );
+
+
+        approveButton.disabled =
+          status === "approved";
+
+
+        rejectButton.disabled =
+          status === "rejected";
+
+
+        document.getElementById(
+          "kycModal"
+        ).classList.add(
+          "show"
+        );
+
+
+        document.body.classList.add(
+          "modal-open"
+        );
+
+      }catch(error){
+
+        console.error(
+          "OPEN KYC ERROR:",
+          error
+        );
+
+
+        showToast(
+          error?.message ||
+          "Unable to load KYC details.",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    function closeKycModal(){
+
+      document.getElementById(
+        "kycModal"
+      ).classList.remove(
+        "show"
+      );
+
+
+      document.body.classList.remove(
+        "modal-open"
+      );
+
+
+      currentKyc =
+        null;
+
+    }
+
+
+    /*
+     * EXACT DIGITAL PIN FLOW FROM
+     * THE USERS ADMIN PAGE.
+     */
+
+    function openActionPin(
+      action
+    ){
+
+      pendingAction =
+        action;
+
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+
+      renderPinBoxes();
+
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "Enter your 8-digit Admin PIN.";
+
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.add(
+        "show"
+      );
+
+
+      document.body.classList.add(
+        "modal-open"
+      );
+
+
+      setTimeout(
+        () => {
+
+          document.getElementById(
+            "pinInput"
+          ).focus();
+
+        },
+        100
+      );
+
+    }
+
+
+    function closePinOverlay(){
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.remove(
+        "show"
+      );
+
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+
+      pendingAction =
+        null;
+
+
+      pendingKycStatus =
+        "";
+
+
+      pendingKycNote =
+        "";
+
+
+      renderPinBoxes();
+
+
+      const kycModal =
+        document.getElementById(
+          "kycModal"
+        );
+
+
+      if(
+        kycModal.classList.contains(
+          "show"
+        )
+      ){
+
+        document.body.classList.add(
+          "modal-open"
+        );
+
+      }else{
+
+        document.body.classList.remove(
+          "modal-open"
+        );
+
+      }
+
+    }
+
+
+    function renderPinBoxes(){
+
+      const value =
+        document.getElementById(
+          "pinInput"
+        ).value ||
+        "";
+
+
+      document
+        .querySelectorAll(
+          "#pinBoxes .pin-box"
+        )
+        .forEach(
+          (
+            box,
+            index
+          ) => {
+
+            const filled =
+              index <
+              value.length;
+
+
+            box.textContent =
+              filled
+                ? "•"
+                : "";
+
+
+            box.classList.toggle(
+              "filled",
+              filled
+            );
+
+          }
+        );
+
+    }
+
+
+    async function verifyActionPin(){
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+
+      const message =
+        document.getElementById(
+          "pinMessage"
+        );
+
+
+      const pin =
+        String(
+          input.value ||
+          ""
+        ).trim();
+
+
+      if(
+        !/^\d{8}$/.test(
+          pin
+        )
+      ){
+
+        message.textContent =
+          "Admin PIN must be exactly 8 digits.";
+
+
+        return;
+
+      }
+
+
+      if(!pendingAction){
+
+        closePinOverlay();
+
+        return;
+
+      }
+
+
+      message.textContent =
+        "Processing...";
+
+
+      try{
+
+        await pendingAction(
+          pin
+        );
+
+
+        closePinOverlay();
+
+      }catch(error){
+
+        message.textContent =
+          error?.message ||
+          "Unable to complete action.";
+
+      }
+
+    }
+
+
+    async function executeKycAction(
+      pin
+    ){
+
+      if(!currentKyc){
+
+        throw new Error(
+          "No KYC request selected."
+        );
+
+      }
+
+
+      const kycId =
+        String(
+          currentKyc.id ||
+          ""
+        ).trim();
+
+
+      if(!kycId){
+
+        throw new Error(
+          "KYC request ID is missing."
+        );
+
+      }
+
+
+      const status =
+        pendingKycStatus;
+
+
+      const adminNote =
+        pendingKycNote;
+
+
+      if(
+        ![
+          "approved",
+          "rejected"
+        ].includes(
+          status
+        )
+      ){
+
+        throw new Error(
+          "Invalid KYC action."
+        );
+
+      }
+
+
+      if(
+        status ===
+          "rejected" &&
+        !adminNote
+      ){
+
+        throw new Error(
+          "Please enter a rejection reason."
+        );
+
+      }
+
+
+      /*
+       * Match the Users admin page:
+       *
+       * - x-admin-pin header
+       * - adminPin in request body
+       */
+      const response =
+        await adminFetch(
+          `/kyc/${encodeURIComponent(
+            kycId
+          )}`,
+          {
+
+            method:"PATCH",
+
+            headers:{
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify({
+
+                status,
+
+                admin_note:
+                  adminNote,
+
+                adminPin:
+                  pin
+
+              })
+
+          }
+        );
+
+
+      const updatedKyc =
+        response?.kyc ||
+        response?.data?.kyc ||
+        null;
+
+
+      if(
+        updatedKyc
+      ){
+
+        currentKyc =
+          updatedKyc;
+
+      }
+
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "KYC updated successfully.";
+
+
+      showToast(
+        response?.message ||
+        (
+          status ===
+            "approved"
+            ? "KYC approved successfully."
+            : "KYC rejected successfully."
+        ),
+        "success"
+      );
+
+
+      closeKycModal();
+
+
+      await loadKyc();
+
+    }
+
+
+    function prepareKycAction(
+      status
+    ){
+
+      if(!currentKyc){
+
+        showToast(
+          "No KYC request selected.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      const currentStatus =
+        normalizeStatus(
+          currentKyc.status
+        );
+
+
+      if(
+        status ===
+          "approved" &&
+        currentStatus ===
+          "approved"
+      ){
+
+        showToast(
+          "This KYC is already approved.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      if(
+        status ===
+          "rejected" &&
+        currentStatus ===
+          "rejected"
+      ){
+
+        showToast(
+          "This KYC is already rejected.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      pendingKycStatus =
+        status;
+
+
+      pendingKycNote =
+        document.getElementById(
+          "reviewReason"
+        )
+          .value
+          .trim();
+
+
+      if(
+        status ===
+          "rejected" &&
+        !pendingKycNote
+      ){
+
+        showToast(
+          "Please enter a rejection reason.",
+          "error"
+        );
+
+
+        document.getElementById(
+          "reviewReason"
+        ).focus();
+
+
+        return;
+
+      }
+
+
+      openActionPin(
+        executeKycAction
+      );
+
+    }
+
+
+    document.querySelectorAll(
+      ".nav-btn"
+    ).forEach(
+      button => {
+
+        button.addEventListener(
+          "click",
+          event => {
+
+            event.preventDefault();
+
+
+            const page =
+              button.dataset.page;
+
+
+            closeSidebar();
+
+
+            if(page){
+
+              navigateToPage(
+                page
+              );
+
+            }
+
+          }
+        );
+
+      }
+    );
+
+
+    document.getElementById(
+      "hamburger"
+    ).addEventListener(
+      "click",
+      event => {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+
+        const sidebar =
+          document.getElementById(
+            "sidebar"
+          );
+
+
+        if(
+          sidebar.classList.contains(
+            "open"
+          )
+        ){
+
+          closeSidebar();
+
+        }else{
+
+          openSidebar();
+
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "mobileOverlay"
+    ).addEventListener(
+      "pointerdown",
+      event => {
+
+        event.preventDefault();
+
+        closeSidebar();
+
+      }
+    );
+
+
+    document.getElementById(
+      "themeButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        toggleTheme();
+
+      }
+    );
+
+
+    document.getElementById(
+      "logoutButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        logoutAdmin();
+
+      }
+    );
+
+
+    document.getElementById(
+      "refreshKyc"
+    ).addEventListener(
+      "click",
+      () => {
+
+        currentPage =
+          0;
+
+        loadKyc();
+
+      }
+    );
+
+
+    document.getElementById(
+      "searchInput"
+    ).addEventListener(
+      "input",
+      () => {
+
+        clearTimeout(
+          searchTimer
+        );
+
+
+        searchTimer =
+          setTimeout(
+            () => {
+
+              currentPage =
+                0;
+
+              loadKyc();
+
+            },
+            400
+          );
+
+      }
+    );
+
+
+    document.getElementById(
+      "statusFilter"
+    ).addEventListener(
+      "change",
+      () => {
+
+        currentPage =
+          0;
+
+        loadKyc();
+
+      }
+    );
+
+
+    document.getElementById(
+      "sortSelect"
+    ).addEventListener(
+      "change",
+      () => {
+
+        allKycRequests =
+          sortRequests(
+            allKycRequests
+          );
+
+
+        currentPage =
+          0;
+
+
+        applyClientPagination();
+
+      }
+    );
+
+
+    document.getElementById(
+      "previousPage"
+    ).addEventListener(
+      "click",
+      () => {
+
+        if(
+          currentPage <=
+          0
+        ){
+
+          return;
+
+        }
+
+
+        currentPage--;
+
+        applyClientPagination();
+
+      }
+    );
+
+
+    document.getElementById(
+      "nextPage"
+    ).addEventListener(
+      "click",
+      () => {
+
+        const nextStart =
+          (
+            currentPage + 1
+          ) *
+          PAGE_SIZE;
+
+
+        if(
+          nextStart >=
+          allKycRequests.length
+        ){
+
+          return;
+
+        }
+
+
+        currentPage++;
+
+        applyClientPagination();
+
+      }
+    );
+    document.addEventListener(
+      "click",
+      event => {
+
+        const button =
+          event.target.closest(
+            "[data-action='review']"
+          );
+
+
+        if(!button){
+
+          return;
+
+        }
+
+
+        openKycDetails(
+          button.dataset.kycId
+        );
+
+      }
+    );
+
+
+    document.getElementById(
+      "closeModal"
+    ).addEventListener(
+      "click",
+      () => {
+
+        closeKycModal();
+
+      }
+    );
+
+
+    document.getElementById(
+      "kycModal"
+    ).addEventListener(
+      "pointerdown",
+      event => {
+
+        if(
+          event.target.id ===
+          "kycModal"
+        ){
+
+          closeKycModal();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Approve:
+     *
+     * review modal
+     *      ↓
+     * digital PIN keypad
+     *      ↓
+     * executeKycAction(pin)
+     */
+    document.getElementById(
+      "approveButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        prepareKycAction(
+          "approved"
+        );
+
+      }
+    );
+
+
+    /*
+     * Reject:
+     *
+     * review modal
+     *      ↓
+     * digital PIN keypad
+     *      ↓
+     * executeKycAction(pin)
+     */
+    document.getElementById(
+      "rejectButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        prepareKycAction(
+          "rejected"
+        );
+
+      }
+    );
+
+
+    document.getElementById(
+      "pinClose"
+    ).addEventListener(
+      "click",
+      () => {
+
+        closePinOverlay();
+
+      }
+    );
+
+
+    document.getElementById(
+      "pinInput"
+    ).addEventListener(
+      "input",
+      event => {
+
+        event.target.value =
+          event.target.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              8
+            );
+
+
+        renderPinBoxes();
+
+
+        if(
+          event.target.value.length ===
+          8
+        ){
+
+          verifyActionPin();
+
+        }
+
+      }
+    );
+
+
+    document
+      .querySelectorAll(
+        ".pin-keypad [data-key]"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              const input =
+                document.getElementById(
+                  "pinInput"
+                );
+
+
+              if(
+                input.value.length >=
+                8
+              ){
+
+                return;
+
+              }
+
+
+              input.value +=
+                button.dataset.key;
+
+
+              renderPinBoxes();
+
+
+              if(
+                input.value.length ===
+                8
+              ){
+
+                verifyActionPin();
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+
+    document.getElementById(
+      "pinBackspace"
+    ).addEventListener(
+      "click",
+      () => {
+
+        const input =
+          document.getElementById(
+            "pinInput"
+          );
+
+
+        input.value =
+          input.value.slice(
+            0,
+            -1
+          );
+
+
+        renderPinBoxes();
+
+      }
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        const pinOverlay =
+          document.getElementById(
+            "pinOverlay"
+          );
+
+
+        if(
+          pinOverlay.classList.contains(
+            "show"
+          )
+        ){
+
+          if(
+            /^\d$/.test(
+              event.key
+            )
+          ){
+
+            const input =
+              document.getElementById(
+                "pinInput"
+              );
+
+
+            if(
+              input.value.length <
+              8
+            ){
+
+              input.value +=
+                event.key;
+
+
+              renderPinBoxes();
+
+
+              if(
+                input.value.length ===
+                8
+              ){
+
+                verifyActionPin();
+
+              }
+
+            }
+
+
+            event.preventDefault();
+
+            return;
+
+          }
+
+
+          if(
+            event.key ===
+            "Backspace"
+          ){
+
+            const input =
+              document.getElementById(
+                "pinInput"
+              );
+
+
+            input.value =
+              input.value.slice(
+                0,
+                -1
+              );
+
+
+            renderPinBoxes();
+
+
+            event.preventDefault();
+
+            return;
+
+          }
+
+
+          if(
+            event.key ===
+            "Escape"
+          ){
+
+            closePinOverlay();
+
+            return;
+
+          }
+
+        }
+
+
+        if(
+          event.key ===
+          "Escape"
+        ){
+
+          const modal =
+            document.getElementById(
+              "kycModal"
+            );
+
+
+          if(
+            modal.classList.contains(
+              "show"
+            )
+          ){
+
+            closeKycModal();
+
+          }
+
+
+          if(
+            window.innerWidth <=
+            760
+          ){
+
+            closeSidebar();
+
+          }
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if(
+          !document.hidden
+        ){
+
+          checkSession();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      "resize",
+      () => {
+
+        if(
+          window.innerWidth >
+          760
+        ){
+
+          closeSidebar();
+
+        }
+
+      }
+    );
+
+
+    setInterval(
+      () => {
+
+        const token =
+          getAdminToken();
+
+
+        if(
+          token &&
+          isTokenExpired(
+            token
+          )
+        ){
+
+          logoutAdmin();
+
+        }
+
+      },
+      15000
+    );
+
+
+    const savedTheme =
+      localStorage.getItem(
+        ADMIN_THEME_KEY
+      ) ||
+      "light";
+
+
+    setTheme(
+      savedTheme
+    );
+
+
+    if(
+      !checkSession()
+    ){
+
+      throw new Error(
+        "Admin session required."
+      );
+
+    }
+
+
+    Promise.all([
+      loadProfile(),
+      loadKyc()
+    ])
+      .catch(
+        error => {
+
+          console.error(
+            "KYC PAGE INITIALIZATION ERROR:",
+            error
+          );
+
+        }
+      );
+
+  </script>
+
+</body>
+
+</html>

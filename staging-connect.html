@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FunSub Backend Connection</title>
+  <script src="api-config.js?v=46469456657-1"></script>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:680px;margin:40px auto;padding:0 18px;color:#171717}
+    main{border:1px solid #ddd;border-radius:14px;padding:22px}
+    .note{background:#fff8dc;padding:14px;border-radius:8px;line-height:1.55}
+    .value{padding:12px;border:1px solid #ddd;border-radius:8px;overflow-wrap:anywhere;font-weight:700}
+    .muted{color:#666;font-size:13px;line-height:1.5}
+    a{color:#926900}
+  </style>
+</head>
+<body>
+  <main>
+    <h2>FunSub Backend Connection</h2>
+    <p class="note"><strong>Managed by your backend host.</strong> The application API address is read from the server-side <code>FUNSUB_BACKEND_URL</code> environment variable. Do not enter provider API keys or change the address in this browser.</p>
+    <p>Current API target:</p>
+    <div class="value" id="current">Loading...</div>
+    <p class="muted">To change the backend address, update <code>FUNSUB_BACKEND_URL</code> in your hosting environment and redeploy the backend. The frontend files do not need to be edited.</p>
+    <p><a href="admin-system.html">Return to admin system</a></p>
+  </main>
+  <script>document.getElementById('current').textContent=window.FUNSUB_API_BASE||'Backend configuration unavailable';</script>
+</body>
+</html>

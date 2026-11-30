@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Aba Electric">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2D8557"/><stop offset="1" stop-color="#EAB947"/></linearGradient></defs>
+<rect x="23" y="29" width="38" height="38" rx="12" fill="url(#g)"/><path d="M31 51h9l7-13 6 21" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="51" fill="#16243A" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" letter-spacing="-.5">Aba Electric</text>
+<text x="77" y="68" fill="#2D8557" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">ABA</text>
+</svg>

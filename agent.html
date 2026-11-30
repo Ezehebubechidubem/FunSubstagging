@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunSub | Upgrade to Agent</title>
+
+  <style>
+  :root{
+    --gold:#d4af37;
+    --gold-soft:#fff8e1;
+    --text:#111827;
+    --muted:#6b7280;
+    --border:#e5e7eb;
+    --bg:#ffffff;
+    --card:#ffffff;
+    --surface:#ffffff;
+    --input-bg:#ffffff;
+    --modal-bg:#ffffff;
+    --key-bg:#f9fafb;
+    --shadow:0 18px 45px rgba(0,0,0,.08);
+    --success:#0f7a3b;
+    --danger:#b42318;
+    --info:#1d4ed8;
+    --pending:#8a6d00;
+  }
+
+  body.dark{
+    --gold:#d4af37;
+    --gold-soft:#2a2310;
+    --text:#f3f4f6;
+    --muted:#b8c0cc;
+    --border:#2b2f38;
+    --bg:#0f1115;
+    --card:#1a1d24;
+    --surface:#1a1d24;
+    --input-bg:#232833;
+    --modal-bg:#1a1d24;
+    --key-bg:#232833;
+    --shadow:0 18px 45px rgba(0,0,0,.28);
+    --success:#34d399;
+    --danger:#f87171;
+    --info:#60a5fa;
+    --pending:#fbbf24;
+  }
+
+  *{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    padding:20px;
+  }
+
+  .wrap{
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .hero{
+    background:linear-gradient(180deg,var(--surface) 0%,var(--card) 100%);
+    border:1px solid var(--border);
+    border-radius:28px;
+    padding:26px;
+    box-shadow:var(--shadow);
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:var(--gold-soft);
+    color:#8a6d00;
+    font-weight:700;
+    font-size:13px;
+  }
+
+  h1{
+    font-size:32px;
+    margin-top:16px;
+    line-height:1.15;
+    color:var(--text);
+  }
+
+  .sub{
+    margin-top:12px;
+    color:var(--muted);
+    line-height:1.6;
+    font-size:15px;
+    max-width:800px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+    margin-top:22px;
+  }
+
+  .card{
+    border:1px solid var(--border);
+    border-radius:22px;
+    background:var(--card);
+    padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.04);
+  }
+
+  .card h3{
+    font-size:18px;
+    margin-bottom:10px;
+    color:var(--text);
+  }
+
+  .card p,
+  .card li,
+  .sub,
+  .row span:first-child,
+  .detail-row span:first-child,
+  .countdown small,
+  .funsup-brand,
+  .pin-hint,
+  .modal-card p{
+    color:var(--muted);
+  }
+
+  .card ul{
+    margin-left:18px;
+  }
+
+  .status-box{
+    margin-top:18px;
+    display:grid;
+    gap:12px;
+  }
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:14px 16px;
+    background:var(--card);
+  }
+
+  .row span:first-child{
+    font-size:14px;
+  }
+
+  .row span:last-child{
+    font-weight:700;
+    text-align:right;
+  }
+
+  .active{
+    color:var(--success);
+    background:#ecfdf3;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:13px;
+  }
+
+  body.dark .active{
+    background:#0f2419;
+    color:#86efac;
+  }
+
+  .inactive{
+    color:#8a6d00;
+    background:var(--gold-soft);
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:13px;
+  }
+
+  body.dark .inactive{
+    color:#f6d365;
+    background:#2a2310;
+  }
+
+  .pendingTag{
+    color:var(--pending);
+    background:#fff7cc;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:13px;
+  }
+
+  body.dark .pendingTag{
+    color:#fbbf24;
+    background:#2a2310;
+  }
+
+  .btn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s ease;
+  }
+
+  .btn-primary{
+    background:var(--gold);
+    color:#fff;
+    box-shadow:0 10px 24px rgba(212,175,55,.25);
+  }
+
+  .btn-primary:hover{
+    transform:translateY(-1px);
+    opacity:.96;
+  }
+
+  .btn-secondary{
+    background:#111827;
+    color:#fff;
+    margin-top:10px;
+  }
+
+  body.dark .btn-secondary{
+    background:#e5e7eb;
+    color:#111827;
+  }
+
+  .btn:disabled{
+    opacity:.7;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .notice{
+    margin-top:16px;
+    border-radius:16px;
+    padding:14px 16px;
+    border:1px solid #f3e3a1;
+    background:#fffbeb;
+    color:#7c5a00;
+    display:none;
+    line-height:1.6;
+    font-size:14px;
+  }
+
+  .notice.show{
+    display:block;
+  }
+
+  .notice.success{
+    border-color:#bde8c8;
+    background:#ecfdf3;
+    color:var(--success);
+  }
+
+  body.dark .notice.success{
+    border-color:#1f5f3d;
+    background:#0f2419;
+    color:#86efac;
+  }
+
+  .notice.error{
+    border-color:#f7b4b4;
+    background:#fef2f2;
+    color:var(--danger);
+  }
+
+  body.dark .notice.error{
+    border-color:#7f1d1d;
+    background:#2a1111;
+    color:#fca5a5;
+  }
+
+  .notice.info{
+    border-color:#bfdbfe;
+    background:#eff6ff;
+    color:var(--info);
+  }
+
+  body.dark .notice.info{
+    border-color:#1d4ed8;
+    background:#0b1b33;
+    color:#93c5fd;
+  }
+
+  .detailsCard{
+    display:none;
+    margin-top:18px;
+  }
+
+  .detail-box{
+    display:grid;
+    gap:12px;
+    margin-top:12px;
+  }
+
+  .detail-row{
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--card);
+  }
+
+  .detail-row span:first-child{
+    font-size:14px;
+    min-width:120px;
+  }
+
+  .detail-row span:last-child{
+    font-weight:700;
+    text-align:right;
+    word-break:break-word;
+  }
+
+  .benefit-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:10px;
+  }
+
+  .benefit{
+    padding:9px 12px;
+    border-radius:999px;
+    background:var(--gold-soft);
+    color:#8a6d00;
+    border:1px solid #f3df9d;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  body.dark .benefit{
+    color:#f6d365;
+    border-color:#5c4a14;
+    background:#2a2310;
+  }
+
+  .modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:9999;
+  }
+
+  .modal-card{
+    width:100%;
+    max-width:460px;
+    background:var(--modal-bg);
+    border-radius:24px;
+    padding:24px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+  }
+
+  .modal-card h2{
+    text-align:center;
+    font-size:22px;
+    margin-bottom:8px;
+    color:var(--text);
+  }
+
+  .spinner{
+    width:54px;
+    height:54px;
+    border-radius:50%;
+    margin:0 auto 14px;
+    border:5px solid #f3f4f6;
+    border-top-color:var(--gold);
+    animation:spin .8s linear infinite;
+  }
+
+  body.dark .spinner{
+    border:5px solid #2b2f38;
+    border-top-color:var(--gold);
+  }
+
+  @keyframes spin{
+    to{ transform:rotate(360deg); }
+  }
+
+  .countdown{
+    margin-top:16px;
+    border-radius:16px;
+    padding:16px;
+    border:1px dashed #f3e3a1;
+    background:#fffbeb;
+    text-align:center;
+  }
+
+  body.dark .countdown{
+    border-color:#5c4a14;
+    background:#2a2310;
+  }
+
+  .countdown strong{
+    display:block;
+    font-size:30px;
+    letter-spacing:1px;
+    margin-bottom:4px;
+    color:var(--text);
+  }
+
+  .pin-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    z-index:10000;
+    display:none;
+    justify-content:center;
+    align-items:flex-end;
+    padding:0;
+  }
+
+  .pin-sheet{
+    width:100%;
+    max-width:700px;
+    background:var(--modal-bg);
+    color:var(--text);
+    border-radius:24px 24px 0 0;
+    padding:18px 16px 24px;
+    box-shadow:0 -12px 40px rgba(0,0,0,.25);
+    animation:slideUp .18s ease;
+  }
+
+  @keyframes slideUp{
+    from{ transform:translateY(20px); opacity:.5; }
+    to{ transform:translateY(0); opacity:1; }
+  }
+
+  .pin-sheet-top{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    margin-bottom:4px;
+  }
+
+  .pin-close{
+    width:36px;
+    height:36px;
+    border:none;
+    border-radius:50%;
+    background:transparent;
+    font-size:28px;
+    color:var(--text);
+    cursor:pointer;
+    line-height:1;
+  }
+
+  .pin-title{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin:8px 0 8px;
+    color:var(--text);
+  }
+
+  .funsup-brand{
+    text-align:center;
+    font-size:14px;
+    margin-bottom:18px;
+  }
+
+  .pin-boxes{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .pin-box{
+    width:58px;
+    height:58px;
+    border-radius:16px;
+    border:1.8px solid var(--border);
+    background:var(--input-bg);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:26px;
+    font-weight:700;
+    color:var(--text);
+  }
+
+  .pin-box.filled{
+    border-color:#9fd8c8;
+    background:rgba(159,216,200,.15);
+  }
+
+  body.dark .pin-box.filled{
+    background:rgba(52,211,153,.12);
+    border-color:#34d399;
+  }
+
+  .pin-hint{
+    text-align:center;
+    font-size:14px;
+    margin-bottom:16px;
+  }
+
+  .pin-keypad{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+
+  .pin-key{
+    height:72px;
+    border:none;
+    border-radius:12px;
+    background:var(--key-bg);
+    color:var(--text);
+    font-size:28px;
+    font-weight:500;
+    cursor:pointer;
+    box-shadow:0 0 0 1px var(--border) inset;
+  }
+
+  .pin-zero{
+    grid-column:1 / span 2;
+  }
+
+  .pin-back{
+    font-size:22px;
+  }
+
+  .transaction-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    padding:16px;
+  }
+
+  .transaction-card{
+    width:95%;
+    max-width:430px;
+    background:var(--modal-bg);
+    color:var(--text);
+    border-radius:25px;
+    padding:25px;
+    box-shadow:var(--shadow);
+    animation:pop .2s ease;
+  }
+
+  .transaction-icon{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    margin:auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:45px;
+    background:#FFF8E1;
+  }
+
+  @keyframes pop{
+    from{
+      transform:scale(.92);
+      opacity:.4;
+    }
+    to{
+      transform:scale(1);
+      opacity:1;
+    }
+  }
+
+  .transaction-card h2{
+    text-align:center;
+    margin-top:15px;
+    font-size:22px;
+    color:var(--text);
+  }
+
+  .transaction-card p{
+    text-align:center;
+    color:var(--muted);
+    margin-top:10px;
+    font-size:14px;
+    line-height:1.5;
+  }
+
+  .receipt-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+    color:var(--text);
+  }
+
+  .receipt-row span:last-child{
+    text-align:right;
+    word-break:break-word;
+    font-weight:600;
+  }
+
+  .close-btn,
+  .share-btn{
+    width:100%;
+    height:50px;
+    border:none;
+    border-radius:12px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:15px;
+  }
+
+  .close-btn{
+    margin-top:14px;
+    background:var(--gold);
+    color:white;
+  }
+
+  .share-btn{
+    margin-top:10px;
+    background:#111827;
+    color:white;
+  }
+
+  body.dark .share-btn{
+    background:#e5e7eb;
+    color:#111827;
+  }
+
+  #receiptNetworkBox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    justify-content:flex-end;
+  }
+
+  #receiptNetworkLogo{
+    width:22px;
+    height:22px;
+    object-fit:contain;
+  }
+
+  .pending{
+    background:#FFF8E1;
+    color:#8a6d00;
+  }
+
+  .success{
+    background:#ECFDF3;
+    color:#0f7a3b;
+  }
+
+  .failed{
+    background:#FEE4E2;
+    color:#b42318;
+  }
+
+  body.dark .pending{
+    background:#2a2310;
+    color:#fbbf24;
+  }
+
+  body.dark .success{
+    background:#0f2419;
+    color:#86efac;
+  }
+
+  body.dark .failed{
+    background:#2a1111;
+    color:#fca5a5;
+  }
+
+  @media (max-width:420px){
+    .network-card img{
+      width:40px;
+      height:40px;
+    }
+  }
+
+  @media (max-width:720px){
+    .grid{
+      grid-template-columns:1fr;
+    }
+
+    h1{
+      font-size:28px;
+    }
+
+    body{
+      padding:14px;
+    }
+
+    .detail-row,
+    .row{
+      align-items:flex-start;
+    }
+
+    .detail-row span:last-child,
+    .row span:last-child{
+      max-width:65%;
+    }
+  }
+</style>
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">Agent Upgrade</div>
+      <h1>Unlock cheaper data plans with Agent access</h1>
+      <p class="sub" id="pageSubtitle">
+        Upgrade your account to Agent for the amount set by Funsup. Your wallet balance will be checked automatically before upgrade.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>What you get</h3>
+          <ul id="benefitsList">
+            <li>Cheaper data plans</li>
+            <li>Better discount rates</li>
+            <li>Priority access to agent pricing</li>
+            <li>Automatic upgrade after PIN verification</li>
+          </ul>
+          <div class="benefit-badges" id="benefitBadges"></div>
+        </div>
+
+        <div class="card">
+          <h3>Your account</h3>
+          <div class="status-box">
+            <div class="row">
+              <span>Upgrade status</span>
+              <span id="agentStatusTag" class="pendingTag">Loading...</span>
+            </div>
+            <div class="row">
+              <span>Wallet balance</span>
+              <span id="walletBalanceTag">—</span>
+            </div>
+            <div class="row">
+              <span>Upgrade amount</span>
+              <span id="upgradeAmountTag">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="notice" class="notice"></div>
+
+      <div style="margin-top:22px;">
+        <button id="upgradeBtn" class="btn btn-primary">Upgrade to Agent</button>
+        <button id="refreshBtn" class="btn btn-secondary">Refresh Status</button>
+      </div>
+
+      <div id="detailsCard" class="card detailsCard">
+        <h3>Upgrade summary</h3>
+        <div class="detail-box">
+          <div class="detail-row">
+            <span>Amount to deduct</span>
+            <span id="detailAmount">—</span>
+          </div>
+          <div class="detail-row">
+            <span>Current wallet</span>
+            <span id="detailWallet">—</span>
+          </div>
+          <div class="detail-row">
+            <span>Remaining after upgrade</span>
+            <span id="detailRemaining">—</span>
+          </div>
+          <div class="detail-row">
+            <span>Upgrade type</span>
+            <span id="detailType">Subscriber → Agent</span>
+          </div>
+        </div>
+
+        <div class="countdown" id="upgradeHintBox">
+          <strong id="countdownValue">PIN Required</strong>
+          <small id="countdownNote">Tap upgrade to enter your transaction PIN</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <div class="spinner"></div>
+      <h2>Processing</h2>
+      <p id="modalText">Please wait...</p>
+    </div>
+  </div>
+<div id="pinOverlay" class="pin-overlay">
+    <div class="pin-sheet">
+      <div class="pin-sheet-top">
+        <button type="button" class="pin-close" onclick="closePinModal()">×</button>
+      </div>
+
+      <h2 class="pin-title">Enter Payment PIN</h2>
+      <div class="funsup-brand">Funsup Secure Keypad</div>
+
+      <div class="pin-boxes">
+        <div class="pin-box" id="pinBox0"></div>
+        <div class="pin-box" id="pinBox1"></div>
+        <div class="pin-box" id="pinBox2"></div>
+        <div class="pin-box" id="pinBox3"></div>
+      </div>
+
+      <p class="pin-hint">Secure numeric keypad</p>
+
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-key pin-zero" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-key pin-back" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+<script src="user-session.js"></script>
+<script src="theme.js" defer></script>
+  <script>
+    const API_ROOT = (window.FUNSUB_API_BASE);
+    const tokenKey = "funsub_token";
+
+    const loader = document.getElementById("modal");
+    const notice = document.getElementById("notice");
+    const agentStatusTag = document.getElementById("agentStatusTag");
+    const walletBalanceTag = document.getElementById("walletBalanceTag");
+    const upgradeAmountTag = document.getElementById("upgradeAmountTag");
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const modalText = document.getElementById("modalText");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const detailsCard = document.getElementById("detailsCard");
+    const detailAmount = document.getElementById("detailAmount");
+    const detailWallet = document.getElementById("detailWallet");
+    const detailRemaining = document.getElementById("detailRemaining");
+    const countdownValue = document.getElementById("countdownValue");
+    const countdownNote = document.getElementById("countdownNote");
+    const benefitsList = document.getElementById("benefitsList");
+    const benefitBadges = document.getElementById("benefitBadges");
+
+    let config = {
+      title: "Upgrade to Agent",
+      subtitle: "Unlock cheaper data plans and priority pricing.",
+      upgrade_amount: 4000,
+      benefits: []
+    };
+
+    let currentAgentStatus = null;
+    let currentWalletBalance = 0;
+    let enteredPin = "";
+    let pendingUpgradePayload = null;
+
+    function getToken() {
+      return localStorage.getItem(tokenKey) || "";
+    }
+
+    function money(value) {
+      const num = Number(value || 0);
+      return `₦${num.toLocaleString("en-NG", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      })}`;
+    }
+
+    function safe(v, fallback = "—") {
+      const s = String(v ?? "").trim();
+      return s || fallback;
+    }
+
+    function showModal(message) {
+      modalText.textContent = message || "Please wait...";
+      loader.style.display = "flex";
+    }
+
+    function hideModal() {
+      loader.style.display = "none";
+    }
+
+    function showNotice(message, type = "info") {
+      notice.textContent = message;
+      notice.className = `notice show ${type}`;
+    }
+
+    function clearNotice() {
+      notice.textContent = "";
+      notice.className = "notice";
+    }
+
+    function setAgentStatus(message, type = "info") {
+      agentStatusTag.className =
+        type === "success" ? "active" : type === "error" ? "inactive" : "pendingTag";
+      agentStatusTag.textContent = message;
+    }
+
+    function setUpgradeButtonState() {
+      const isAgent = currentAgentStatus === "agent";
+      upgradeBtn.disabled = isAgent;
+      upgradeBtn.textContent = isAgent ? "Already an Agent" : "Upgrade to Agent";
+    }
+
+    function renderConfigToUI() {
+      pageSubtitle.textContent = safe(config.subtitle, "Upgrade your account to Agent.");
+      upgradeAmountTag.textContent = money(config.upgrade_amount);
+      detailAmount.textContent = money(config.upgrade_amount);
+
+      const benefits = Array.isArray(config.benefits) ? config.benefits : [];
+      benefitsList.innerHTML = "";
+      benefitBadges.innerHTML = "";
+
+      const defaultBenefits = benefits.length
+        ? benefits
+        : [
+            "Cheaper data plans",
+            "Better discount rates",
+            "Priority access to agent pricing",
+            "Automatic upgrade after PIN verification"
+          ];
+
+      defaultBenefits.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        benefitsList.appendChild(li);
+
+        const badge = document.createElement("span");
+        badge.className = "benefit";
+        badge.textContent = item;
+        benefitBadges.appendChild(badge);
+      });
+    }
+
+    function updateSummary() {
+      detailWallet.textContent = money(currentWalletBalance);
+
+      const remaining = Number(currentWalletBalance) - Number(config.upgrade_amount);
+      detailRemaining.textContent = remaining >= 0 ? money(remaining) : "Insufficient balance";
+    }
+
+    function openPinModal(payload) {
+      enteredPin = "";
+      pendingUpgradePayload = payload;
+      renderPinBoxes();
+      document.getElementById("pinOverlay").style.display = "flex";
+    }
+
+    function closePinModal() {
+      document.getElementById("pinOverlay").style.display = "none";
+    }
+
+    function renderPinBoxes() {
+      for (let i = 0; i < 4; i++) {
+        const box = document.getElementById(`pinBox${i}`);
+        if (!box) continue;
+
+        const hasDigit = i < enteredPin.length;
+        box.textContent = hasDigit ? "•" : "";
+        box.classList.toggle("filled", hasDigit);
+      }
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+
+      enteredPin += digit;
+      renderPinBoxes();
+
+      if (enteredPin.length === 4) {
+        const payload = pendingUpgradePayload;
+        closePinModal();
+        sendUpgradeRequest(payload, enteredPin);
+      }
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      renderPinBoxes();
+    }
+
+    async function apiFetch(url, options = {}) {
+      const token = getToken();
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.headers || {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { rawResponse: text };
+      }
+
+      return { res, data };
+    }
+
+    async function loadConfig() {
+      const { res, data } = await apiFetch(`${API_ROOT}/api/agent/config`);
+      if (!res.ok) {
+        throw new Error(data?.message || "Unable to load agent config");
+      }
+
+      config = {
+        title: "Upgrade to Agent",
+        subtitle: "Unlock cheaper data plans, better discounts, and priority access.",
+        upgrade_amount: Number(data?.config?.upgrade_amount || config.upgrade_amount),
+        benefits: [
+          "Cheaper data plans",
+          "Better discount rates",
+          "Priority access to agent pricing",
+          "Automatic upgrade after PIN verification"
+        ]
+      };
+
+      document.title = `Funsup | ${config.title}`;
+      document.querySelector("h1").textContent = config.title;
+      renderConfigToUI();
+      updateSummary();
+    }
+
+    async function loadStatus() {
+      clearNotice();
+
+      const token = getToken();
+      if (!token) {
+        setAgentStatus("Please log in first", "error");
+        showNotice("Please log in first", "error");
+        upgradeBtn.disabled = true;
+        return;
+      }
+
+      try {
+        const { res, data } = await apiFetch(`${API_ROOT}/api/agent/status`);
+        if (!res.ok) {
+          setAgentStatus(data?.message || "Unable to load status", "error");
+          showNotice(data?.message || "Unable to load status", "error");
+          return;
+        }
+
+        const agent = data?.agent || {};
+        currentAgentStatus = String(agent.role || "").toLowerCase() === "agent" ? "agent" : "subscriber";
+        currentWalletBalance = Number(agent.wallet_balance || 0);
+
+        walletBalanceTag.textContent = money(currentWalletBalance);
+        updateSummary();
+
+        if (currentAgentStatus === "agent") {
+          setAgentStatus("Agent Active", "success");
+          showNotice("Your account is already upgraded to Agent.", "success");
+        } else {
+          setAgentStatus("Subscriber", "info");
+        }
+
+        setUpgradeButtonState();
+      } catch (err) {
+        console.error(err);
+        setAgentStatus("Unable to load status", "error");
+        showNotice("Network error while loading status", "error");
+      }
+    }
+
+    async function upgradeToAgent() {
+      clearNotice();
+
+      if (currentAgentStatus === "agent") {
+        showNotice("Your account is already upgraded.", "info");
+        return;
+      }
+
+      const token = getToken();
+      if (!token) {
+        showNotice("Please log in first before upgrading to Agent.", "error");
+        return;
+      }
+
+      if (Number(currentWalletBalance) < Number(config.upgrade_amount)) {
+        showNotice(
+          `Insufficient wallet balance. You need at least ${money(config.upgrade_amount)}.`,
+          "error"
+        );
+        return;
+      }
+
+      openPinModal({
+        amount: config.upgrade_amount
+      });
+    }
+
+    async function sendUpgradeRequest(payload, fundPin) {
+      const token = getToken();
+      if (!token) {
+        showNotice("Please log in first.", "error");
+        return;
+      }
+
+      showModal("Verifying PIN and checking wallet balance...");
+
+      const upgradeButtonText = upgradeBtn.textContent;
+      upgradeBtn.disabled = true;
+      upgradeBtn.textContent = "Processing...";
+
+      try {
+        const { res, data } = await apiFetch(`${API_ROOT}/api/agent/upgrade`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            fundPin,
+            amount: payload?.amount
+          })
+        });
+
+        hideModal();
+
+        if (!res.ok) {
+          showNotice(data?.message || "Unable to upgrade account.", "error");
+          await loadStatus();
+          return;
+        }
+
+        const upgradedAmount = Number(data?.transaction?.amount || config.upgrade_amount);
+
+        currentAgentStatus = "agent";
+        currentWalletBalance = Number(data?.wallet?.balance || currentWalletBalance - upgradedAmount);
+
+        walletBalanceTag.textContent = money(currentWalletBalance);
+        updateSummary();
+        setAgentStatus("Agent Active", "success");
+        setUpgradeButtonState();
+        showNotice(data?.message || "Agent upgrade successful.", "success");
+
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 1600);
+      } catch (err) {
+        console.error(err);
+        hideModal();
+        upgradeBtn.disabled = false;
+        upgradeBtn.textContent = upgradeButtonText;
+        showNotice("Network error while upgrading.", "error");
+      } finally {
+        upgradeBtn.disabled = currentAgentStatus === "agent";
+        upgradeBtn.textContent = currentAgentStatus === "agent" ? "Already an Agent" : "Upgrade to Agent";
+      }
+    }
+
+    upgradeBtn.addEventListener("click", upgradeToAgent);
+    refreshBtn.addEventListener("click", async () => {
+      try {
+        await loadConfig();
+        await loadStatus();
+        showNotice("Status refreshed.", "success");
+      } catch (err) {
+        console.error(err);
+        showNotice("Unable to refresh status.", "error");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("pinOverlay").style.display === "flex") {
+        if (/^\d$/.test(e.key)) pressPin(e.key);
+        if (e.key === "Backspace") backspacePin();
+        if (e.key === "Escape") closePinModal();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        renderConfigToUI();
+        await loadConfig();
+        await loadStatus();
+      } catch (err) {
+        console.error(err);
+        showNotice(err.message || "Unable to load page.", "error");
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      closePinModal();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub | Fund Wallet
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#D4AF37"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#ffffff;
+
+      --card:#ffffff;
+
+      --text:#111111;
+
+      --muted:#6b7280;
+
+      --border:#dddddd;
+
+      --gold:#D4AF37;
+
+      --gold-soft:#FFF9E6;
+
+      --gold-border:#e8c95b;
+
+      --success:#087443;
+
+      --success-soft:#ECFDF3;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.10);
+
+    }
+
+
+    body.dark{
+
+      --bg:#0f1115;
+
+      --card:#1a1d24;
+
+      --text:#ffffff;
+
+      --muted:#b8c0cc;
+
+      --border:#2b2f38;
+
+      --gold:#D4AF37;
+
+      --gold-soft:#2c2410;
+
+      --gold-border:#80691f;
+
+      --success:#69d39a;
+
+      --success-soft:#123222;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.28);
+
+    }
+
+
+    *{
+
+      margin:0;
+
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      overflow-x:hidden;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      padding:
+        18px 0 35px;
+
+      overflow-x:hidden;
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+
+    }
+
+
+    button,
+    a{
+
+      font:inherit;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    a{
+
+      text-decoration:none;
+
+      color:inherit;
+
+    }
+
+
+    .page{
+
+      width:90%;
+
+      max-width:560px;
+
+      margin:
+        0 auto;
+
+    }
+
+
+    .page-title{
+
+      font-size:26px;
+
+      font-weight:800;
+
+      text-align:center;
+
+      letter-spacing:-.4px;
+
+    }
+
+
+    .page-subtitle{
+
+      margin-top:6px;
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      line-height:1.5;
+
+    }
+
+
+    .methods{
+
+      margin-top:22px;
+
+      display:grid;
+
+      gap:14px;
+
+    }
+
+
+    /*
+     * Both funding cards now have
+     * the exact same normal state.
+     */
+    .method-card{
+
+      position:relative;
+
+      display:block;
+
+      width:100%;
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:18px;
+
+      padding:
+        17px;
+
+      box-shadow:
+        var(--shadow);
+
+      transition:
+        transform .18s ease,
+        border-color .18s ease,
+        background .18s ease,
+        box-shadow .18s ease;
+
+      overflow:hidden;
+
+    }
+
+
+    /*
+     * Gold highlight appears only
+     * when the user interacts with
+     * the funding option.
+     */
+    .method-card:hover{
+
+      transform:
+        translateY(-2px);
+
+      border-color:
+        var(--gold);
+
+      box-shadow:
+        0 18px 42px rgba(
+          212,
+          175,
+          55,
+          .13
+        );
+
+    }
+
+
+    .method-card:active{
+
+      transform:
+        scale(.985);
+
+      border-color:
+        var(--gold);
+
+    }
+
+
+    /*
+     * No permanent special style
+     * for Manual Funding.
+     *
+     * Both cards remain neutral
+     * until hovered/pressed.
+     */
+
+
+    .method-top{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:13px;
+
+    }
+
+
+    .method-icon{
+
+      width:58px;
+
+      height:58px;
+
+      flex-shrink:0;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold-soft);
+
+      border:
+        1px solid var(--gold-border);
+
+      color:
+        var(--gold);
+
+      font-size:25px;
+
+      font-weight:800;
+
+    }
+
+
+    .method-content{
+
+      min-width:0;
+
+      flex:1;
+
+      padding-right:4px;
+
+    }
+
+
+    .method-heading{
+
+      display:flex;
+
+      align-items:center;
+
+      flex-wrap:wrap;
+
+      gap:8px;
+
+    }
+
+
+    .method-title{
+
+      font-size:17px;
+
+      font-weight:800;
+
+    }
+
+
+    .method-badge{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      padding:
+        5px 8px;
+
+      border-radius:999px;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+
+
+    .method-description{
+
+      margin-top:7px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      line-height:1.55;
+
+    }
+
+
+    /*
+     * Animated golden arrow.
+     */
+    .method-arrow{
+
+      width:30px;
+
+      height:30px;
+
+      flex-shrink:0;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      color:
+        var(--gold);
+
+      font-size:25px;
+
+      font-weight:700;
+
+      align-self:center;
+
+      transition:
+        transform .2s ease,
+        background .2s ease;
+
+      animation:
+        arrowFloat 1.5s
+        ease-in-out infinite;
+
+    }
+
+
+    @keyframes arrowFloat{
+
+      0%,
+      100%{
+
+        transform:
+          translateX(0);
+
+      }
+
+      50%{
+
+        transform:
+          translateX(5px);
+
+      }
+
+    }
+    /*
+     * Strong arrow movement while
+     * the user presses a card.
+     */
+    .method-card:active
+    .method-arrow{
+
+      animation:none;
+
+      transform:
+        translateX(9px)
+        scale(1.08);
+
+      background:
+        rgba(
+          212,
+          175,
+          55,
+          .12
+        );
+
+    }
+
+
+    /*
+     * Desktop hover response.
+     */
+    .method-card:hover
+    .method-arrow{
+
+      animation:none;
+
+      transform:
+        translateX(6px);
+
+    }
+
+
+    .fee-divider{
+
+      margin:
+        15px 0 12px;
+
+      border-top:
+        1px solid var(--border);
+
+    }
+
+
+    .fee-row{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+    }
+
+
+    .fee-icon{
+
+      width:34px;
+
+      height:34px;
+
+      flex-shrink:0;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      border:
+        1.5px solid var(--gold);
+
+      color:
+        var(--gold);
+
+      font-size:15px;
+
+      font-weight:800;
+
+    }
+
+
+    .fee-text{
+
+      min-width:0;
+
+    }
+
+
+    .fee-value{
+
+      font-size:14px;
+
+      font-weight:800;
+
+      color:
+        var(--gold);
+
+    }
+
+
+    .fee-description{
+
+      margin-top:3px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      line-height:1.4;
+
+    }
+
+
+    /*
+     * Manual funding has 0% fee.
+     * Keep the green fee indicator.
+     */
+    .manual .fee-icon{
+
+      border-color:
+        var(--success);
+
+      color:
+        var(--success);
+
+    }
+
+
+    .manual .fee-value{
+
+      color:
+        var(--success);
+
+    }
+
+
+    .notice{
+
+      margin-top:16px;
+
+      background:
+        var(--gold-soft);
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:16px;
+
+      padding:15px;
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:11px;
+
+    }
+
+
+    .notice-icon{
+
+      width:32px;
+
+      height:32px;
+
+      flex-shrink:0;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      font-weight:800;
+
+      font-size:16px;
+
+    }
+
+
+    .notice-content{
+
+      min-width:0;
+
+    }
+
+
+    .notice-title{
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .notice-text{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.55;
+
+    }
+
+
+    @media(max-width:600px){
+
+      .page{
+
+        width:90%;
+
+      }
+
+
+      .method-card{
+
+        padding:
+          15px;
+
+      }
+
+
+      .method-icon{
+
+        width:54px;
+
+        height:54px;
+
+        font-size:23px;
+
+      }
+
+
+      .method-title{
+
+        font-size:16px;
+
+      }
+
+
+      .method-description{
+
+        font-size:11.5px;
+
+      }
+
+
+      .method-arrow{
+
+        font-size:23px;
+
+      }
+
+    }
+
+
+    @media(max-width:420px){
+
+      .page{
+
+        width:90%;
+
+      }
+
+
+      .page-title{
+
+        font-size:23px;
+
+      }
+
+
+      .method-card{
+
+        padding:
+          14px;
+
+      }
+
+
+      .method-top{
+
+        gap:11px;
+
+      }
+
+
+      .method-icon{
+
+        width:50px;
+
+        height:50px;
+
+        font-size:21px;
+
+      }
+
+
+      .method-title{
+
+        font-size:15px;
+
+      }
+
+
+      .method-description{
+
+        font-size:11px;
+
+      }
+
+
+      .method-arrow{
+
+        width:26px;
+
+        height:26px;
+
+        font-size:22px;
+
+      }
+
+
+      .fee-value{
+
+        font-size:13px;
+
+      }
+
+
+      .fee-description{
+
+        font-size:9.5px;
+
+      }
+
+
+      .notice{
+
+        padding:
+          13px;
+
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+
+<body>
+
+  <main class="page">
+
+    <h1 class="page-title">
+      Choose Funding Method
+    </h1>
+
+    <p class="page-subtitle">
+      Select how you want to fund your wallet
+    </p>
+
+
+    <section class="methods">
+      <!--
+        ONLINE PAYMENT
+      -->
+
+      <a
+        href="onlinefund.html"
+        class="method-card"
+        data-funding="online"
+        aria-label="Choose Online Payment"
+      >
+
+        <div class="method-top">
+
+          <div class="method-icon">
+            ▣
+          </div>
+
+
+          <div class="method-content">
+
+            <div class="method-heading">
+
+              <div class="method-title">
+                Online Payment
+              </div>
+
+              <span class="method-badge">
+                Instant
+              </span>
+
+            </div>
+
+
+            <div class="method-description">
+              Fund your wallet instantly using
+              debit card, USSD, or bank transfer
+              through Flutterwave.
+            </div>
+
+          </div>
+
+
+          <div
+            class="method-arrow"
+            aria-hidden="true"
+          >
+            ›
+          </div>
+
+        </div>
+
+
+        <div class="fee-divider"></div>
+
+
+        <div class="fee-row">
+
+          <div class="fee-icon">
+            %
+          </div>
+
+
+          <div class="fee-text">
+
+            <div class="fee-value">
+              Fee: 2%
+            </div>
+
+            <div class="fee-description">
+              Convenience fee charged on every
+              online funding transaction.
+            </div>
+
+          </div>
+
+        </div>
+
+      </a>
+
+
+
+      <!--
+        MANUAL FUNDING
+      -->
+
+      <a
+        href="manualfund.html"
+        class="method-card manual"
+        data-funding="manual"
+        aria-label="Choose Manual Funding"
+      >
+
+        <div class="method-top">
+
+          <div class="method-icon">
+            ♜
+          </div>
+
+
+          <div class="method-content">
+
+            <div class="method-heading">
+
+              <div class="method-title">
+                Manual Funding
+              </div>
+
+              <span class="method-badge">
+                Manual
+              </span>
+
+            </div>
+
+
+            <div class="method-description">
+              Make payment to our available
+              accounts and send your receipt
+              for verification.
+            </div>
+
+          </div>
+
+
+          <div
+            class="method-arrow"
+            aria-hidden="true"
+          >
+            ›
+          </div>
+
+        </div>
+
+
+        <div class="fee-divider"></div>
+
+
+        <div class="fee-row">
+
+          <div class="fee-icon">
+            %
+          </div>
+
+
+          <div class="fee-text">
+
+            <div class="fee-value">
+              Fee: 0%
+            </div>
+
+            <div class="fee-description">
+              No additional charges for manual
+              wallet funding.
+            </div>
+
+          </div>
+
+        </div>
+
+      </a>
+
+    </section>
+    <!-- IMPORTANT NOTICE -->
+
+    <section class="notice">
+
+      <div class="notice-icon">
+        i
+      </div>
+
+
+      <div class="notice-content">
+
+        <div class="notice-title">
+          Important Notice
+        </div>
+
+        <div class="notice-text">
+          For manual funding, your wallet will
+          be credited after we verify your
+          payment.
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- Existing user session -->
+
+  <script
+    src="user-session.js"
+  ></script>
+
+
+  <!-- Existing theme system -->
+
+  <script
+    src="theme.js"
+    defer
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const TOKEN_KEY =
+      "funsub_token";
+
+
+    function getToken(){
+
+      return (
+        localStorage.getItem(
+          TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function requireUserSession(){
+
+      if(
+        !getToken()
+      ){
+
+        window.location.replace(
+          "login.html"
+        );
+
+        return false;
+
+      }
+
+
+      return true;
+
+    }
+
+
+    /*
+     * Keep the funding cards clickable
+     * while protecting the page with the
+     * existing login session.
+     */
+    function setupFundingNavigation(){
+
+      const cards =
+        document.querySelectorAll(
+          ".method-card"
+        );
+
+
+      cards.forEach(
+        card => {
+
+          card.addEventListener(
+            "click",
+            event => {
+
+              if(
+                !requireUserSession()
+              ){
+
+                event.preventDefault();
+
+                return;
+
+              }
+
+
+              /*
+               * The browser continues to
+               * the card's href normally.
+               *
+               * :hover / :active controls
+               * the visual gold interaction.
+               */
+              const arrow =
+                card.querySelector(
+                  ".method-arrow"
+                );
+
+
+              if(arrow){
+
+                arrow.classList.add(
+                  "navigating"
+                );
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+    }
+    /*
+     * Keyboard accessibility.
+     */
+    function setupKeyboardNavigation(){
+
+      const cards =
+        document.querySelectorAll(
+          ".method-card"
+        );
+
+
+      cards.forEach(
+        card => {
+
+          card.setAttribute(
+            "tabindex",
+            "0"
+          );
+
+
+          card.addEventListener(
+            "keydown",
+            event => {
+
+              if(
+                event.key !==
+                "Enter" &&
+                event.key !==
+                " "
+              ){
+
+                return;
+
+              }
+
+
+              event.preventDefault();
+
+
+              if(
+                !requireUserSession()
+              ){
+
+                return;
+
+              }
+
+
+              const arrow =
+                card.querySelector(
+                  ".method-arrow"
+                );
+
+
+              if(arrow){
+
+                arrow.classList.add(
+                  "navigating"
+                );
+
+              }
+
+
+              const target =
+                card.getAttribute(
+                  "href"
+                );
+
+
+              if(target){
+
+                window.location.href =
+                  target;
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+    }
+
+
+    function initializeFundPage(){
+
+      if(
+        !requireUserSession()
+      ){
+
+        return;
+
+      }
+
+
+      setupFundingNavigation();
+
+      setupKeyboardNavigation();
+
+    }
+
+
+    if(
+      document.readyState ===
+      "loading"
+    ){
+
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeFundPage,
+        {
+          once:true
+        }
+      );
+
+    }else{
+
+      initializeFundPage();
+
+    }
+
+  </script>
+
+</body>
+
+</html>

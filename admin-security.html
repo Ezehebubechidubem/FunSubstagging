@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <title>
+    FunSub Admin - Security
+  </title>
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+
+      --gold: #d4af37;
+      --gold-soft: #fff9e6;
+
+      --bg: #ffffff;
+      --card: #ffffff;
+
+      --text: #111111;
+      --muted: #666666;
+
+      --border: #dddddd;
+
+      --success: #087443;
+      --success-bg: #ecfdf3;
+
+      --danger: #b42318;
+      --danger-bg: #fee4e2;
+
+      --shadow:
+        0 15px 40px
+        rgba(0,0,0,.12);
+
+      /*
+       * Sidebar intentionally remains
+       * permanently black in both themes.
+       */
+      --sidebar-bg: #050505;
+    }
+
+    body.dark {
+
+      --bg: #0f1115;
+      --card: #1a1d24;
+
+      --text: #ffffff;
+      --muted: #b8c0cc;
+
+      --border: #2b2f38;
+
+      --gold: #d4af37;
+      --gold-soft: #2c2410;
+
+      --success: #69d39a;
+      --success-bg: #123222;
+
+      --danger: #ff7b7b;
+      --danger-bg: #381b1b;
+
+      --shadow:
+        0 15px 40px
+        rgba(0,0,0,.30);
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+
+      min-height: 100vh;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+      background: var(--bg);
+      color: var(--text);
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sidebar {
+
+      position: fixed;
+
+      top: 0;
+      left: 0;
+      bottom: 0;
+
+      width: 250px;
+
+      background: var(--sidebar-bg);
+      color: #ffffff;
+
+      z-index: 5000;
+
+      padding:
+        20px
+        15px;
+
+      display: flex;
+      flex-direction: column;
+
+      overflow-y: auto;
+
+      transition:
+        transform .25s ease;
+    }
+
+    .brand {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+      padding:
+        8px
+        10px
+        25px;
+    }
+
+    .brand-mark {
+
+      width: 46px;
+      height: 46px;
+
+      border-radius: 14px;
+
+      background: var(--gold);
+
+      color: #ffffff;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      font-size: 22px;
+      font-weight: 800;
+
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+
+      color: #ffffff;
+
+      font-size: 20px;
+
+      font-weight: 800;
+    }
+
+    .brand-subtitle {
+
+      color: #bcbcbc;
+
+      font-size: 12px;
+
+      margin-top: 3px;
+    }
+
+    .nav {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 7px;
+    }
+
+    .nav-btn {
+
+      width: 100%;
+
+      min-height: 46px;
+
+      border: none;
+
+      border-radius: 12px;
+
+      padding:
+        0
+        14px;
+
+      background: transparent;
+
+      color: #ffffff;
+
+      text-align: left;
+
+      font-weight: 600;
+
+      font-size: 15px;
+    }
+
+    .nav-btn:hover {
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          .07
+        );
+    }
+
+    .nav-btn.active {
+
+      background:
+        var(--gold);
+
+      color: #ffffff;
+    }
+
+    .sidebar-bottom {
+
+      margin-top: auto;
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 8px;
+
+      padding-top: 20px;
+    }
+
+    .side-btn {
+
+      width: 100%;
+
+      min-height: 54px;
+
+      border:
+        1px solid
+        #333333;
+
+      border-radius: 14px;
+
+      background: transparent;
+
+      color: #ffffff;
+
+      text-align: left;
+
+      padding:
+        0
+        18px;
+
+      font-size: 16px;
+
+      font-weight: 500;
+    }
+
+    .side-btn:hover {
+
+      border-color:
+        var(--gold);
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          .04
+        );
+    }
+
+    .side-btn.danger {
+
+      color: #ff8d8d;
+    }
+
+    .main {
+
+      margin-left: 250px;
+
+      min-height: 100vh;
+
+      background: var(--bg);
+
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+
+      min-height: 72px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+      padding:
+        14px
+        22px;
+
+      background: var(--card);
+
+      border-bottom:
+        1px solid
+        var(--border);
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 1000;
+    }
+
+    .hamburger {
+
+      display: none;
+
+      width: 44px;
+      height: 44px;
+
+      border:
+        1px solid
+        var(--border);
+
+      border-radius: 12px;
+
+      background: var(--card);
+
+      color: var(--text);
+
+      font-size: 22px;
+    }
+
+    .page-heading {
+
+      min-width: 0;
+    }
+
+    .page-heading h1 {
+
+      font-size: 24px;
+
+      font-weight: 800;
+    }
+
+    .page-heading p {
+
+      margin-top: 4px;
+
+      color: var(--muted);
+
+      font-size: 13px;
+    }
+
+    .admin-mini {
+
+      margin-left: auto;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+    }
+
+    .admin-mini-info {
+
+      text-align: right;
+    }
+
+    .admin-mini-name {
+
+      font-size: 13px;
+
+      font-weight: 800;
+    }
+
+    .admin-mini-role {
+
+      margin-top: 2px;
+
+      color: var(--muted);
+
+      font-size: 11px;
+    }
+
+    .admin-avatar {
+
+      width: 40px;
+      height: 40px;
+
+      border-radius: 50%;
+
+      background: var(--gold-soft);
+
+      color: var(--gold);
+
+      border:
+        1px solid
+        var(--gold);
+
+      display: grid;
+
+      place-items: center;
+
+      font-weight: 800;
+    }
+    .content {
+
+      max-width: 1200px;
+
+      margin: 0 auto;
+
+      padding:
+        25px
+        22px;
+    }
+
+    .security-header {
+
+      margin-bottom: 20px;
+    }
+
+    .security-header h2 {
+
+      font-size: 24px;
+
+      font-weight: 800;
+    }
+
+    .security-header p {
+
+      margin-top: 6px;
+
+      color: var(--muted);
+
+      font-size: 14px;
+
+      line-height: 1.5;
+    }
+
+    .security-status {
+
+      background: var(--card);
+
+      border:
+        1px solid
+        var(--border);
+
+      border-radius: 18px;
+
+      padding: 20px;
+
+      box-shadow: var(--shadow);
+
+      margin-bottom: 20px;
+    }
+
+    .status-top {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 15px;
+
+      margin-bottom: 18px;
+    }
+
+    .status-title {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+    }
+
+    .security-icon {
+
+      width: 45px;
+      height: 45px;
+
+      border-radius: 13px;
+
+      background: var(--gold-soft);
+
+      color: var(--gold);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 22px;
+    }
+
+    .status-title h3 {
+
+      font-size: 17px;
+
+      font-weight: 800;
+    }
+
+    .status-title p {
+
+      margin-top: 3px;
+
+      color: var(--muted);
+
+      font-size: 12px;
+    }
+
+    .status-badge {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 7px;
+
+      padding:
+        8px
+        12px;
+
+      border-radius: 999px;
+
+      background: var(--success-bg);
+
+      color: var(--success);
+
+      font-size: 12px;
+
+      font-weight: 800;
+    }
+
+    .status-dot {
+
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background:
+        currentColor;
+    }
+
+    .status-grid {
+
+      display: grid;
+
+      grid-template-columns:
+        repeat(
+          3,
+          1fr
+        );
+
+      gap: 12px;
+    }
+
+    .status-item {
+
+      border:
+        1px solid
+        var(--border);
+
+      background: var(--bg);
+
+      border-radius: 13px;
+
+      padding: 14px;
+    }
+
+    .status-item-label {
+
+      color: var(--muted);
+
+      font-size: 11px;
+
+      margin-bottom: 5px;
+    }
+
+    .status-item-value {
+
+      font-size: 13px;
+
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    .security-good {
+
+      color: var(--success);
+    }
+
+    .security-grid {
+
+      display: grid;
+
+      grid-template-columns:
+        minmax(
+          0,
+          1.1fr
+        )
+        minmax(
+          0,
+          .9fr
+        );
+
+      gap: 20px;
+    }
+
+    .card {
+
+      background: var(--card);
+
+      border:
+        1px solid
+        var(--border);
+
+      border-radius: 18px;
+
+      box-shadow: var(--shadow);
+
+      padding: 22px;
+    }
+
+    .card-header {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: flex-start;
+
+      gap: 15px;
+
+      margin-bottom: 20px;
+    }
+
+    .card-header h3 {
+
+      font-size: 17px;
+
+      font-weight: 800;
+    }
+
+    .card-header p {
+
+      margin-top: 5px;
+
+      color: var(--muted);
+
+      font-size: 12px;
+
+      line-height: 1.5;
+    }
+
+    .card-icon {
+
+      width: 40px;
+      height: 40px;
+
+      border-radius: 11px;
+
+      background: var(--gold-soft);
+
+      color: var(--gold);
+
+      display: grid;
+
+      place-items: center;
+
+      flex-shrink: 0;
+
+      font-size: 18px;
+    }
+
+    .message {
+
+      display: none;
+
+      margin-bottom: 15px;
+
+      border-radius: 11px;
+
+      padding:
+        12px
+        13px;
+
+      font-size: 12px;
+
+      line-height: 1.5;
+
+      font-weight: 600;
+    }
+
+    .message.show {
+
+      display: block;
+    }
+
+    .message.success {
+
+      background:
+        var(--success-bg);
+
+      color:
+        var(--success);
+    }
+
+    .message.error {
+
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+    }
+
+    .form-group {
+
+      margin-bottom: 17px;
+    }
+
+    .form-label {
+
+      display: block;
+
+      margin-bottom: 7px;
+
+      font-size: 12px;
+
+      font-weight: 700;
+    }
+
+    .input-wrap {
+
+      position: relative;
+    }
+
+    .form-input {
+
+      width: 100%;
+
+      height: 50px;
+
+      border:
+        1px solid
+        var(--border);
+
+      border-radius: 12px;
+
+      background: var(--bg);
+
+      color: var(--text);
+
+      outline: none;
+
+      padding:
+        0
+        46px
+        0
+        14px;
+    }
+
+    .form-input:focus {
+
+      border-color:
+        var(--gold);
+
+      box-shadow:
+        0 0 0 3px
+        rgba(
+          212,
+          175,
+          55,
+          .12
+        );
+    }
+
+    .toggle-password {
+
+      position: absolute;
+
+      right: 8px;
+
+      top: 50%;
+
+      transform:
+        translateY(-50%);
+
+      width: 35px;
+      height: 35px;
+
+      border: none;
+
+      border-radius: 9px;
+
+      background: transparent;
+
+      color: var(--muted);
+
+      font-size: 17px;
+    }
+
+    .toggle-password:hover {
+
+      background:
+        rgba(
+          128,
+          128,
+          128,
+          .08
+        );
+    }
+
+    .pin-hint {
+
+      margin-top: 6px;
+
+      color: var(--muted);
+
+      font-size: 11px;
+
+      line-height: 1.4;
+    }
+
+    .pin-rules {
+
+      display: grid;
+
+      gap: 7px;
+
+      margin:
+        3px
+        0
+        18px;
+    }
+
+    .pin-rule {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 8px;
+
+      color: var(--muted);
+
+      font-size: 11px;
+    }
+
+    .pin-rule-icon {
+
+      width: 17px;
+      height: 17px;
+
+      border-radius: 50%;
+
+      background: var(--border);
+
+      color: var(--muted);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 9px;
+
+      flex-shrink: 0;
+    }
+
+    .pin-rule.valid {
+
+      color: var(--success);
+    }
+
+    .pin-rule.valid
+    .pin-rule-icon {
+
+      background:
+        var(--success-bg);
+
+      color:
+        var(--success);
+    }
+
+    .primary-button {
+
+      width: 100%;
+
+      min-height: 50px;
+
+      border: none;
+
+      border-radius: 12px;
+
+      background:
+        var(--gold);
+
+      color: #ffffff;
+
+      font-weight: 800;
+
+      font-size: 14px;
+    }
+
+    .primary-button:disabled {
+
+      opacity: .6;
+
+      cursor: not-allowed;
+    }
+    .security-list {
+
+      display: grid;
+
+      gap: 0;
+    }
+
+    .security-row {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      padding:
+        13px
+        0;
+
+      border-bottom:
+        1px solid
+        var(--border);
+    }
+
+    .security-row:last-child {
+
+      border-bottom:
+        none;
+    }
+
+    .security-row-left {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      min-width: 0;
+    }
+
+    .security-row-icon {
+
+      width: 36px;
+      height: 36px;
+
+      border-radius: 9px;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid
+        var(--border);
+
+      color:
+        var(--gold);
+
+      display: grid;
+
+      place-items: center;
+
+      flex-shrink: 0;
+    }
+
+    .security-row-label {
+
+      font-size: 12px;
+
+      font-weight: 750;
+    }
+
+    .security-row-description {
+
+      margin-top: 2px;
+
+      color: var(--muted);
+
+      font-size: 10px;
+    }
+
+    .security-row-value {
+
+      max-width: 48%;
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      text-align: right;
+
+      word-break: break-word;
+    }
+
+    .session-box {
+
+      margin-top: 17px;
+
+      border:
+        1px solid
+        rgba(
+          212,
+          175,
+          55,
+          .30
+        );
+
+      border-radius: 13px;
+
+      padding: 14px;
+
+      background:
+        var(--gold-soft);
+    }
+
+    .session-box-title {
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      margin-bottom: 5px;
+    }
+
+    .session-box-text {
+
+      color: var(--muted);
+
+      font-size: 11px;
+
+      line-height: 1.5;
+    }
+
+    .danger-card {
+
+      margin-top: 20px;
+
+      border:
+        1px solid
+        rgba(
+          180,
+          35,
+          24,
+          .25
+        );
+    }
+
+    .danger-header {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      margin-bottom: 10px;
+    }
+
+    .danger-icon {
+
+      width: 39px;
+      height: 39px;
+
+      border-radius: 10px;
+
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+
+      display: grid;
+
+      place-items: center;
+    }
+
+    .danger-header h3 {
+
+      font-size: 16px;
+
+      font-weight: 800;
+    }
+
+    .danger-text {
+
+      color: var(--muted);
+
+      font-size: 12px;
+
+      line-height: 1.5;
+
+      margin-bottom: 15px;
+    }
+
+    .danger-button {
+
+      width: 100%;
+
+      min-height: 46px;
+
+      border:
+        1px solid
+        rgba(
+          180,
+          35,
+          24,
+          .30
+        );
+
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+
+      border-radius: 11px;
+
+      font-weight: 800;
+
+      font-size: 13px;
+    }
+
+    .mobile-overlay {
+
+      position: fixed;
+
+      inset: 0;
+
+      background:
+        rgba(
+          0,
+          0,
+          0,
+          .48
+        );
+
+      z-index: 4500;
+
+      display: none;
+    }
+
+    .mobile-overlay.show {
+
+      display: block;
+    }
+
+    .loading-overlay {
+
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 8000;
+
+      background:
+        rgba(
+          0,
+          0,
+          0,
+          .60
+        );
+
+      display: none;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 20px;
+    }
+
+    .loading-overlay.show {
+
+      display: flex;
+    }
+
+    .loading-box {
+
+      width: 100%;
+
+      max-width: 290px;
+
+      background:
+        var(--card);
+
+      border-radius: 16px;
+
+      padding: 25px;
+
+      text-align: center;
+
+      box-shadow:
+        0 20px 60px
+        rgba(
+          0,
+          0,
+          0,
+          .25
+        );
+    }
+
+    .spinner {
+
+      width: 35px;
+      height: 35px;
+
+      border:
+        3px solid
+        var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius: 50%;
+
+      animation:
+        spin .8s linear
+        infinite;
+
+      margin:
+        0 auto
+        13px;
+    }
+
+    @keyframes spin {
+
+      to {
+        transform:
+          rotate(360deg);
+      }
+
+    }
+
+    .loading-text {
+
+      font-size: 13px;
+
+      font-weight: 700;
+    }
+
+    .modal {
+
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 7000;
+
+      display: none;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 18px;
+
+      background:
+        rgba(
+          0,
+          0,
+          0,
+          .60
+        );
+    }
+
+    .modal.show {
+
+      display: flex;
+    }
+
+    .modal-box {
+
+      width: 100%;
+
+      max-width: 410px;
+
+      border-radius: 18px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      padding: 23px;
+
+      box-shadow:
+        0 25px 80px
+        rgba(
+          0,
+          0,
+          0,
+          .30
+        );
+    }
+
+    .modal-icon {
+
+      width: 48px;
+      height: 48px;
+
+      border-radius: 13px;
+
+      display: grid;
+
+      place-items: center;
+
+      background:
+        var(--danger-bg);
+
+      color:
+        var(--danger);
+
+      margin-bottom: 15px;
+    }
+
+    .modal-box h3 {
+
+      font-size: 17px;
+
+      margin-bottom: 7px;
+    }
+
+    .modal-box p {
+
+      color: var(--muted);
+
+      font-size: 12px;
+
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+
+      display: grid;
+
+      grid-template-columns:
+        1fr
+        1fr;
+
+      gap: 10px;
+
+      margin-top: 20px;
+    }
+
+    .modal-cancel {
+
+      min-height: 45px;
+
+      border:
+        1px solid
+        var(--border);
+
+      border-radius: 10px;
+
+      background: transparent;
+
+      color: var(--text);
+
+      font-weight: 700;
+    }
+
+    .modal-confirm {
+
+      min-height: 45px;
+
+      border: none;
+
+      border-radius: 10px;
+
+      background:
+        var(--danger);
+
+      color: #ffffff;
+
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+
+      .security-grid {
+
+        grid-template-columns:
+          1fr;
+      }
+
+    }
+    @media (max-width: 760px) {
+
+      .sidebar {
+
+        width:
+          min(
+            460px,
+            72vw
+          );
+
+        transform:
+          translateX(-100%);
+
+        padding:
+          28px
+          22px;
+      }
+
+      .sidebar.open {
+
+        transform:
+          translateX(0);
+      }
+
+      .main {
+
+        margin-left: 0;
+
+        width: 100%;
+      }
+
+      .hamburger {
+
+        display: block;
+      }
+
+      .topbar {
+
+        padding:
+          12px
+          16px;
+      }
+
+      .page-heading h1 {
+
+        font-size: 21px;
+      }
+
+      .page-heading p {
+
+        display: none;
+      }
+
+      .admin-mini-info {
+
+        display: none;
+      }
+
+      .content {
+
+        padding:
+          20px
+          14px;
+      }
+
+    }
+
+    @media (max-width: 560px) {
+
+      .sidebar {
+
+        width:
+          min(
+            450px,
+            78vw
+          );
+
+        padding:
+          28px
+          22px;
+      }
+
+      .nav-btn {
+
+        min-height: 54px;
+
+        font-size: 16px;
+
+        padding:
+          0
+          8px;
+      }
+
+      .side-btn {
+
+        min-height: 56px;
+
+        font-size: 16px;
+
+        padding:
+          0
+          15px;
+      }
+
+      .status-grid {
+
+        grid-template-columns:
+          1fr;
+      }
+
+      .status-top {
+
+        align-items:
+          flex-start;
+
+        flex-direction:
+          column;
+      }
+
+      .card {
+
+        padding: 18px;
+
+        border-radius: 15px;
+      }
+
+      .security-status {
+
+        padding: 18px;
+
+        border-radius: 15px;
+      }
+
+      .security-row {
+
+        align-items:
+          flex-start;
+      }
+
+      .security-row-value {
+
+        max-width: 45%;
+      }
+
+      .modal-actions {
+
+        grid-template-columns:
+          1fr;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div
+    id="mobileOverlay"
+    class="mobile-overlay"
+  ></div>
+
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+      >
+        ☰
+      </button>
+
+      <div class="page-heading">
+
+        <h1>
+          Admin Security
+        </h1>
+
+        <p>
+          Manage administrator authentication
+          and account security.
+        </p>
+
+      </div>
+
+      <div class="admin-mini">
+
+        <div class="admin-mini-info">
+
+          <div
+            id="topAdminName"
+            class="admin-mini-name"
+          >
+            Administrator
+          </div>
+
+          <div class="admin-mini-role">
+            ADMIN
+          </div>
+
+        </div>
+
+        <div
+          id="topAdminAvatar"
+          class="admin-avatar"
+        >
+          A
+        </div>
+
+      </div>
+
+    </header>
+
+    <section class="content">
+
+      <div class="security-header">
+
+        <h2>
+          Security Center
+        </h2>
+
+        <p>
+          Protect your administrator account,
+          manage your Admin PIN, and monitor
+          your current authentication session.
+        </p>
+
+      </div>
+
+      <section class="security-status">
+
+        <div class="status-top">
+
+          <div class="status-title">
+
+            <div class="security-icon">
+              🔐
+            </div>
+
+            <div>
+
+              <h3>
+                Account Security
+              </h3>
+
+              <p>
+                Current administrator
+                authentication status
+              </p>
+
+            </div>
+
+          </div>
+
+          <div
+            class="status-badge"
+          >
+
+            <span
+              class="status-dot"
+            ></span>
+
+            <span
+              id="securityStatusText"
+            >
+              Protected
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="status-grid">
+
+          <div class="status-item">
+
+            <div class="status-item-label">
+              Admin Account
+            </div>
+
+            <div
+              id="statusAdminName"
+              class="status-item-value"
+            >
+              Loading...
+            </div>
+
+          </div>
+
+          <div class="status-item">
+
+            <div class="status-item-label">
+              Admin PIN
+            </div>
+
+            <div
+              id="statusPin"
+              class="status-item-value security-good"
+            >
+              Configured
+            </div>
+
+          </div>
+
+          <div class="status-item">
+
+            <div class="status-item-label">
+              Session
+            </div>
+
+            <div
+              id="statusSession"
+              class="status-item-value security-good"
+            >
+              Active
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <div class="security-grid">
+
+        <section class="card">
+
+          <div class="card-header">
+
+            <div>
+
+              <h3>
+                Change Admin PIN
+              </h3>
+
+              <p>
+                Change the 8-digit PIN used
+                for sensitive administrator
+                actions.
+              </p>
+
+            </div>
+
+            <div class="card-icon">
+              🔑
+            </div>
+
+          </div>
+
+          <div
+            id="pinMessage"
+            class="message"
+          ></div>
+
+          <form
+            id="changePinForm"
+            autocomplete="off"
+          >
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="currentPin"
+              >
+                Current Admin PIN
+              </label>
+
+              <div class="input-wrap">
+
+                <input
+                  id="currentPin"
+                  class="form-input"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  autocomplete="current-password"
+                  placeholder="Enter current 8-digit PIN"
+                >
+
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="currentPin"
+                >
+                  👁
+                </button>
+
+              </div>
+
+            </div>
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="newPin"
+              >
+                New Admin PIN
+              </label>
+
+              <div class="input-wrap">
+
+                <input
+                  id="newPin"
+                  class="form-input"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  autocomplete="new-password"
+                  placeholder="Enter new 8-digit PIN"
+                >
+
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="newPin"
+                >
+                  👁
+                </button>
+
+              </div>
+
+            </div>
+
+            <div class="pin-rules">
+
+              <div
+                id="ruleLength"
+                class="pin-rule"
+              >
+
+                <span
+                  class="pin-rule-icon"
+                >
+                  ✓
+                </span>
+
+                Exactly 8 digits
+
+              </div>
+
+              <div
+                id="ruleNumbers"
+                class="pin-rule"
+              >
+
+                <span
+                  class="pin-rule-icon"
+                >
+                  ✓
+                </span>
+
+                Numbers only
+
+              </div>
+
+              <div
+                id="ruleDifferent"
+                class="pin-rule"
+              >
+
+                <span
+                  class="pin-rule-icon"
+                >
+                  ✓
+                </span>
+
+                Must be different
+                from current PIN
+
+              </div>
+
+            </div>
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="confirmPin"
+              >
+                Confirm New Admin PIN
+              </label>
+
+              <div class="input-wrap">
+
+                <input
+                  id="confirmPin"
+                  class="form-input"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="8"
+                  autocomplete="new-password"
+                  placeholder="Enter new PIN again"
+                >
+
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="confirmPin"
+                >
+                  👁
+                </button>
+
+              </div>
+
+              <div
+                id="confirmHint"
+                class="pin-hint"
+              >
+                The two new PINs must match.
+              </div>
+
+            </div>
+
+            <button
+              type="submit"
+              id="changePinButton"
+              class="primary-button"
+            >
+              Change Admin PIN
+            </button>
+
+          </form>
+
+        </section>
+        <section class="card">
+
+          <div class="card-header">
+
+            <div>
+
+              <h3>
+                Security Information
+              </h3>
+
+              <p>
+                Details about this administrator
+                and current authentication session.
+              </p>
+
+            </div>
+
+            <div class="card-icon">
+              🛡
+            </div>
+
+          </div>
+
+          <div class="security-list">
+
+            <div class="security-row">
+
+              <div
+                class="security-row-left"
+              >
+
+                <div
+                  class="security-row-icon"
+                >
+                  👤
+                </div>
+
+                <div>
+
+                  <div
+                    class="security-row-label"
+                  >
+                    Administrator
+                  </div>
+
+                  <div
+                    class="security-row-description"
+                  >
+                    Account name
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div
+                id="infoAdminName"
+                class="security-row-value"
+              >
+                -
+              </div>
+
+            </div>
+
+            <div class="security-row">
+
+              <div
+                class="security-row-left"
+              >
+
+                <div
+                  class="security-row-icon"
+                >
+                  ✉
+                </div>
+
+                <div>
+
+                  <div
+                    class="security-row-label"
+                  >
+                    Email
+                  </div>
+
+                  <div
+                    class="security-row-description"
+                  >
+                    Administrator email
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div
+                id="infoAdminEmail"
+                class="security-row-value"
+              >
+                -
+              </div>
+
+            </div>
+
+            <div class="security-row">
+
+              <div
+                class="security-row-left"
+              >
+
+                <div
+                  class="security-row-icon"
+                >
+                  🔐
+                </div>
+
+                <div>
+
+                  <div
+                    class="security-row-label"
+                  >
+                    PIN Protection
+                  </div>
+
+                  <div
+                    class="security-row-description"
+                  >
+                    Sensitive action protection
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div
+                id="infoPinStatus"
+                class="security-row-value security-good"
+              >
+                Active
+              </div>
+
+            </div>
+
+            <div class="security-row">
+
+              <div
+                class="security-row-left"
+              >
+
+                <div
+                  class="security-row-icon"
+                >
+                  ⏱
+                </div>
+
+                <div>
+
+                  <div
+                    class="security-row-label"
+                  >
+                    Session Expiry
+                  </div>
+
+                  <div
+                    class="security-row-description"
+                  >
+                    Current Admin JWT
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div
+                id="infoExpiry"
+                class="security-row-value"
+              >
+                -
+              </div>
+
+            </div>
+
+            <div class="security-row">
+
+              <div
+                class="security-row-left"
+              >
+
+                <div
+                  class="security-row-icon"
+                >
+                  ✓
+                </div>
+
+                <div>
+
+                  <div
+                    class="security-row-label"
+                  >
+                    Authentication
+                  </div>
+
+                  <div
+                    class="security-row-description"
+                  >
+                    Current session
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div
+                id="infoAuthentication"
+                class="security-row-value security-good"
+              >
+                Verified
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="session-box">
+
+            <div class="session-box-title">
+              Security Notice
+            </div>
+
+            <div class="session-box-text">
+              Your administrator session is
+              controlled by the same JWT
+              authorization system used by the
+              other admin pages.
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <section
+        class="card danger-card"
+      >
+
+        <div class="danger-header">
+
+          <div class="danger-icon">
+            ⚠
+          </div>
+
+          <h3>
+            Admin Session
+          </h3>
+
+        </div>
+
+        <div class="danger-text">
+
+          Log out when you finish using the
+          administrator area, especially on
+          a shared device.
+
+        </div>
+
+        <button
+          type="button"
+          id="logoutMainButton"
+          class="danger-button"
+        >
+          Logout From Admin Account
+        </button>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <div
+    id="loadingOverlay"
+    class="loading-overlay"
+  >
+
+    <div class="loading-box">
+
+      <div class="spinner"></div>
+
+      <div
+        id="loadingText"
+        class="loading-text"
+      >
+        Processing...
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div
+    id="logoutModal"
+    class="modal"
+    aria-hidden="true"
+  >
+
+    <div class="modal-box">
+
+      <div class="modal-icon">
+        ⚠
+      </div>
+
+      <h3>
+        Logout from Admin?
+      </h3>
+
+      <p>
+        Your administrator authentication
+        session will be removed from this
+        browser.
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          id="cancelLogout"
+          class="modal-cancel"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          id="confirmLogout"
+          class="modal-confirm"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script src="admin-session.js"></script>
+  <script>
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    function getAdminToken() {
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function decodeJwt(
+      token
+    ) {
+
+      try {
+
+        const parts =
+          String(token).split(".");
+
+        if (
+          parts.length !== 3
+        ) {
+          return null;
+        }
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+        while (
+          base64.length % 4
+        ) {
+          base64 += "=";
+        }
+
+        return JSON.parse(
+          atob(base64)
+        );
+
+      } catch (_) {
+
+        return null;
+      }
+
+    }
+
+
+    function isTokenExpired(
+      token
+    ) {
+
+      if (!token) {
+
+        return true;
+      }
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+      /*
+       * Same behavior as Dashboard:
+       * if browser cannot decode it,
+       * do not reject it here.
+       */
+      if (!payload) {
+
+        return false;
+      }
+
+      if (
+        payload.exp ===
+          undefined ||
+        payload.exp ===
+          null
+      ) {
+
+        return false;
+      }
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+      if (
+        !Number.isFinite(exp) ||
+        exp <= 0
+      ) {
+
+        return false;
+      }
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+
+    }
+
+
+    function logoutAdmin() {
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_challenge"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }
+
+
+    function checkSession() {
+
+      const token =
+        getAdminToken();
+
+      if (
+        !token ||
+        isTokenExpired(token)
+      ) {
+
+        logoutAdmin();
+
+        return false;
+      }
+
+      return true;
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ) {
+
+      /*
+       * Same authorization logic as
+       * the working Dashboard.
+       */
+      if (
+        !checkSession()
+      ) {
+
+        throw new Error(
+          "Admin session expired."
+        );
+      }
+
+      const token =
+        getAdminToken();
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers || {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+            ...options,
+            headers
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      /*
+       * Same backend authorization
+       * behavior as Dashboard.
+       */
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+      }
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data?.message ||
+          "Admin request failed."
+        );
+      }
+
+
+      return data;
+    }
+
+
+    function setTheme(
+      theme
+    ) {
+
+      const dark =
+        theme === "dark";
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+      if (button) {
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+      }
+
+    }
+
+
+    function toggleTheme() {
+
+      const current =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) || "light";
+
+      setTheme(
+        current === "dark"
+          ? "light"
+          : "dark"
+      );
+
+    }
+
+
+    function openSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+    }
+
+
+    function closeSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "mobileOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+    }
+
+
+    function navigateTo(
+      page
+    ) {
+
+      const pages = {
+
+        dashboard:
+          "admin-dashboard.html",
+
+        users:
+          "admin-users.html",
+
+        transactions:
+          "admin-transactions.html",
+
+        kyc:
+          "admin-kyc.html",
+
+        communications:
+          "admin-communications.html",
+
+        security:
+          "admin-security.html",
+
+        system:
+          "admin-system.html"
+
+      };
+
+
+      const target =
+        pages[page];
+
+      if (!target) {
+        return;
+      }
+
+
+      window.location.replace(
+        target
+      );
+
+    }
+
+
+    function getInitials(
+      name
+    ) {
+
+      const value =
+        String(
+          name ||
+          "Admin"
+        ).trim();
+
+      if (!value) {
+        return "A";
+      }
+
+      const parts =
+        value.split(
+          /\s+/
+        );
+
+
+      if (
+        parts.length === 1
+      ) {
+
+        return parts[0]
+          .slice(
+            0,
+            2
+          )
+          .toUpperCase();
+
+      }
+
+
+      return (
+        parts[0][0] +
+        parts[
+          parts.length - 1
+        ][0]
+      ).toUpperCase();
+
+    }
+
+
+    function formatExpiry(
+      timestamp
+    ) {
+
+      if (!timestamp) {
+        return "-";
+      }
+
+      const date =
+        new Date(
+          Number(timestamp) * 1000
+        );
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return "-";
+      }
+
+      return date.toLocaleString(
+        "en-NG",
+        {
+          dateStyle:
+            "medium",
+          timeStyle:
+            "short"
+        }
+      );
+
+    }
+
+
+
+
+    function updateSessionExpiryDisplay() {
+      const element = document.getElementById("infoExpiry");
+      if (!element) return;
+
+      const token = getAdminToken();
+      const payload = decodeJwt(token);
+      const expiry = Number(payload?.exp || 0);
+      if (!token || !Number.isFinite(expiry) || expiry <= 0) {
+        element.textContent = "Unavailable";
+        element.removeAttribute("title");
+        return;
+      }
+
+      const remainingSeconds = Math.max(0, Math.ceil(expiry - Date.now() / 1000));
+      if (remainingSeconds <= 0) {
+        element.textContent = "Expired";
+      } else {
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+        element.textContent = `${minutes}m ${String(seconds).padStart(2, "0")}s remaining`;
+      }
+      element.title = `Current token expires at ${formatExpiry(expiry)}. The session manager renews it while you are active.`;
+    }
+
+
+    function showMessage(
+      type,
+      message
+    ) {
+
+      const box =
+        document.getElementById(
+          "pinMessage"
+        );
+
+      box.className =
+        `message show ${type}`;
+
+      box.textContent =
+        message || "";
+
+    }
+
+
+    function clearMessage() {
+
+      const box =
+        document.getElementById(
+          "pinMessage"
+        );
+
+      box.className =
+        "message";
+
+      box.textContent =
+        "";
+
+    }
+
+
+    function showLoading(
+      text
+    ) {
+
+      document.getElementById(
+        "loadingText"
+      ).textContent =
+        text ||
+        "Processing...";
+
+      document.getElementById(
+        "loadingOverlay"
+      ).classList.add(
+        "show"
+      );
+
+    }
+
+
+    function hideLoading() {
+
+      document.getElementById(
+        "loadingOverlay"
+      ).classList.remove(
+        "show"
+      );
+
+    }
+    async function loadProfile() {
+
+      try {
+
+        /*
+         * Use the same authenticated
+         * /me request style as Dashboard.
+         */
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin ||
+          {};
+
+
+        const name =
+          admin.full_name ||
+          "Admin";
+
+
+        const email =
+          admin.email ||
+          "-";
+
+
+        document.getElementById(
+          "topAdminName"
+        ).textContent =
+          name;
+
+
+        document.getElementById(
+          "topAdminAvatar"
+        ).textContent =
+          getInitials(
+            name
+          );
+
+
+        document.getElementById(
+          "statusAdminName"
+        ).textContent =
+          name;
+
+
+        document.getElementById(
+          "infoAdminName"
+        ).textContent =
+          name;
+
+
+        document.getElementById(
+          "infoAdminEmail"
+        ).textContent =
+          email;
+
+
+        document.getElementById(
+          "statusPin"
+        ).textContent =
+          admin.adminPinConfigured
+            ? "Configured"
+            : "Not configured";
+
+
+        document.getElementById(
+          "statusPin"
+        ).className =
+          admin.adminPinConfigured
+            ? "status-item-value security-good"
+            : "status-item-value";
+
+
+        document.getElementById(
+          "infoPinStatus"
+        ).textContent =
+          admin.adminPinConfigured
+            ? "Active"
+            : "Not configured";
+
+
+        if (
+          !admin.adminPinConfigured
+        ) {
+
+          document.getElementById(
+            "securityStatusText"
+          ).textContent =
+            "PIN Required";
+
+        }
+
+      } catch (error) {
+
+        /*
+         * adminFetch already handles
+         * 401/403 by redirecting to login.
+         */
+        console.error(
+          "SECURITY PROFILE ERROR:",
+          error
+        );
+
+      }
+
+    }
+
+
+    function updatePinRules() {
+
+      const current =
+        document.getElementById(
+          "currentPin"
+        ).value;
+
+      const next =
+        document.getElementById(
+          "newPin"
+        ).value;
+
+      const confirmation =
+        document.getElementById(
+          "confirmPin"
+        ).value;
+
+
+      document.getElementById(
+        "ruleLength"
+      ).classList.toggle(
+        "valid",
+        /^\d{8}$/.test(
+          next
+        )
+      );
+
+
+      document.getElementById(
+        "ruleNumbers"
+      ).classList.toggle(
+        "valid",
+        /^\d*$/.test(
+          next
+        )
+      );
+
+
+      document.getElementById(
+        "ruleDifferent"
+      ).classList.toggle(
+        "valid",
+        next.length === 8 &&
+        current.length === 8 &&
+        next !== current
+      );
+
+
+      document.getElementById(
+        "confirmHint"
+      ).textContent =
+        confirmation &&
+        confirmation !== next
+          ? "The new PINs do not match."
+          : "The two new PINs must match.";
+
+    }
+
+
+    [
+      "currentPin",
+      "newPin",
+      "confirmPin"
+    ].forEach(
+      id => {
+
+        document.getElementById(
+          id
+        ).addEventListener(
+          "input",
+          event => {
+
+            event.target.value =
+              event.target.value
+                .replace(
+                  /\D/g,
+                  ""
+                )
+                .slice(
+                  0,
+                  8
+                );
+
+
+            updatePinRules();
+
+          }
+        );
+
+      }
+    );
+
+
+    document
+      .querySelectorAll(
+        ".toggle-password"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              const input =
+                document.getElementById(
+                  button.dataset.target
+                );
+
+              if (!input) {
+                return;
+              }
+
+
+              if (
+                input.type ===
+                "password"
+              ) {
+
+                input.type =
+                  "text";
+
+                button.textContent =
+                  "🙈";
+
+              } else {
+
+                input.type =
+                  "password";
+
+                button.textContent =
+                  "👁";
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+
+    document.getElementById(
+      "changePinForm"
+    ).addEventListener(
+      "submit",
+      async event => {
+
+        event.preventDefault();
+
+        clearMessage();
+
+
+        /*
+         * Same session check as Dashboard.
+         */
+        if (
+          !checkSession()
+        ) {
+          return;
+        }
+
+
+        const current =
+          document.getElementById(
+            "currentPin"
+          ).value.trim();
+
+
+        const next =
+          document.getElementById(
+            "newPin"
+          ).value.trim();
+
+
+        const confirmation =
+          document.getElementById(
+            "confirmPin"
+          ).value.trim();
+
+
+        if (
+          !/^\d{8}$/.test(
+            current
+          )
+        ) {
+
+          showMessage(
+            "error",
+            "Current Admin PIN must be exactly 8 digits."
+          );
+
+          return;
+        }
+
+
+        if (
+          !/^\d{8}$/.test(
+            next
+          )
+        ) {
+
+          showMessage(
+            "error",
+            "New Admin PIN must be exactly 8 digits."
+          );
+
+          return;
+        }
+
+
+        if (
+          current === next
+        ) {
+
+          showMessage(
+            "error",
+            "New Admin PIN must be different from the current PIN."
+          );
+
+          return;
+        }
+
+
+        if (
+          next !== confirmation
+        ) {
+
+          showMessage(
+            "error",
+            "New Admin PIN and confirmation PIN do not match."
+          );
+
+          return;
+        }
+
+
+        const button =
+          document.getElementById(
+            "changePinButton"
+          );
+
+
+        button.disabled =
+          true;
+
+
+        showLoading(
+          "Changing Admin PIN..."
+        );
+
+
+        try {
+
+          /*
+           * adminFetch automatically attaches
+           * the current Bearer JWT and handles
+           * 401/403 exactly like Dashboard.
+           */
+          const data =
+            await adminFetch(
+              "/pin/change",
+              {
+                method:
+                  "POST",
+
+                headers: {
+                  "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                  JSON.stringify({
+                    adminPin:
+                      current,
+
+                    newPin:
+                      next
+                  })
+              }
+            );
+
+
+          showMessage(
+            "success",
+            data?.message ||
+            data?.data?.message ||
+            "Admin PIN changed successfully."
+          );
+
+
+          document.getElementById(
+            "currentPin"
+          ).value =
+            "";
+
+
+          document.getElementById(
+            "newPin"
+          ).value =
+            "";
+
+
+          document.getElementById(
+            "confirmPin"
+          ).value =
+            "";
+
+
+          updatePinRules();
+
+
+        } catch (error) {
+
+          /*
+           * If the backend says 401/403,
+           * adminFetch has already redirected.
+           */
+          showMessage(
+            "error",
+            error?.message ||
+            "Unable to change Admin PIN."
+          );
+
+
+        } finally {
+
+          hideLoading();
+
+          button.disabled =
+            false;
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Mobile sidebar.
+     */
+
+    document.getElementById(
+      "hamburger"
+    ).addEventListener(
+      "click",
+      openSidebar
+    );
+
+
+    document.getElementById(
+      "mobileOverlay"
+    ).addEventListener(
+      "click",
+      closeSidebar
+    );
+
+
+    /*
+     * Navigation.
+     *
+     * Security behaves like every other
+     * admin page.
+     */
+    document
+      .querySelectorAll(
+        ".nav-btn"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              const page =
+                button.dataset.page;
+
+              if (!page) {
+                return;
+              }
+
+              closeSidebar();
+
+              navigateTo(
+                page
+              );
+
+            }
+          );
+
+        }
+      );
+
+
+    /*
+     * Theme.
+     */
+    document.getElementById(
+      "themeButton"
+    ).addEventListener(
+      "click",
+      toggleTheme
+    );
+
+
+    /*
+     * Logout modal.
+     */
+    function openLogoutModal() {
+
+      document.getElementById(
+        "logoutModal"
+      ).classList.add(
+        "show"
+      );
+
+    }
+
+
+    function closeLogoutModal() {
+
+      document.getElementById(
+        "logoutModal"
+      ).classList.remove(
+        "show"
+      );
+
+    }
+
+
+    document.getElementById(
+      "logoutButton"
+    ).addEventListener(
+      "click",
+      openLogoutModal
+    );
+
+
+    document.getElementById(
+      "logoutMainButton"
+    ).addEventListener(
+      "click",
+      openLogoutModal
+    );
+
+
+    document.getElementById(
+      "cancelLogout"
+    ).addEventListener(
+      "click",
+      closeLogoutModal
+    );
+
+
+    document.getElementById(
+      "confirmLogout"
+    ).addEventListener(
+      "click",
+      logoutAdmin
+    );
+
+
+    document.getElementById(
+      "logoutModal"
+    ).addEventListener(
+      "click",
+      event => {
+
+        if (
+          event.target.id ===
+          "logoutModal"
+        ) {
+
+          closeLogoutModal();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Theme initialization.
+     */
+    const savedTheme =
+      localStorage.getItem(
+        ADMIN_THEME_KEY
+      ) || "light";
+
+
+    setTheme(
+      savedTheme
+    );
+
+
+    /*
+     * EXACT SAME SESSION CHECK
+     * AS THE WORKING DASHBOARD.
+     */
+    if (
+      !checkSession()
+    ) {
+
+      throw new Error(
+        "Admin session required."
+      );
+
+    }
+
+
+    /*
+     * Display the expiry encoded in the current Admin JWT. The shared
+     * session manager can refresh this token while the admin is active.
+     */
+    updateSessionExpiryDisplay();
+    setInterval(updateSessionExpiryDisplay, 1000);
+    window.addEventListener("storage", updateSessionExpiryDisplay);
+
+    /*
+     * Load authenticated admin profile.
+     */
+    loadProfile();
+
+
+    /*
+     * Re-check JWT every 15 seconds,
+     * exactly like your Dashboard.
+     *
+     * Once the JWT reaches exp,
+     * logoutAdmin() clears the token
+     * and redirects to admin-login.html.
+     */
+    setInterval(
+      () => {
+
+        const token =
+          getAdminToken();
+
+        if (
+          token &&
+          isTokenExpired(
+            token
+          )
+        ) {
+
+          logoutAdmin();
+
+        }
+
+      },
+      15000
+    );
+
+
+    /*
+     * When the browser becomes visible
+     * again, perform the same session check.
+     */
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if (
+          !document.hidden
+        ) {
+
+          checkSession();
+
+        }
+
+      }
+    );
+
+  </script>
+
+</body>
+
+</html>

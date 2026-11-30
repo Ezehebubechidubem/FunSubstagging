@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+  <script src="transaction-status.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunSub | Recharge PIN</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#111111;
+      --border:#dddddd;
+      --input-bg:#ffffff;
+      --modal-bg:#ffffff;
+      --muted:#666666;
+      --gold:#D4AF37;
+      --gold-soft:#FFF9E6;
+      --gold-border:#f0d98a;
+      --shadow:0 15px 40px rgba(0,0,0,.16);
+      --success:#0f7a3b;
+      --danger:#b42318;
+      --pending:#8a6d00;
+      --reversed:#1d4ed8;
+      --prompt-bg:#ecfdf3;
+      --prompt-border:#b7ebc6;
+      --prompt-text:#0f7a3b;
+    }
+
+    body.dark{
+      --bg:#0f1115;
+      --card:#1a1d24;
+      --text:#ffffff;
+      --border:#2b2f38;
+      --input-bg:#232833;
+      --modal-bg:#1a1d24;
+      --muted:#b8c0cc;
+      --gold:#D4AF37;
+      --gold-soft:#2c2410;
+      --gold-border:#7b6522;
+      --shadow:0 15px 40px rgba(0,0,0,.28);
+      --success:#34d399;
+      --danger:#f87171;
+      --pending:#fbbf24;
+      --reversed:#60a5fa;
+      --prompt-bg:rgba(34,197,94,.10);
+      --prompt-border:rgba(34,197,94,.28);
+      --prompt-text:#34d399;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+    body{
+      background:var(--bg);
+      padding:20px;
+      color:var(--text);
+    }
+
+    h1{
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      margin-bottom:10px;
+      font-size:28px;
+      font-weight:700;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:30px;
+    }
+
+    .container{
+      max-width:500px;
+      margin:auto;
+    }
+
+    .form-box{
+      background:var(--card);
+    }
+
+    label{
+      display:block;
+      margin-top:20px;
+      margin-bottom:8px;
+      font-weight:700;
+      font-size:15px;
+      color:var(--text);
+    }
+
+    input, select{
+      width:100%;
+      height:55px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:0 15px;
+      font-size:15px;
+      outline:none;
+      background:var(--input-bg);
+      color:var(--text);
+    }
+
+    input::placeholder{color:var(--muted);}
+    input:focus, select:focus{border-color:var(--gold);}
+
+    .network-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:15px;
+      margin-top:10px;
+    }
+
+    .network-card{
+      border:2px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      cursor:pointer;
+      background:var(--card);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:90px;
+      transition:.2s ease;
+    }
+    .network-card:hover{transform:translateY(-1px);}
+    .network-card img{
+      width:46px;
+      height:46px;
+      object-fit:contain;
+    }
+    .network-card.active{
+      border-color:var(--gold);
+      background:var(--gold-soft);
+    }
+
+    .buy-btn,
+    .view-btn{
+      width:100%;
+      height:55px;
+      border:none;
+      border-radius:15px;
+      margin-top:18px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .buy-btn{
+      background:var(--gold);
+      color:#111;
+      box-shadow:0 10px 20px rgba(212,175,55,.18);
+    }
+
+    .view-btn{
+      background:transparent;
+      color:var(--gold);
+      border:1px solid var(--gold-border);
+    }
+
+    .buy-btn:hover,.view-btn:hover{transform:translateY(-1px);}
+    .buy-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+
+    .summary-box{
+      margin-top:16px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:var(--card);
+    }
+
+    .summary-row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 0;
+      font-size:14px;
+      border-bottom:1px dashed var(--border);
+    }
+    .summary-row:last-child{border-bottom:0;}
+    .summary-row span:last-child{
+      font-weight:700;
+      text-align:right;
+      word-break:break-word;
+    }
+
+    .transaction-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+      padding:16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .transaction-card{
+      width:95%;
+      max-width:430px;
+      background:var(--modal-bg);
+      color:var(--text);
+      border-radius:25px;
+      padding:25px;
+      box-shadow:var(--shadow);
+      animation:pop .2s ease;
+      max-height:90vh;
+      overflow:auto;
+      border:1px solid rgba(212,175,55,.14);
+    }
+
+    @keyframes pop{
+      from{transform:scale(.92);opacity:.4;}
+      to{transform:scale(1);opacity:1;}
+    }
+
+    .transaction-icon{
+      width:92px;
+      height:92px;
+      border-radius:50%;
+      margin:auto;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:46px;
+      background:#FFF8E1;
+      border:1px solid rgba(0,0,0,.04);
+    }
+
+    .transaction-icon.success{
+      background:rgba(34,197,94,.10);
+      color:var(--success);
+      border:1px solid rgba(34,197,94,.22);
+    }
+    .transaction-icon.pending{
+      background:rgba(243,182,63,.12);
+      color:var(--pending);
+      border:1px solid rgba(243,182,63,.18);
+    }
+    .transaction-icon.failed{
+      background:rgba(180,35,24,.10);
+      color:var(--danger);
+      border:1px solid rgba(180,35,24,.18);
+    }
+    .transaction-icon.reversed{
+      background:rgba(29,78,216,.10);
+      color:var(--reversed);
+      border:1px solid rgba(29,78,216,.18);
+    }
+
+    .transaction-card h2{
+      text-align:center;
+      margin-top:15px;
+      font-size:22px;
+      color:var(--text);
+    }
+
+    .transaction-card p{
+      text-align:center;
+      color:var(--text);
+      margin-top:10px;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .receipt-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 0;
+      border-bottom:1px solid var(--border);
+      font-size:14px;
+      color:var(--text);
+    }
+    .receipt-row span:last-child{
+      text-align:right;
+      word-break:break-word;
+      font-weight:600;
+    }
+
+    #receiptNetworkBox{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:flex-end;
+    }
+
+    #receiptNetworkLogo{
+      width:22px;
+      height:22px;
+      object-fit:contain;
+    }
+    .success-prompt{
+      margin-top:16px;
+      padding:14px 15px;
+      border-radius:15px;
+      background:var(--prompt-bg);
+      border:1px solid var(--prompt-border);
+      color:var(--prompt-text);
+      text-align:center;
+      line-height:1.55;
+      font-size:14px;
+      display:none;
+    }
+
+    .close-btn{
+      width:100%;
+      height:50px;
+      border:none;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:15px;
+      margin-top:16px;
+      background:var(--gold);
+      color:#111;
+    }
+
+    .pin-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      z-index:10000;
+      display:none;
+      justify-content:center;
+      align-items:flex-end;
+      padding:0;
+      backdrop-filter: blur(8px);
+    }
+
+    .pin-sheet{
+      width:100%;
+      max-width:700px;
+      background:var(--modal-bg);
+      color:var(--text);
+      border-radius:24px 24px 0 0;
+      padding:18px 16px 24px;
+      box-shadow:0 -12px 40px rgba(0,0,0,.25);
+      animation:slideUp .18s ease;
+      border:1px solid rgba(212,175,55,.14);
+      border-bottom:0;
+    }
+
+    @keyframes slideUp{
+      from{ transform:translateY(20px); opacity:.5; }
+      to{ transform:translateY(0); opacity:1; }
+    }
+
+    .pin-sheet-top{
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      margin-bottom:4px;
+    }
+
+    .pin-close{
+      width:36px;
+      height:36px;
+      border:none;
+      border-radius:50%;
+      background:transparent;
+      font-size:28px;
+      color:var(--text);
+      cursor:pointer;
+      line-height:1;
+    }
+
+    .pin-title{
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+      margin:8px 0 8px;
+      color:var(--text);
+    }
+
+    .funsup-brand{
+      text-align:center;
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:18px;
+    }
+
+    .pin-boxes{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .pin-box{
+      width:58px;
+      height:58px;
+      border-radius:16px;
+      border:1.8px solid var(--border);
+      background:var(--input-bg);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:26px;
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .pin-box.filled{
+      border-color:#9fd8c8;
+      background:rgba(159,216,200,.15);
+    }
+
+    .pin-hint{
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:16px;
+    }
+
+    .pin-keypad{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+
+    .pin-key{
+      height:72px;
+      border:none;
+      border-radius:12px;
+      background:var(--card);
+      color:var(--text);
+      font-size:28px;
+      font-weight:500;
+      cursor:pointer;
+      box-shadow:0 0 0 1px var(--border) inset;
+    }
+
+    .pin-zero{grid-column:1 / span 2;}
+    .pin-back{font-size:22px;}
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:20px;
+      transform:translateX(-50%) translateY(18px);
+      background:rgba(15,17,21,.96);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:11px 14px;
+      font-size:13px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      visibility:hidden;
+      transition:.2s ease;
+      z-index:10002;
+      max-width:min(92vw, 460px);
+      text-align:center;
+    }
+
+    .toast.show{
+      opacity:1;
+      visibility:visible;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    @media (max-width:420px){
+      .network-card img{width:40px;height:40px;}
+      .transaction-card{padding:18px;}
+      .transaction-icon{width:84px;height:84px;font-size:42px;}
+    }
+
+    @media print{
+      body{background:#fff !important}
+      body *{visibility:hidden !important}
+      .transaction-card, .transaction-card *{visibility:visible !important}
+      .transaction-card{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100% !important;
+        max-height:none !important;
+        box-shadow:none !important;
+      }
+      .close-btn,.toast,.topbar,.panel{display:none !important}
+    }
+  .provider-fallback-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#fff2bf,#f0cb52);color:#5e4500;font-size:13px;font-weight:900}
+  </style>
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+<body>
+  <h1>FunSub Recharge PIN</h1>
+  <div class="subtitle">Generate recharge card PINs safely from your FunSub wallet</div>
+
+  <div class="container">
+    <div class="form-box">
+      <label>Choose Network</label>
+
+      <div class="network-grid">
+        <div class="network-card active" data-network="mtn">
+          <img src="./images/mtn.jpeg" alt="MTN" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
+        </div>
+
+        <div class="network-card" data-network="glo">
+          <img src="./images/glo.png" alt="GLO" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
+        </div>
+
+        <div class="network-card" data-network="airtel">
+          <img src="./images/airtel.png" alt="Airtel" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
+        </div>
+
+        <div class="network-card" data-network="9mobile">
+          <img src="./images/9mobile.png" alt="9mobile" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
+        </div>
+      </div>
+
+      <label>Denomination</label>
+      <select id="value">
+        <option value="100">₦100</option>
+        <option value="200">₦200</option>
+        <option value="500" selected>₦500</option>
+        <option value="1000">₦1000</option>
+      </select>
+
+      <label>Quantity</label>
+      <input type="text" id="quantity" inputmode="numeric" placeholder="Enter quantity (min 1)" />
+
+      <div class="summary-box">
+        <div class="summary-row"><span>Load PIN Code</span><span id="loadPinText">—</span></div>
+        <div class="summary-row"><span>Check Balance</span><span id="checkBalanceText">—</span></div>
+        <div class="summary-row"><span>Total Face Value</span><span id="faceValueText">₦500</span></div>
+        <div class="summary-row"><span>Estimated Charge</span><span id="chargeText">₦500</span></div>
+      </div>
+
+      <button id="buyBtn" class="buy-btn">Generate ePINs</button>
+      <button id="viewPinsBtn" class="view-btn" type="button">View All Pins</button>
+    </div>
+  </div>
+
+  <div id="transactionModal" class="transaction-modal" aria-hidden="true">
+    <div class="transaction-card">
+      <div id="transactionIcon" class="transaction-icon">⏳</div>
+      <h2 id="transactionTitle">Processing Transaction</h2>
+      <p id="transactionMessage">Please wait...</p>
+
+      <div id="receiptSection" style="display:none; margin-top:18px;">
+        <div class="receipt-row">
+          <span>Network</span>
+          <span id="receiptNetworkBox">
+            <img id="receiptNetworkLogo" src="" alt="Network">
+            <span id="receiptNetworkName"></span>
+          </span>
+        </div>
+
+        <div class="receipt-row"><span>Request ID</span><span id="receiptRequestId"></span></div>
+        <div class="receipt-row"><span>Denomination</span><span id="receiptValue"></span></div>
+        <div class="receipt-row"><span>Quantity</span><span id="receiptQuantity"></span></div>
+        <div class="receipt-row"><span>Total Value</span><span id="receiptAmount"></span></div>
+        <div class="receipt-row"><span>Status</span><span id="receiptStatus"></span></div>
+        <div class="receipt-row"><span>Date</span><span id="receiptDate"></span></div>
+        <div class="receipt-row"><span>Time</span><span id="receiptTime"></span></div>
+
+        <div id="successPrompt" class="success-prompt">
+          Your recharge PIN has been generated successfully. Close this modal to view your PIN.
+        </div>
+      </div>
+
+      <button onclick="closeModal()" class="close-btn" id="closeTxBtn">Close</button>
+    </div>
+  </div>
+  <div id="pinOverlay" class="pin-overlay" aria-hidden="true">
+    <div class="pin-sheet">
+      <div class="pin-sheet-top">
+        <button type="button" class="pin-close" onclick="closePinModal()">×</button>
+      </div>
+
+      <h2 class="pin-title">Enter Payment PIN</h2>
+      <div class="funsup-brand">FunSub Secure Keypad</div>
+
+      <div class="pin-boxes">
+        <div class="pin-box" id="pinBox0"></div>
+        <div class="pin-box" id="pinBox1"></div>
+        <div class="pin-box" id="pinBox2"></div>
+        <div class="pin-box" id="pinBox3"></div>
+      </div>
+
+      <p class="pin-hint">Secure numeric keypad</p>
+
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-key pin-zero" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-key pin-back" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script src="theme.js" defer></script>
+  <script>
+  const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/epins');
+
+  let currentNetwork = "mtn";
+  let currentTransactionStatus = "";
+  let lastReceipt = null;
+  let enteredPin = "";
+  let pendingEpinsPayload = null;
+
+  function getToken() {
+    return localStorage.getItem("funsub_token") || "";
+  }
+
+  function generateRequestId(prefix = "EPIN") {
+    const rand = Math.random().toString(36).slice(2, 10).toUpperCase();
+    return `${prefix}_${Date.now()}_${rand}`;
+  }
+
+  function getNetworkMeta(network) {
+    const n = String(network || "").trim().toLowerCase();
+    const map = {
+      mtn: {
+        name: "MTN",
+        logo: "images/mtn.jpeg",
+        service_id: "mtn",
+        load_pin: "*311*PIN#",
+        check_balance: "*310#"
+      },
+      glo: {
+        name: "GLO",
+        logo: "images/glo.png",
+        service_id: "glo",
+        load_pin: "*311*PIN#",
+        check_balance: "*310#"
+      },
+      airtel: {
+        name: "Airtel",
+        logo: "images/airtel.png",
+        service_id: "airtel",
+        load_pin: "*311*PIN#",
+        check_balance: "*310#"
+      },
+      "9mobile": {
+        name: "9mobile",
+        logo: "images/9mobile.png",
+        service_id: "9mobile",
+        load_pin: "*311*PIN#",
+        check_balance: "*310#"
+      }
+    };
+
+    return map[n] || {
+      name: n.toUpperCase(),
+      logo: "",
+      service_id: n,
+      load_pin: "",
+      check_balance: ""
+    };
+  }
+
+  function formatNaira(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "₦0";
+    return "₦" + num.toLocaleString("en-GB", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function getQuantityValue() {
+    const quantityEl = document.getElementById("quantity");
+    const raw = String(quantityEl?.value || "").trim();
+    if (!raw) return 0;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 1) return 0;
+    return Math.min(200, Math.floor(n));
+  }
+
+  function updateSummary() {
+    const valueEl = document.getElementById("value");
+    const meta = getNetworkMeta(currentNetwork);
+    const value = Number(valueEl?.value || 0);
+    const quantity = getQuantityValue();
+    const total = value * quantity;
+
+    document.getElementById("loadPinText").textContent = meta.load_pin || "—";
+    document.getElementById("checkBalanceText").textContent = meta.check_balance || "—";
+    document.getElementById("faceValueText").textContent = formatNaira(total);
+    document.getElementById("chargeText").textContent = formatNaira(total);
+  }
+
+  function clearEpinsInputs() {
+    const quantity = document.getElementById("quantity");
+    if (quantity) quantity.value = "";
+    updateSummary();
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 1500);
+  }
+
+  function goToViewPins() {
+    window.location.href = "viewpin.html";
+  }
+
+  function showProcessingModal() {
+    const modal = document.getElementById("transactionModal");
+    const receiptSection = document.getElementById("receiptSection");
+    const promptBox = document.getElementById("successPrompt");
+    const icon = document.getElementById("transactionIcon");
+    const title = document.getElementById("transactionTitle");
+    const message = document.getElementById("transactionMessage");
+
+    modal.style.display = "flex";
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    receiptSection.style.display = "none";
+    promptBox.style.display = "none";
+
+    icon.className = "transaction-icon";
+    icon.innerHTML = "⏳";
+    title.innerText = "Processing Transaction";
+    message.innerText = "Please wait...";
+  }
+
+  function applyModalState(status, titleText, messageText) {
+    const icon = document.getElementById("transactionIcon");
+    const title = document.getElementById("transactionTitle");
+    const message = document.getElementById("transactionMessage");
+    const promptBox = document.getElementById("successPrompt");
+
+    icon.className = "transaction-icon " + status;
+    icon.innerHTML = status === "success" ? "✅" : status === "pending" ? "🟡" : status === "reversed" ? "↩" : "❌";
+    title.innerText = titleText;
+    message.innerText = messageText || "";
+    promptBox.style.display = status === "success" ? "block" : "none";
+  }
+
+  function showTransactionModal(status, titleText, messageText) {
+    const modal = document.getElementById("transactionModal");
+    const receiptSection = document.getElementById("receiptSection");
+    const promptBox = document.getElementById("successPrompt");
+
+    currentTransactionStatus = status;
+    modal.style.display = "flex";
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    receiptSection.style.display = "block";
+    promptBox.style.display = status === "success" ? "block" : "none";
+    applyModalState(status, titleText, messageText);
+  }
+
+  function closeModal() {
+    const modal = document.getElementById("transactionModal");
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+
+    if (currentTransactionStatus === "success") {
+      goToViewPins();
+    }
+  }
+
+  function setReceiptValues({
+    networkMeta,
+    requestId,
+    value,
+    quantity,
+    amount,
+    status
+  }) {
+    const now = new Date();
+    const datePart = now.toLocaleDateString();
+    const timePart = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
+
+    const receiptNetworkLogo = document.getElementById("receiptNetworkLogo");
+    receiptNetworkLogo.onerror = () => { receiptNetworkLogo.hidden = true; };
+    receiptNetworkLogo.hidden = !networkMeta.logo;
+    receiptNetworkLogo.src = networkMeta.logo || "";
+    document.getElementById("receiptNetworkName").innerText = networkMeta.name || "";
+    document.getElementById("receiptRequestId").innerText = requestId || "";
+    document.getElementById("receiptValue").innerText = formatNaira(value);
+    document.getElementById("receiptQuantity").innerText = String(quantity || 0);
+    document.getElementById("receiptAmount").innerText = formatNaira(amount);
+    document.getElementById("receiptStatus").innerText = String(status || "").toLowerCase();
+    document.getElementById("receiptDate").innerText = datePart;
+    document.getElementById("receiptTime").innerText = timePart;
+
+    lastReceipt = {
+      networkName: networkMeta.name,
+      requestId,
+      value: formatNaira(value),
+      quantity,
+      amount: formatNaira(amount),
+      status,
+      date: datePart,
+      time: timePart
+    };
+  }
+
+  function openPinModal(payload) {
+    enteredPin = "";
+    pendingEpinsPayload = payload;
+    renderPinBoxes();
+
+    const overlay = document.getElementById("pinOverlay");
+    overlay.style.display = "flex";
+    overlay.setAttribute("aria-hidden", "false");
+  }
+
+  function closePinModal() {
+    const overlay = document.getElementById("pinOverlay");
+    overlay.style.display = "none";
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  function renderPinBoxes() {
+    for (let i = 0; i < 4; i++) {
+      const box = document.getElementById(`pinBox${i}`);
+      if (!box) continue;
+      const hasDigit = i < enteredPin.length;
+      box.textContent = hasDigit ? "•" : "";
+      box.classList.toggle("filled", hasDigit);
+    }
+  }
+
+  function pressPin(digit) {
+    if (enteredPin.length >= 4) return;
+
+    enteredPin += digit;
+    renderPinBoxes();
+
+    if (enteredPin.length === 4) {
+      const payload = pendingEpinsPayload;
+      closePinModal();
+      sendEpinsRequest(payload, enteredPin);
+    }
+  }
+
+  function backspacePin() {
+    enteredPin = enteredPin.slice(0, -1);
+    renderPinBoxes();
+  }
+
+  function parseTransactionStatus(data) {
+    const tx = data.transaction || data.data?.transaction || data.result || {};
+    const providerData = data.providerResponse?.data || data.providerResponse || tx.providerResponse?.data || {};
+    const raw = String(tx.status || data.status || providerData.status || "").trim().toLowerCase();
+
+    return {
+      tx,
+      providerData,
+      raw,
+      pins: providerData.pins || data.pins || tx.pins || []
+    };
+  }
+  function isSuccessStatus(statusText) {
+    return statusText === "success";
+  }
+
+  function isPendingStatus(statusText) {
+    return statusText === "pending" || statusText === "unknown";
+  }
+
+  function isFailedStatus(statusText) {
+    return statusText === "failed";
+  }
+
+  function isReversedStatus(statusText) {
+    return statusText === "reversed";
+  }
+
+  async function buyEpins() {
+    const token = getToken();
+    if (!token) {
+      alert("Please login first");
+      return;
+    }
+
+    const value = Number(document.getElementById("value").value || 0);
+    const quantity = getQuantityValue();
+    const networkMeta = getNetworkMeta(currentNetwork);
+
+    if (!networkMeta.service_id) {
+      alert("Please choose a valid network");
+      return;
+    }
+
+    if (![100, 200, 500, 1000].includes(value)) {
+      alert("Select a valid denomination");
+      return;
+    }
+
+    if (quantity < 1 || quantity > 200) {
+      alert("Quantity must be between 1 and 200");
+      return;
+    }
+
+    openPinModal({
+      token,
+      request_id: generateRequestId("EPIN"),
+      service_id: networkMeta.service_id,
+      value,
+      quantity,
+      networkMeta
+    });
+  }
+
+  async function sendEpinsRequest(payload, fundPin) {
+    const { token, request_id, service_id, value, quantity, networkMeta } = payload;
+    const totalAmount = Number(value) * Number(quantity);
+
+    showProcessingModal();
+
+    const buyBtn = document.getElementById("buyBtn");
+    buyBtn.disabled = true;
+    buyBtn.innerText = "Processing...";
+
+    try {
+      const response = await fetch(BUY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          request_id,
+          service_id,
+          value,
+          quantity,
+          fundPin
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      const parsed = parseTransactionStatus(data);
+      const statusText = window.FunSubTransactionStatus.getStatus(data);
+
+      if (response.ok && isSuccessStatus(statusText)) {
+        setReceiptValues({
+          networkMeta,
+          requestId: request_id,
+          value,
+          quantity,
+          amount: totalAmount,
+          status: "success"
+        });
+
+        showTransactionModal(
+          "success",
+          "Transaction Successful",
+          "Your recharge PIN has been generated successfully. Close this modal to view your PIN."
+        );
+
+        clearEpinsInputs();
+        return;
+      }
+
+      if (statusText === "pending" || (response.ok && statusText === "unknown")) {
+        setReceiptValues({
+          networkMeta,
+          requestId: request_id,
+          value,
+          quantity,
+          amount: totalAmount,
+          status: "pending"
+        });
+
+        showTransactionModal(
+          "pending",
+          "Transaction Pending",
+          data.message || "Your transaction is pending."
+        );
+
+        clearEpinsInputs();
+        return;
+      }
+
+      if (isReversedStatus(statusText)) {
+        setReceiptValues({
+          networkMeta,
+          requestId: request_id,
+          value,
+          quantity,
+          amount: totalAmount,
+          status: "reversed"
+        });
+
+        showTransactionModal(
+          "reversed",
+          "Transaction Reversed",
+          data.message || "Your transaction has been reversed."
+        );
+
+        clearEpinsInputs();
+        return;
+      }
+
+      setReceiptValues({
+        networkMeta,
+        requestId: request_id,
+        value,
+        quantity,
+        amount: totalAmount,
+        status: "failed"
+      });
+
+      showTransactionModal(
+        "failed",
+        "Transaction Failed",
+        data.message || "Unable to complete transaction."
+      );
+
+      clearEpinsInputs();
+    } catch (error) {
+      console.error(error);
+
+      setReceiptValues({
+        networkMeta,
+        requestId: request_id,
+        value,
+        quantity,
+        amount: totalAmount,
+        status: "failed"
+      });
+
+      showTransactionModal(
+        "failed",
+        "Transaction Failed",
+        "Unable to complete transaction."
+      );
+
+      clearEpinsInputs();
+    } finally {
+      buyBtn.disabled = false;
+      buyBtn.innerText = "Generate ePINs";
+    }
+  }
+
+  document.querySelectorAll(".network-card").forEach(card => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".network-card").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      currentNetwork = card.dataset.network;
+      clearEpinsInputs();
+      updateSummary();
+    });
+  });
+
+  document.getElementById("value").addEventListener("change", updateSummary);
+
+  document.getElementById("quantity").addEventListener("input", function () {
+    let raw = String(this.value || "").replace(/[^\d]/g, "");
+
+    if (!raw) {
+      this.value = "";
+      updateSummary();
+      return;
+    }
+
+    let n = parseInt(raw, 10);
+
+    if (!Number.isFinite(n) || n < 1) {
+      this.value = "";
+      updateSummary();
+      return;
+    }
+
+    if (n > 200) n = 200;
+    this.value = String(n);
+    updateSummary();
+  });
+
+  document.getElementById("buyBtn").addEventListener("click", buyEpins);
+  document.getElementById("viewPinsBtn").addEventListener("click", goToViewPins);
+
+  document.getElementById("transactionModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("transactionModal")) closeModal();
+  });
+
+  document.getElementById("pinOverlay").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("pinOverlay")) closePinModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("pinOverlay").style.display === "flex") {
+      if (/^\d$/.test(e.key)) pressPin(e.key);
+      if (e.key === "Backspace") backspacePin();
+      if (e.key === "Escape") closePinModal();
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    updateSummary();
+  });
+
+  window.buyEpins = buyEpins;
+  window.pressPin = pressPin;
+  window.backspacePin = backspacePin;
+  window.closePinModal = closePinModal;
+  window.closeModal = closeModal;
+  window.goToViewPins = goToViewPins;
+  </script>
+</body>
+</html>

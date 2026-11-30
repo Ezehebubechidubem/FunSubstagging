@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+  <script src="transaction-status.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunSub | Electricity</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#111111;
+      --border:#dddddd;
+      --input-bg:#ffffff;
+      --modal-bg:#ffffff;
+      --muted:#666666;
+      --gold:#D4AF37;
+      --gold-soft:#FFF9E6;
+      --gold-border:#f0d98a;
+      --shadow:0 15px 40px rgba(0,0,0,.16);
+      --success:#0f7a3b;
+      --danger:#b42318;
+      --pending:#8a6d00;
+      --reversed:#1d4ed8;
+      --prompt-bg:#ecfdf3;
+      --prompt-border:#b7ebc6;
+      --prompt-text:#0f7a3b;
+    }
+
+    body.dark{
+      --bg:#0f1115;
+      --card:#1a1d24;
+      --text:#ffffff;
+      --border:#2b2f38;
+      --input-bg:#232833;
+      --modal-bg:#1a1d24;
+      --muted:#b8c0cc;
+      --gold:#D4AF37;
+      --gold-soft:#2c2410;
+      --gold-border:#7b6522;
+      --shadow:0 15px 40px rgba(0,0,0,.28);
+      --success:#34d399;
+      --danger:#f87171;
+      --pending:#fbbf24;
+      --reversed:#60a5fa;
+      --prompt-bg:rgba(34,197,94,.10);
+      --prompt-border:rgba(34,197,94,.28);
+      --prompt-text:#34d399;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial,sans-serif;
+    }
+
+    body{
+      background:var(--bg);
+      padding:20px;
+      color:var(--text);
+    }
+
+    h1{
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      margin-bottom:10px;
+      font-size:28px;
+      font-weight:700;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:22px;
+      line-height:1.4;
+    }
+
+    .container{
+      max-width:500px;
+      margin:auto;
+    }
+
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:18px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+    }
+
+    .step-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:12px;
+    }
+
+    .step-head strong{
+      font-size:16px;
+      font-weight:800;
+    }
+
+    .step-badge{
+      padding:6px 10px;
+      border-radius:999px;
+      background:var(--gold-soft);
+      border:1px solid var(--gold-border);
+      color:var(--gold);
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .provider-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+
+    .provider-card{
+      border:2px solid var(--border);
+      border-radius:16px;
+      padding:14px 10px;
+      min-height:92px;
+      background:var(--card);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      cursor:pointer;
+      transition:.18s ease;
+      text-align:center;
+    }
+
+    .provider-card:hover{
+      transform:translateY(-1px);
+    }
+
+    .provider-card.active{
+      border-color:var(--gold);
+      background:var(--gold-soft);
+    }
+
+    .provider-logo{
+      display:block;
+      width:112px;
+      height:46px;
+      object-fit:contain;
+      margin:0 auto 8px;
+    }
+
+    .provider-card span{
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .provider-card small{
+      display:block;
+      color:var(--muted);
+      margin-top:4px;
+      font-size:11px;
+    }
+
+    label{
+      display:block;
+      margin:14px 0 8px;
+      font-size:14px;
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .field{
+      width:100%;
+      height:54px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:0 15px;
+      font-size:15px;
+      outline:none;
+      background:var(--input-bg);
+      color:var(--text);
+    }
+
+    .field::placeholder{color:var(--muted);}
+    .field:focus{border-color:var(--gold);}
+
+    .input-group{
+      display:flex;
+      gap:10px;
+      align-items:flex-end;
+    }
+
+    .verify-btn,
+    .buy-btn,
+    .close-btn,
+    .share-btn{
+      border:none;
+      border-radius:14px;
+      font-weight:700;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+
+    .verify-btn{
+      height:54px;
+      padding:0 16px;
+      background:var(--gold);
+      color:#fff;
+      min-width:108px;
+    }
+
+    .verify-btn:disabled,
+    .buy-btn:disabled{
+      opacity:.7;
+      cursor:not-allowed;
+    }
+
+    .user-info{
+      display:none;
+      margin-top:12px;
+      border:1px solid var(--gold-border);
+      background:var(--gold-soft);
+      color:var(--gold);
+      padding:12px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .select-wrap{
+      margin-top:10px;
+    }
+
+    .select-shell{
+      width:100%;
+      height:54px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--input-bg);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 15px;
+      cursor:pointer;
+    }
+
+    .select-shell span{
+      color:var(--text);
+      font-size:15px;
+    }
+
+    .select-shell em{
+      color:var(--muted);
+      font-style:normal;
+    }
+
+    .buy-btn{
+      width:100%;
+      height:56px;
+      margin-top:16px;
+      background:var(--gold);
+      color:#fff;
+      font-size:16px;
+      box-shadow:0 10px 20px rgba(212,175,55,.18);
+    }
+
+    .notice{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+    .transaction-modal,
+    .plan-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+      padding:16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .transaction-card,
+    .plan-card{
+      width:95%;
+      max-width:430px;
+      background:var(--modal-bg);
+      color:var(--text);
+      border-radius:22px;
+      padding:22px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+
+    .transaction-icon{
+      width:90px;
+      height:90px;
+      border-radius:50%;
+      margin:auto;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:45px;
+      background:#FFF8E1;
+    }
+
+    .transaction-icon.success{
+      background:rgba(34,197,94,.10);
+      color:var(--success);
+      border:1px solid rgba(34,197,94,.22);
+    }
+    .transaction-icon.pending{
+      background:rgba(243,182,63,.12);
+      color:var(--pending);
+      border:1px solid rgba(243,182,63,.18);
+    }
+    .transaction-icon.failed{
+      background:rgba(180,35,24,.10);
+      color:var(--danger);
+      border:1px solid rgba(180,35,24,.18);
+    }
+    .transaction-icon.reversed{
+      background:rgba(29,78,216,.10);
+      color:var(--reversed);
+      border:1px solid rgba(29,78,216,.18);
+    }
+
+    .transaction-card h2,
+    .plan-card h2{
+      text-align:center;
+      margin-top:15px;
+      font-size:22px;
+      color:var(--text);
+    }
+
+    .transaction-card p,
+    .plan-card p{
+      text-align:center;
+      color:var(--text);
+      margin-top:10px;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .receipt-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 0;
+      border-bottom:1px solid var(--border);
+      font-size:14px;
+      color:var(--text);
+    }
+
+    .receipt-row span:last-child{
+      text-align:right;
+      word-break:break-word;
+      font-weight:600;
+    }
+
+    #receiptNetworkBox{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:flex-end;
+    }
+
+    #receiptNetworkLogo{
+      width:22px;
+      height:22px;
+      object-fit:contain;
+    }
+
+    .success-prompt{
+      margin-top:16px;
+      padding:14px 15px;
+      border-radius:15px;
+      background:var(--prompt-bg);
+      border:1px solid var(--prompt-border);
+      color:var(--prompt-text);
+      text-align:center;
+      line-height:1.55;
+      font-size:14px;
+      display:none;
+    }
+
+    .close-btn{
+      width:100%;
+      height:50px;
+      border:none;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:15px;
+      margin-top:16px;
+      background:var(--gold);
+      color:#111;
+    }
+
+    .share-btn{
+      width:100%;
+      height:50px;
+      border:none;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:15px;
+      margin-top:10px;
+      background:#111827;
+      color:#fff;
+    }
+
+    .choice-list{
+      margin-top:14px;
+      display:grid;
+      gap:10px;
+      max-height:48vh;
+      overflow:auto;
+      padding-right:2px;
+    }
+
+    .plan-item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+      background:var(--card);
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+    }
+
+    .plan-item.active{
+      border-color:var(--gold);
+      background:var(--gold-soft);
+    }
+
+    .plan-item strong{
+      display:block;
+      font-size:14px;
+    }
+
+    .plan-item small{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    .radio-dot{
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      border:2px solid var(--gold);
+      display:inline-block;
+      flex:0 0 16px;
+    }
+
+    .radio-dot.on{
+      background:var(--gold);
+    }
+
+    .pin-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      z-index:10000;
+      display:none;
+      justify-content:center;
+      align-items:flex-end;
+      padding:0;
+      backdrop-filter: blur(8px);
+    }
+
+    .pin-sheet{
+      width:100%;
+      max-width:700px;
+      background:var(--modal-bg);
+      color:var(--text);
+      border-radius:24px 24px 0 0;
+      padding:18px 16px 24px;
+      box-shadow:0 -12px 40px rgba(0,0,0,.25);
+      animation:slideUp .18s ease;
+      border:1px solid rgba(212,175,55,.14);
+      border-bottom:0;
+    }
+
+    @keyframes slideUp{
+      from{ transform:translateY(20px); opacity:.5; }
+      to{ transform:translateY(0); opacity:1; }
+    }
+
+    .pin-sheet-top{
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      margin-bottom:4px;
+    }
+
+    .pin-close{
+      width:36px;
+      height:36px;
+      border:none;
+      border-radius:50%;
+      background:transparent;
+      font-size:28px;
+      color:var(--text);
+      cursor:pointer;
+      line-height:1;
+    }
+
+    .pin-title{
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+      margin:8px 0 8px;
+      color:var(--text);
+    }
+
+    .funsub-brand{
+      text-align:center;
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:18px;
+    }
+
+    .pin-boxes{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .pin-box{
+      width:58px;
+      height:58px;
+      border-radius:16px;
+      border:1.8px solid var(--border);
+      background:var(--input-bg);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:26px;
+      font-weight:700;
+      color:var(--text);
+    }
+
+    .pin-box.filled{
+      border-color:#9fd8c8;
+      background:rgba(159,216,200,.15);
+    }
+
+    .pin-hint{
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:16px;
+    }
+
+    .pin-keypad{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+
+    .pin-key{
+      height:72px;
+      border:none;
+      border-radius:12px;
+      background:var(--card);
+      color:var(--text);
+      font-size:28px;
+      font-weight:500;
+      cursor:pointer;
+      box-shadow:0 0 0 1px var(--border) inset;
+    }
+
+    .pin-zero{grid-column:1 / span 2;}
+    .pin-back{font-size:22px;}
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:20px;
+      transform:translateX(-50%) translateY(18px);
+      background:rgba(15,17,21,.96);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:11px 14px;
+      font-size:13px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      visibility:hidden;
+      transition:.2s ease;
+      z-index:10002;
+      max-width:min(92vw, 460px);
+      text-align:center;
+    }
+
+    .toast.show{
+      opacity:1;
+      visibility:visible;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    @media (max-width:420px){
+      .provider-card img{
+        width:40px;
+        height:40px;
+      }
+
+      .transaction-card{
+        padding:18px;
+      }
+
+      .transaction-icon{
+        width:84px;
+        height:84px;
+        font-size:42px;
+      }
+    }
+
+    @media (max-width:380px){
+      body{
+        padding:14px;
+      }
+
+      h1{
+        font-size:25px;
+      }
+
+      .provider-grid{
+        gap:10px;
+      }
+
+      .provider-card{
+        min-height:84px;
+      }
+
+      .input-group{
+        flex-direction:column;
+        align-items:stretch;
+      }
+
+      .verify-btn{
+        width:100%;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+<body>
+  <div class="container">
+    <h1>FunSub Electricity</h1>
+    <div class="subtitle">Verify your meter, choose prepaid or postpaid, enter your amount, and pay securely from your wallet.</div>
+
+    <div class="card">
+      <div class="step-head">
+        <strong>Step 1: Select DisCo</strong>
+        <span class="step-badge">1</span>
+      </div>
+
+      <div class="provider-grid" id="providerGrid">
+        <div class="provider-card active" data-provider="ikeja-electric" data-label="Ikeja Electric">
+          <img class="provider-logo" src="images/providers/ikedc.svg" alt="Ikeja Electric">
+          <span>IKEDC</span>
+          <small>Lagos Ikeja axis</small>
+        </div>
+
+        <div class="provider-card" data-provider="eko-electric" data-label="Eko Electric">
+          <img class="provider-logo" src="images/providers/ekedc.svg" alt="Eko Electric">
+          <span>EKEDC</span>
+          <small>Lagos Eko axis</small>
+        </div>
+
+        <div class="provider-card" data-provider="abuja-electric" data-label="Abuja Electric">
+          <img class="provider-logo" src="images/providers/aedc.svg" alt="Abuja Electric">
+          <span>AEDC</span>
+          <small>Abuja, Niger, Kogi</small>
+        </div>
+
+        <div class="provider-card" data-provider="kano-electric" data-label="Kano Electric">
+          <img class="provider-logo" src="images/providers/kedco.svg" alt="Kano Electric">
+          <span>KEDCO</span>
+          <small>Kano, Jigawa, Katsina</small>
+        </div>
+
+        <div class="provider-card" data-provider="portharcourt-electric" data-label="Port Harcourt Electric">
+          <img class="provider-logo" src="images/providers/phedc.svg" alt="Port Harcourt Electric">
+          <span>PHED</span>
+          <small>Rivers, Bayelsa, Cross River</small>
+        </div>
+
+        <div class="provider-card" data-provider="ibadan-electric" data-label="Ibadan Electric">
+          <img class="provider-logo" src="images/providers/ibedc.svg" alt="Ibadan Electric">
+          <span>IBEDC</span>
+          <small>Oyo, Ogun, Osun</small>
+        </div>
+
+        <div class="provider-card" data-provider="kaduna-electric" data-label="Kaduna Electric">
+          <img class="provider-logo" src="images/providers/kaedco.svg" alt="Kaduna Electric">
+          <span>KAEDCO</span>
+          <small>Kaduna, Sokoto, Kebbi</small>
+        </div>
+
+        <div class="provider-card" data-provider="jos-electric" data-label="Jos Electric">
+          <img class="provider-logo" src="images/providers/jedc.svg" alt="Jos Electric">
+          <span>JED</span>
+          <small>Plateau, Bauchi, Benue</small>
+        </div>
+
+        <div class="provider-card" data-provider="enugu-electric" data-label="Enugu Electric">
+          <img class="provider-logo" src="images/providers/eedc.svg" alt="Enugu Electric">
+          <span>EEDC</span>
+          <small>Enugu, Anambra, Imo</small>
+        </div>
+
+        <div class="provider-card" data-provider="benin-electric" data-label="Benin Electric">
+          <img class="provider-logo" src="images/providers/bedc.svg" alt="Benin Electric">
+          <span>BEDC</span>
+          <small>Edo, Delta, Ondo</small>
+        </div>
+
+        <div class="provider-card" data-provider="aba-electric" data-label="Aba Electric">
+          <img class="provider-logo" src="images/providers/aba.svg" alt="Aba Electric">
+          <span>ABA</span>
+          <small>Abia State</small>
+        </div>
+
+        <div class="provider-card" data-provider="yola-electric" data-label="Yola Electric">
+          <img class="provider-logo" src="images/providers/yedc.svg" alt="Yola Electric">
+          <span>YEDC</span>
+          <small>Adamawa, Taraba, Borno</small>
+        </div>
+      </div>
+
+      <label for="customerId">Meter Number</label>
+      <div class="input-group">
+        <input class="field" type="text" id="customerId" placeholder="Enter meter number">
+        <button class="verify-btn" id="verifyBtn" type="button">Verify</button>
+      </div>
+
+      <div class="user-info" id="userInfo">✅ <span id="accountName"></span></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <strong>Step 2: Payment Details</strong>
+        <span class="step-badge">2</span>
+      </div>
+
+      <label>Meter Type</label>
+      <div class="select-wrap">
+        <div class="select-shell" id="meterTypeShell">
+          <span id="meterTypeText">Select meter type</span>
+          <em>⌄</em>
+        </div>
+      </div>
+
+      <label for="amount">Amount</label>
+      <input class="field" type="text" id="amount" inputmode="numeric" placeholder="Enter amount (minimum ₦100)">
+
+      <button class="buy-btn" id="buyBtn" type="button">Pay</button>
+
+      <div class="notice">
+        Always verify the meter first. Electricity transactions are non-reversible.
+      </div>
+    </div>
+  </div>
+  <div id="transactionModal" class="transaction-modal">
+    <div class="transaction-card">
+      <div id="transactionIcon" class="transaction-icon">⏳</div>
+
+      <h2 id="transactionTitle">Processing Transaction</h2>
+      <p id="transactionMessage">Please wait...</p>
+
+      <div id="receiptSection" style="display:none; margin-top:18px;">
+        <div class="receipt-row"><span>DisCo</span><span id="receiptProvider"></span></div>
+        <div class="receipt-row"><span>Meter Number</span><span id="receiptCustomerId"></span></div>
+        <div class="receipt-row"><span>Customer Name</span><span id="receiptCustomerName"></span></div>
+        <div class="receipt-row"><span>Meter Type</span><span id="receiptMeterType"></span></div>
+        <div class="receipt-row"><span>Amount</span><span id="receiptAmount"></span></div>
+        <div class="receipt-row"><span>Token</span><span id="receiptToken"></span></div>
+        <div class="receipt-row"><span>Units</span><span id="receiptUnits"></span></div>
+        <div class="receipt-row"><span>Band</span><span id="receiptBand"></span></div>
+        <div class="receipt-row"><span>Reference</span><span id="receiptReference"></span></div>
+        <div class="receipt-row"><span>Status</span><span id="receiptStatus"></span></div>
+        <div class="receipt-row"><span>Date</span><span id="receiptDate"></span></div>
+      </div>
+
+      <div id="successPrompt" class="success-prompt">
+        Your electricity token has been generated successfully. Keep this receipt safe.
+      </div>
+
+      <button onclick="closeModal()" class="close-btn" id="closeTxBtn">Close</button>
+      <button onclick="shareReceipt()" class="share-btn">Share</button>
+    </div>
+  </div>
+
+  <div id="planModal" class="plan-modal">
+    <div class="plan-card">
+      <h2>Select Meter Type</h2>
+      <p>Choose prepaid or postpaid.</p>
+      <div class="choice-list" id="meterTypeList"></div>
+      <button class="close-btn" type="button" onclick="closeMeterTypeModal()">Close</button>
+    </div>
+  </div>
+
+  <div id="pinOverlay" class="pin-overlay">
+    <div class="pin-sheet">
+      <div class="pin-sheet-top">
+        <button type="button" class="pin-close" onclick="closePinModal()">×</button>
+      </div>
+
+      <h2 class="pin-title">Enter Payment PIN</h2>
+      <div class="funsub-brand">FunSub Secure Keypad</div>
+
+      <div class="pin-boxes">
+        <div class="pin-box" id="pinBox0"></div>
+        <div class="pin-box" id="pinBox1"></div>
+        <div class="pin-box" id="pinBox2"></div>
+        <div class="pin-box" id="pinBox3"></div>
+      </div>
+
+      <p class="pin-hint">Secure numeric keypad</p>
+
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-key pin-zero" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-key pin-back" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script src="theme.js" defer></script>
+<script src="user-session.js"></script>
+  <script>
+    const VERIFY_URL = (window.FUNSUB_API_BASE + '/api/services/electricity/verify');
+    const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/electricity');
+
+    const providerGrid = document.getElementById("providerGrid");
+    const customerId = document.getElementById("customerId");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const buyBtn = document.getElementById("buyBtn");
+    const userInfo = document.getElementById("userInfo");
+    const accountName = document.getElementById("accountName");
+
+    const meterTypeShell = document.getElementById("meterTypeShell");
+    const meterTypeText = document.getElementById("meterTypeText");
+    const meterTypeList = document.getElementById("meterTypeList");
+    const planModal = document.getElementById("planModal");
+
+    const transactionModal = document.getElementById("transactionModal");
+    const transactionIcon = document.getElementById("transactionIcon");
+    const transactionTitle = document.getElementById("transactionTitle");
+    const transactionMessage = document.getElementById("transactionMessage");
+    const receiptSection = document.getElementById("receiptSection");
+
+    const receiptProvider = document.getElementById("receiptProvider");
+    const receiptCustomerId = document.getElementById("receiptCustomerId");
+    const receiptCustomerName = document.getElementById("receiptCustomerName");
+    const receiptMeterType = document.getElementById("receiptMeterType");
+    const receiptAmount = document.getElementById("receiptAmount");
+    const receiptToken = document.getElementById("receiptToken");
+    const receiptUnits = document.getElementById("receiptUnits");
+    const receiptBand = document.getElementById("receiptBand");
+    const receiptReference = document.getElementById("receiptReference");
+    const receiptStatus = document.getElementById("receiptStatus");
+    const receiptDate = document.getElementById("receiptDate");
+
+    const pinOverlay = document.getElementById("pinOverlay");
+
+    let currentProvider = "ikeja-electric";
+    let verifiedCustomerName = "";
+    let verifiedCustomerAddress = "";
+    let selectedMeterType = { value: "prepaid", label: "Prepaid" };
+    let lastReceipt = null;
+    let enteredPin = "";
+    let pendingPayload = null;
+
+    function getToken() {
+      return localStorage.getItem("funsub_token") || "";
+    }
+
+    function formatNaira(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return "₦0";
+      return "₦" + num.toLocaleString("en-NG", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      });
+    }
+
+    function setTheme(theme) {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.body.classList.toggle("dark", theme === "dark");
+      localStorage.setItem("funsub_theme", theme);
+    }
+
+    setTheme(localStorage.getItem("funsub_theme") || "light");
+
+    function generateRequestId(prefix = "ELECTRICITY") {
+      const rand = Math.random().toString(36).slice(2, 10).toUpperCase();
+      return `${prefix}_${Date.now()}_${rand}`;
+    }
+
+    function getProviderMeta(provider) {
+      const map = {
+        "ikeja-electric": { name: "Ikeja Electric", short: "IKEDC" },
+        "eko-electric": { name: "Eko Electric", short: "EKEDC" },
+        "abuja-electric": { name: "Abuja Electric", short: "AEDC" },
+        "kano-electric": { name: "Kano Electric", short: "KEDCO" },
+        "portharcourt-electric": { name: "Port Harcourt", short: "PHED" },
+        "ibadan-electric": { name: "Ibadan Electric", short: "IBEDC" },
+        "kaduna-electric": { name: "Kaduna Electric", short: "KAEDCO" },
+        "jos-electric": { name: "Jos Electric", short: "JED" },
+        "enugu-electric": { name: "Enugu Electric", short: "EEDC" },
+        "benin-electric": { name: "Benin Electric", short: "BEDC" },
+        "aba-electric": { name: "Aba Electric", short: "ABA" },
+        "yola-electric": { name: "Yola Electric", short: "YEDC" }
+      };
+      return map[String(provider || "").toLowerCase()] || { name: provider, short: provider };
+    }
+
+    function clearInputs() {
+      customerId.value = "";
+      verifiedCustomerName = "";
+      verifiedCustomerAddress = "";
+      userInfo.style.display = "none";
+      accountName.innerText = "";
+      meterTypeText.innerText = "Select meter type";
+      selectedMeterType = { value: "prepaid", label: "Prepaid" };
+      document.getElementById("amount").value = "";
+    }
+
+    function buildReceiptText() {
+      if (!lastReceipt) return "";
+      const r = lastReceipt;
+      return [
+        "FunSub Electricity Receipt",
+        `DisCo: ${r.provider || ""}`,
+        `Meter Number: ${r.customerId || ""}`,
+        `Customer Name: ${r.customerName || ""}`,
+        `Meter Type: ${r.meterType || ""}`,
+        `Amount: ${r.amount || ""}`,
+        `Token: ${r.token || ""}`,
+        `Units: ${r.units || ""}`,
+        `Band: ${r.band || ""}`,
+        `Reference: ${r.reference || ""}`,
+        `Status: ${r.status || ""}`,
+        `Date: ${r.date || ""}`
+      ].join("\n");
+    }
+
+    async function shareReceipt() {
+      const text = buildReceiptText();
+      if (!text) return;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "FunSub Electricity Receipt", text });
+          return;
+        } catch (_) {}
+      }
+
+      alert("Sharing is not supported on this browser.");
+    }
+
+    function showProcessingModal() {
+      transactionModal.style.display = "flex";
+      receiptSection.style.display = "none";
+      document.getElementById("successPrompt").style.display = "none";
+      transactionIcon.className = "transaction-icon";
+      transactionIcon.innerHTML = "⏳";
+      transactionTitle.innerText = "Processing Transaction";
+      transactionMessage.innerText = "Please wait...";
+    }
+
+    function showSuccessModal(message) {
+      transactionModal.style.display = "flex";
+      receiptSection.style.display = "block";
+      document.getElementById("successPrompt").style.display = "block";
+      transactionIcon.className = "transaction-icon success";
+      transactionIcon.innerHTML = "✅";
+      transactionTitle.innerText = "Transaction Successful";
+      transactionMessage.innerText = message || "Transaction successful";
+    }
+
+    function showPendingModal(message) {
+      transactionModal.style.display = "flex";
+      receiptSection.style.display = "block";
+      document.getElementById("successPrompt").style.display = "none";
+      transactionIcon.className = "transaction-icon pending";
+      transactionIcon.innerHTML = "🟡";
+      transactionTitle.innerText = "Transaction Pending";
+      transactionMessage.innerText = message || "Your transaction is pending.";
+    }
+
+    function showFailedModal(message) {
+      transactionModal.style.display = "flex";
+      receiptSection.style.display = "block";
+      document.getElementById("successPrompt").style.display = "none";
+      transactionIcon.className = "transaction-icon failed";
+      transactionIcon.innerHTML = "❌";
+      transactionTitle.innerText = "Transaction Failed";
+      transactionMessage.innerText = message || "Unable to complete transaction.";
+    }
+
+    function showReversedModal(message) {
+      transactionModal.style.display = "flex";
+      receiptSection.style.display = "block";
+      document.getElementById("successPrompt").style.display = "none";
+      transactionIcon.className = "transaction-icon reversed";
+      transactionIcon.innerHTML = "↩";
+      transactionTitle.innerText = "Transaction Reversed";
+      transactionMessage.innerText = message || "Your transaction has been reversed.";
+    }
+
+    function closeModal() {
+      transactionModal.style.display = "none";
+    }
+
+    function setReceiptValues({
+      provider,
+      customerIdValue,
+      customerName,
+      meterType,
+      amount,
+      token,
+      units,
+      band,
+      reference,
+      status
+    }) {
+      receiptProvider.innerText = provider || "";
+      receiptCustomerId.innerText = customerIdValue || "";
+      receiptCustomerName.innerText = customerName || "";
+      receiptMeterType.innerText = meterType || "";
+      receiptAmount.innerText = formatNaira(amount);
+      receiptToken.innerText = token || "—";
+      receiptUnits.innerText = units || "—";
+      receiptBand.innerText = band || "—";
+      receiptReference.innerText = reference || "";
+      receiptStatus.innerText = status || "";
+      receiptDate.innerText = new Date().toLocaleString();
+
+      lastReceipt = {
+        provider,
+        customerId: customerIdValue,
+        customerName,
+        meterType,
+        amount: formatNaira(amount),
+        token,
+        units,
+        band,
+        reference,
+        status,
+        date: new Date().toLocaleString()
+      };
+    }
+
+    function renderMeterTypeOptions() {
+      meterTypeList.innerHTML = "";
+
+      const options = [
+        { value: "prepaid", label: "Prepaid" },
+        { value: "postpaid", label: "Postpaid" }
+      ];
+
+      options.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "plan-item";
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="radio-dot ${selectedMeterType.value === item.value ? "on" : ""}"></span>
+            <div>
+              <strong>${item.label}</strong>
+              <small>${item.value === "prepaid" ? "Pay now and get a token" : "Postpaid billing"}</small>
+            </div>
+          </div>
+          <div style="color:var(--muted);font-size:12px;">Select</div>
+        `;
+
+        row.addEventListener("click", () => {
+          selectedMeterType = item;
+          meterTypeText.innerText = item.label;
+          closeMeterTypeModal();
+        });
+
+        meterTypeList.appendChild(row);
+      });
+    }
+
+    function openMeterTypeModal() {
+      renderMeterTypeOptions();
+      planModal.style.display = "flex";
+    }
+
+    function closeMeterTypeModal() {
+      planModal.style.display = "none";
+    }
+    function openPinModal(payload) {
+      enteredPin = "";
+      pendingPayload = payload;
+      renderPinBoxes();
+      pinOverlay.style.display = "flex";
+    }
+
+    function closePinModal() {
+      pinOverlay.style.display = "none";
+      renderPinBoxes();
+    }
+
+    function renderPinBoxes() {
+      for (let i = 0; i < 4; i++) {
+        const box = document.getElementById(`pinBox${i}`);
+        if (!box) continue;
+
+        const hasDigit = i < enteredPin.length;
+        box.textContent = hasDigit ? "•" : "";
+        box.classList.toggle("filled", hasDigit);
+      }
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+
+      enteredPin += digit;
+      renderPinBoxes();
+
+      if (enteredPin.length === 4) {
+        const payload = pendingPayload;
+        const fundPin = enteredPin;
+
+        closePinModal();
+        sendElectricityRequest(payload, fundPin);
+      }
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      renderPinBoxes();
+    }
+
+    function normalizeText(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function parseElectricityResponse(data) {
+      const tx = data.transaction || data.data?.transaction || data.result || {};
+      const providerData = data.data || data.providerResponse?.data || data.providerResponse || tx.providerResponse?.data || {};
+
+      const statusText = window.FunSubTransactionStatus.getStatus(data);
+
+      const messageText = String(
+        providerData.message ||
+        data.message ||
+        providerData.response_description ||
+        providerData.description ||
+        tx.message ||
+        ""
+      ).trim();
+
+      return {
+        tx,
+        providerData,
+        statusText,
+        messageText,
+      };
+    }
+
+    function isSuccessStatus(statusText) {
+      return statusText === "success";
+    }
+
+    function isPendingStatus(statusText) {
+      return statusText === "pending" || statusText === "unknown";
+    }
+
+    function isReversedStatus(statusText) {
+      return statusText === "reversed";
+    }
+
+    async function verifyCustomer() {
+      const token = getToken();
+      const customer_id = customerId.value.trim();
+
+      if (!token) {
+        alert("Please login first");
+        return;
+      }
+
+      if (!customer_id) {
+        alert("Enter meter number first");
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.innerText = "Verifying...";
+
+      try {
+        const response = await fetch(VERIFY_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            customer_id,
+            service_id: currentProvider,
+            variation_id: selectedMeterType.value
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        const ok =
+          response.ok &&
+          (
+            data.success === true ||
+            normalizeText(data.code) === "success" ||
+            normalizeText(data.status) === "success" ||
+            data.data?.customer_name ||
+            data.customer_name
+          );
+
+        if (!ok) {
+          verifiedCustomerName = "";
+          verifiedCustomerAddress = "";
+          userInfo.style.display = "none";
+          alert(data.message || "Verification failed");
+          return;
+        }
+
+        verifiedCustomerName =
+          data.data?.customer_name ||
+          data.customer_name ||
+          data.data?.name ||
+          "Verified Customer";
+
+        verifiedCustomerAddress =
+          data.data?.customer_address ||
+          data.customer_address ||
+          data.address ||
+          "";
+
+        accountName.innerText = verifiedCustomerAddress
+          ? `${verifiedCustomerName} • ${verifiedCustomerAddress}`
+          : verifiedCustomerName;
+
+        userInfo.style.display = "block";
+      } catch (error) {
+        console.error(error);
+        verifiedCustomerName = "";
+        verifiedCustomerAddress = "";
+        userInfo.style.display = "none";
+        alert("Unable to verify customer");
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "Verify";
+      }
+    }
+
+    function buyElectricity() {
+      const token = getToken();
+      const customer_id = customerId.value.trim();
+      const amountValue = String(document.getElementById("amount").value || "").replace(/[^\d.]/g, "");
+      const amount = Number(amountValue);
+
+      if (!token) {
+        alert("Please login first");
+        return;
+      }
+
+      if (!customer_id) {
+        alert("Enter meter number");
+        return;
+      }
+
+      if (!verifiedCustomerName) {
+        alert("Please verify customer first");
+        return;
+      }
+
+      if (!selectedMeterType?.value) {
+        alert("Select meter type");
+        return;
+      }
+
+      if (!Number.isFinite(amount) || amount < 100) {
+        alert("Amount must be at least ₦100");
+        return;
+      }
+
+      openPinModal({
+        token,
+        request_id: generateRequestId("ELECTRICITY"),
+        customer_id,
+        customer_name: verifiedCustomerName,
+        customer_address: verifiedCustomerAddress,
+        service_id: currentProvider,
+        providerLabel: getProviderMeta(currentProvider).name,
+        variation_id: selectedMeterType.value,
+        meterTypeLabel: selectedMeterType.label,
+        amount
+      });
+    }
+
+    async function sendElectricityRequest(payload, fundPin) {
+      const {
+        token,
+        request_id,
+        customer_id,
+        customer_name,
+        customer_address,
+        service_id,
+        providerLabel,
+        variation_id,
+        meterTypeLabel,
+        amount
+      } = payload;
+
+      const pinValue = String(fundPin || "").trim();
+
+      if (!pinValue) {
+        showFailedModal("Transaction PIN is required");
+        return;
+      }
+
+      showProcessingModal();
+
+      buyBtn.disabled = true;
+      buyBtn.innerText = "Processing...";
+
+      const requestBody = {
+        request_id,
+        customer_id,
+        customer_name,
+        customer_address,
+        service_id,
+        variation_id,
+        amount,
+        fundPin: pinValue,
+        fund_pin: pinValue,
+        transaction_pin: pinValue,
+        transactionPin: pinValue,
+        pin: pinValue
+      };
+
+      try {
+        const response = await fetch(BUY_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        const parsed = parseElectricityResponse(data);
+        const providerData = parsed.providerData;
+        const statusText = parsed.statusText;
+
+        const tokenCode =
+          providerData.token ||
+          providerData.voucher ||
+          providerData.pin ||
+          providerData.electricity_token ||
+          "";
+
+        const units = providerData.units || providerData.unit || "";
+        const band = providerData.band || providerData.tariff_band || "";
+        const reference =
+          providerData.request_id ||
+          providerData.order_id ||
+          data.request_id ||
+          request_id;
+
+        if (response.ok && isSuccessStatus(statusText)) {
+          setReceiptValues({
+            provider: providerLabel,
+            customerIdValue: customer_id,
+            customerName: customer_name,
+            meterType: meterTypeLabel,
+            amount: providerData.amount || amount,
+            token: tokenCode,
+            units,
+            band,
+            reference,
+            status: "success"
+          });
+
+          showSuccessModal(
+            data.message ||
+            "Your electricity token has been generated successfully. Keep this receipt safe."
+          );
+
+          clearInputs();
+          return;
+        }
+
+        if (statusText === "pending" || (response.ok && statusText === "unknown")) {
+          setReceiptValues({
+            provider: providerLabel,
+            customerIdValue: customer_id,
+            customerName: customer_name,
+            meterType: meterTypeLabel,
+            amount: providerData.amount || amount,
+            token: tokenCode || "—",
+            units: units || "—",
+            band: band || "—",
+            reference,
+            status: "pending"
+          });
+
+          showPendingModal(data.message || "Your transaction is pending.");
+          clearInputs();
+          return;
+        }
+
+        if (isReversedStatus(statusText)) {
+          setReceiptValues({
+            provider: providerLabel,
+            customerIdValue: customer_id,
+            customerName: customer_name,
+            meterType: meterTypeLabel,
+            amount: providerData.amount || amount,
+            token: tokenCode || "—",
+            units: units || "—",
+            band: band || "—",
+            reference,
+            status: "reversed"
+          });
+
+          showReversedModal(data.message || "Your transaction has been reversed.");
+          clearInputs();
+          return;
+        }
+
+        setReceiptValues({
+          provider: providerLabel,
+          customerIdValue: customer_id,
+          customerName: customer_name,
+          meterType: meterTypeLabel,
+          amount: providerData.amount || amount,
+          token: tokenCode || "—",
+          units: units || "—",
+          band: band || "—",
+          reference,
+          status: "failed"
+        });
+
+        showFailedModal(data.message || "Unable to complete transaction.");
+        clearInputs();
+      } catch (error) {
+        console.error(error);
+
+        setReceiptValues({
+          provider: providerLabel,
+          customerIdValue: customer_id,
+          customerName: customer_name,
+          meterType: meterTypeLabel,
+          amount,
+          token: "—",
+          units: "—",
+          band: "—",
+          reference: request_id,
+          status: "failed"
+        });
+
+        showFailedModal("Unable to complete transaction.");
+        clearInputs();
+      } finally {
+        buyBtn.disabled = false;
+        buyBtn.innerText = "Pay";
+      }
+    }
+
+    providerGrid.querySelectorAll(".provider-card").forEach(card => {
+      card.addEventListener("click", () => {
+        providerGrid.querySelectorAll(".provider-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        currentProvider = card.dataset.provider;
+
+        verifiedCustomerName = "";
+        verifiedCustomerAddress = "";
+        userInfo.style.display = "none";
+        accountName.innerText = "";
+      });
+    });
+
+    meterTypeShell.addEventListener("click", openMeterTypeModal);
+    verifyBtn.addEventListener("click", verifyCustomer);
+    buyBtn.addEventListener("click", buyElectricity);
+
+    document.getElementById("amount").addEventListener("input", function () {
+      let raw = String(this.value || "").replace(/[^\d]/g, "");
+
+      if (!raw) {
+        this.value = "";
+        return;
+      }
+
+      const n = parseInt(raw, 10);
+      if (!Number.isFinite(n) || n < 1) {
+        this.value = "";
+        return;
+      }
+
+      this.value = String(n);
+    });
+
+    document.getElementById("transactionModal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("transactionModal")) closeModal();
+    });
+
+    document.getElementById("pinOverlay").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("pinOverlay")) closePinModal();
+    });
+
+    document.getElementById("planModal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("planModal")) closeMeterTypeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (pinOverlay.style.display === "flex") {
+        if (/^\d$/.test(e.key)) pressPin(e.key);
+        if (e.key === "Backspace") backspacePin();
+        if (e.key === "Escape") closePinModal();
+      }
+
+      if (planModal.style.display === "flex" && e.key === "Escape") {
+        closeMeterTypeModal();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      meterTypeText.innerText = selectedMeterType.label;
+    });
+
+    window.verifyCustomer = verifyCustomer;
+    window.buyElectricity = buyElectricity;
+    window.pressPin = pressPin;
+    window.backspacePin = backspacePin;
+    window.closePinModal = closePinModal;
+    window.closeModal = closeModal;
+    window.shareReceipt = shareReceipt;
+    window.openMeterTypeModal = openMeterTypeModal;
+    window.closeMeterTypeModal = closeMeterTypeModal;
+  </script>
+</body>
+</html>

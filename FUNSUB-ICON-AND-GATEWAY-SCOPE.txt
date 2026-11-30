@@ -1,0 +1,10 @@
+FUNSUB SINGLE-BACKEND RELEASE SCOPE
+==================================
+
+The base customer frontend is the MySubWallet/AICAF icons update. The backend foundation is the original FunSub Main AICAF backend. MySubWallet provider functionality is integrated into that same server and the same PostgreSQL pool.
+
+The admin can select AICAF or MySubWallet independently for supported services. The selected provider is saved in vtu_provider_settings and controls its own plans/options, verification, purchases and transaction requery. The original markup.js is unchanged.
+
+The frontend gets its API base at runtime from FUNSUB_BACKEND_URL through Backend/server.js. Use the same backend host to serve the frontend pages.
+
+Provider credentials remain in the host environment, never in frontend files.

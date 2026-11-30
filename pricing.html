@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub | Pricing
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#101828;
+      --muted:#667085;
+      --border:#d9e1eb;
+
+      --gold:#d4af37;
+      --gold-soft:#fff9e6;
+
+      --success:#087443;
+      --danger:#b42318;
+
+      --table-head:#d4af37;
+      --row-alt:#f8fafd;
+
+      --shadow:
+        0 10px 30px rgba(16,24,40,.08);
+
+    }
+
+
+    body.dark{
+
+      --bg:#0b111b;
+      --card:#121a26;
+      --text:#ffffff;
+      --muted:#aab4c3;
+      --border:#263447;
+
+      --gold:#d4af37;
+      --gold-soft:#2c2410;
+
+      --success:#69d39a;
+      --danger:#ff7b7b;
+
+      --table-head:#d4af37;
+      --row-alt:#162130;
+
+      --shadow:
+        0 12px 35px rgba(0,0,0,.28);
+
+    }
+
+
+    *{
+
+      margin:0;
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      overflow-x:hidden;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      padding:
+        12px 0 30px;
+
+      overflow-x:hidden;
+
+    }
+
+
+    button,
+    input,
+    select{
+
+      font:inherit;
+
+    }
+
+
+    /*
+     * 90% width = approximately
+     * 5% empty space on each side.
+     */
+    .page{
+
+      width:90%;
+
+      max-width:900px;
+
+      margin:0 auto;
+
+    }
+
+
+    .page-header{
+
+      text-align:center;
+
+      margin:
+        4px auto 16px;
+
+    }
+
+
+    .page-title{
+
+      font-size:25px;
+
+      font-weight:800;
+
+      letter-spacing:-.3px;
+
+    }
+
+
+    .page-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+    }
+
+
+    .section{
+
+      width:100%;
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:17px;
+
+      box-shadow:
+        var(--shadow);
+
+      overflow:hidden;
+
+      margin-bottom:14px;
+
+    }
+
+
+    .section-header{
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:10px;
+
+      padding:
+        12px 14px;
+
+      color:#ffffff;
+
+      background:
+        linear-gradient(
+          135deg,
+          #d4af37,
+          #d4af37
+        );
+
+    }
+
+
+    .section-title{
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .section-count{
+
+      padding:
+        5px 8px;
+
+      border-radius:999px;
+
+      background:
+        rgba(0,0,0,.12);
+
+      border:
+        1px solid
+        rgba(0,0,0,.10);
+
+      color:#ffffff;
+
+      font-size:10px;
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+    }
+
+
+    .table-wrap{
+
+      width:100%;
+
+      overflow-x:hidden;
+
+      -webkit-overflow-scrolling:touch;
+
+    }
+
+
+    table{
+
+      width:100%;
+
+      max-width:100%;
+
+      border-collapse:collapse;
+
+      table-layout:fixed;
+
+    }
+
+
+    th{
+
+      background:
+        var(--table-head);
+
+      color:#ffffff;
+
+      font-size:11px;
+
+      font-weight:800;
+
+      text-align:left;
+
+      padding:
+        10px 8px;
+
+      border:
+        1px solid
+        rgba(0,0,0,.10);
+
+      white-space:nowrap;
+
+      overflow:hidden;
+
+    }
+
+
+    td{
+
+      padding:
+        9px 8px;
+
+      border-bottom:
+        1px solid var(--border);
+
+      color:
+        var(--text);
+
+      font-size:12px;
+
+      vertical-align:middle;
+
+      overflow:hidden;
+
+    }
+
+
+    tbody tr:nth-child(even){
+
+      background:
+        var(--row-alt);
+
+    }
+
+
+    tbody tr:last-child td{
+
+      border-bottom:none;
+
+    }
+
+
+    .sn{
+
+      width:50px;
+
+      text-align:center;
+
+      font-weight:800;
+
+      color:
+        var(--muted);
+
+    }
+
+
+    .network-cell{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:8px;
+
+      min-width:0;
+
+      width:100%;
+
+    }
+
+
+    .network-logo{
+
+      width:29px;
+
+      height:29px;
+
+      border-radius:7px;
+
+      object-fit:contain;
+
+      background:#ffffff;
+
+      border:
+        1px solid var(--border);
+
+      padding:3px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .network-fallback{
+
+      width:29px;
+
+      height:29px;
+
+      border-radius:7px;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      border:
+        1px solid var(--gold);
+
+      font-size:8px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .network-name{
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+    }
+
+
+    .description{
+
+      line-height:1.45;
+
+      white-space:normal;
+
+      overflow-wrap:anywhere;
+
+      word-break:break-word;
+
+    }
+
+
+    .price{
+
+      color:
+        var(--gold);
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+      text-align:right;
+
+    }
+
+
+    .minimum{
+
+      font-weight:800;
+
+      color:
+        var(--text);
+
+      white-space:nowrap;
+
+      text-align:right;
+
+    }
+
+
+    .loading{
+
+      text-align:center;
+
+      padding:
+        22px 12px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+    }
+
+
+    .empty{
+
+      text-align:center;
+
+      padding:
+        22px 12px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+    }
+
+
+    .error{
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .badge{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      padding:
+        4px 7px;
+
+      border-radius:999px;
+
+      font-size:9px;
+
+      font-weight:800;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      white-space:nowrap;
+
+      flex-shrink:0;
+
+    }
+
+
+    .network-table-title{
+
+      padding:
+        10px 12px;
+
+      font-size:13px;
+
+      font-weight:800;
+
+      color:
+        var(--text);
+
+      background:
+        var(--card);
+
+    }
+
+
+    .network-block{
+
+      width:100%;
+
+      border-top:
+        1px solid var(--border);
+
+    }
+
+
+    .network-block:first-child{
+
+      border-top:none;
+
+    }
+
+
+    .provider-cell{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:7px;
+
+      min-width:0;
+
+      width:100%;
+
+    }
+
+
+    .provider-logo{
+
+      width:27px;
+
+      height:27px;
+
+      border-radius:7px;
+
+      object-fit:contain;
+
+      background:#ffffff;
+
+      border:
+        1px solid var(--border);
+
+      padding:3px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .provider-fallback{
+
+      width:27px;
+
+      height:27px;
+
+      border-radius:7px;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      border:
+        1px solid var(--gold);
+
+      font-size:7px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    /*
+     * ONLY Data can overflow horizontally.
+     */
+    .data-scroll{
+
+      width:100%;
+
+      overflow-x:auto;
+
+      overflow-y:hidden;
+
+      -webkit-overflow-scrolling:touch;
+
+    }
+
+
+    .data-table{
+
+      width:100%;
+
+      min-width:560px;
+
+      table-layout:fixed;
+
+    }
+
+
+    .simple-table{
+
+      width:100%;
+
+      min-width:0;
+
+      table-layout:fixed;
+
+    }
+    @media(max-width:600px){
+
+      .page{
+
+        width:90%;
+
+      }
+
+
+      .page-title{
+
+        font-size:22px;
+
+      }
+
+
+      .section{
+
+        border-radius:14px;
+
+      }
+
+
+      .section-header{
+
+        padding:
+          10px 11px;
+
+      }
+
+
+      .section-title{
+
+        font-size:14px;
+
+      }
+
+
+      .section-count{
+
+        font-size:9px;
+
+        padding:
+          4px 7px;
+
+      }
+
+
+      th{
+
+        font-size:10px;
+
+        padding:
+          9px 6px;
+
+      }
+
+
+      td{
+
+        font-size:11px;
+
+        padding:
+          8px 6px;
+
+      }
+
+
+      .network-logo{
+
+        width:26px;
+
+        height:26px;
+
+      }
+
+
+      .network-fallback{
+
+        width:26px;
+
+        height:26px;
+
+      }
+
+
+      .provider-logo{
+
+        width:25px;
+
+        height:25px;
+
+      }
+
+
+      .provider-fallback{
+
+        width:25px;
+
+        height:25px;
+
+      }
+
+
+      .network-cell{
+
+        gap:6px;
+
+      }
+
+
+      .provider-cell{
+
+        gap:6px;
+
+      }
+
+
+      .simple-table th:first-child,
+      .simple-table td:first-child{
+
+        width:14%;
+
+      }
+
+
+      .simple-table th:nth-child(2),
+      .simple-table td:nth-child(2){
+
+        width:52%;
+
+      }
+
+
+      .simple-table th:nth-child(3),
+      .simple-table td:nth-child(3){
+
+        width:34%;
+
+      }
+
+    }
+
+
+    @media(max-width:380px){
+
+      .page{
+
+        width:90%;
+
+      }
+
+
+      th{
+
+        font-size:9px;
+
+      }
+
+
+      td{
+
+        font-size:10px;
+
+      }
+
+
+      .network-name{
+
+        font-size:10px;
+
+      }
+
+
+      .section-title{
+
+        font-size:13px;
+
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+
+<body>
+
+  <main class="page">
+
+    <header class="page-header">
+
+      <div class="page-title">
+        Pricing
+      </div>
+
+      <div class="page-subtitle">
+        Current service prices
+      </div>
+
+    </header>
+
+
+    <section
+      class="section"
+      id="airtimeSection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Airtime
+        </div>
+
+        <div
+          class="section-count"
+          id="airtimeCount"
+        >
+          0 Networks
+        </div>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="simple-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="sn">
+                SN
+              </th>
+
+              <th>
+                Network Type
+              </th>
+
+              <th>
+                Minimum Amount
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody
+            id="airtimeBody"
+          >
+
+            <tr>
+
+              <td
+                colspan="3"
+                class="loading"
+              >
+                Loading...
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+    <section
+      class="section"
+      id="dataSection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Data Plans
+        </div>
+
+        <div
+          class="section-count"
+          id="dataCount"
+        >
+          Loading
+        </div>
+
+      </div>
+
+
+      <div
+        id="dataTables"
+      >
+
+        <div class="loading">
+          Loading data plans...
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <section
+      class="section"
+      id="electricitySection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Electricity
+        </div>
+
+        <div
+          class="section-count"
+          id="electricityCount"
+        >
+          0 Distributors
+        </div>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="simple-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="sn">
+                SN
+              </th>
+
+              <th>
+                Network Type
+              </th>
+
+              <th>
+                Minimum Amount
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody
+            id="electricityBody"
+          >
+
+            <tr>
+
+              <td
+                colspan="3"
+                class="loading"
+              >
+                Loading...
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <section
+      class="section"
+      id="cableSection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Cable TV
+        </div>
+
+        <div
+          class="section-count"
+          id="cableCount"
+        >
+          Loading
+        </div>
+
+      </div>
+
+
+      <div
+        id="cableTables"
+      >
+
+        <div class="loading">
+          Loading cable packages...
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <section
+      class="section"
+      id="rechargeSection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Recharge PIN
+        </div>
+
+        <div
+          class="section-count"
+          id="rechargeCount"
+        >
+          0 Networks
+        </div>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="simple-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="sn">
+                SN
+              </th>
+
+              <th>
+                Network Type
+              </th>
+
+              <th>
+                Minimum Amount
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody
+            id="rechargeBody"
+          >
+
+            <tr>
+
+              <td
+                colspan="3"
+                class="loading"
+              >
+                Loading...
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <section
+      class="section"
+      id="bettingSection"
+    >
+
+      <div class="section-header">
+
+        <div class="section-title">
+          Betting
+        </div>
+
+        <div
+          class="section-count"
+          id="bettingCount"
+        >
+          0 Platforms
+        </div>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="simple-table">
+
+          <thead>
+
+            <tr>
+
+              <th class="sn">
+                SN
+              </th>
+
+              <th>
+                Network Type
+              </th>
+
+              <th>
+                Minimum Amount
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody
+            id="bettingBody"
+          >
+
+            <tr>
+
+              <td
+                colspan="3"
+                class="loading"
+              >
+                Loading...
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+  </main>
+
+
+  <script
+    src="theme.js"
+    defer
+  ></script>
+
+  <script
+    src="user-session.js"
+  ></script>
+
+  <script>
+"use strict";
+
+
+/* =========================
+   CONFIG
+========================= */
+
+const API_BASE_URL =
+  (window.FUNSUB_API_BASE);
+
+const TOKEN_KEY =
+  "funsub_token";
+
+
+const MINIMUM_PRICES = {
+
+  airtime:
+    50,
+
+  electricity:
+    1000,
+
+  recharge_pin:
+    100,
+
+  betting:
+    100
+
+};
+
+
+/* =========================
+   NETWORK LOGOS
+========================= */
+
+const NETWORK_META = {
+
+  mtn:{
+    name:"MTN",
+
+    logo:
+      "https://i.postimg.cc/pLyM40v4/idt-V6xz5Md-logos.jpg"
+  },
+
+  glo:{
+    name:"GLO",
+
+    logo:
+      "https://i.postimg.cc/B64Y96DS/glo.png"
+  },
+
+  airtel:{
+    name:"Airtel",
+
+    logo:
+      "https://i.postimg.cc/FKZbSxf8/airtel.png"
+  },
+
+  "9mobile":{
+    name:"9mobile",
+
+    logo:
+      "https://i.postimg.cc/hhWQ6Jz3/9mobile.png"
+  }
+
+};
+
+
+const DATA_NETWORKS = [
+
+  {
+    id:1,
+    key:"mtn"
+  },
+
+  {
+    id:4,
+    key:"airtel"
+  },
+
+  {
+    id:2,
+    key:"glo"
+  },
+
+  {
+    id:3,
+    key:"9mobile"
+  }
+
+];
+
+
+/* =========================
+   CABLE LOGOS
+========================= */
+
+const CABLE_META = {
+
+  dstv:{
+    name:"DStv",
+
+    logo:
+      "https://i.postimg.cc/zfSYq2py/dstv-logo-transparent.png"
+  },
+
+  gotv:{
+    name:"GOtv",
+
+    logo:
+      "https://i.postimg.cc/B6YyvrFN/gotv-logo-transparent.png"
+  },
+
+  startimes:{
+    name:"Startimes",
+
+    logo:
+      "https://i.postimg.cc/RC39Hd0M/startimes-logo-transparent.png"
+  },
+
+  showmax:{
+    name:"Showmax",
+
+    logo:
+      "https://i.postimg.cc/x1nWt393/showmax-logo-transparent.png"
+  }
+
+};
+
+
+/* =========================
+   ELECTRICITY
+========================= */
+
+const ELECTRICITY_PROVIDERS = [
+
+  {
+    id:"ikeja-electric",
+    name:"Ikeja Electric",
+    short:"IKEDC",
+    logo: "images/providers/ikedc.svg"
+  },
+
+  {
+    id:"eko-electric",
+    name:"Eko Electric",
+    short:"EKEDC",
+    logo: "images/providers/ekedc.svg"
+  },
+
+  {
+    id:"abuja-electric",
+    name:"Abuja Electric",
+    short:"AEDC",
+    logo: "images/providers/aedc.svg"
+  },
+
+  {
+    id:"kano-electric",
+    name:"Kano Electric",
+    short:"KEDCO",
+    logo: "images/providers/kedco.svg"
+  },
+
+  {
+    id:"portharcourt-electric",
+    name:"Port Harcourt",
+    short:"PHED",
+    logo: "images/providers/phedc.svg"
+  },
+
+  {
+    id:"ibadan-electric",
+    name:"Ibadan Electric",
+    short:"IBEDC",
+    logo: "images/providers/ibedc.svg"
+  },
+
+  {
+    id:"kaduna-electric",
+    name:"Kaduna Electric",
+    short:"KAEDCO",
+    logo: "images/providers/kaedco.svg"
+  },
+
+  {
+    id:"jos-electric",
+    name:"Jos Electric",
+    short:"JED",
+    logo: "images/providers/jedc.svg"
+  },
+
+  {
+    id:"enugu-electric",
+    name:"Enugu Electric",
+    short:"EEDC",
+    logo: "images/providers/eedc.svg"
+  },
+
+  {
+    id:"benin-electric",
+    name:"Benin Electric",
+    short:"BEDC",
+    logo: "images/providers/bedc.svg"
+  },
+
+  {
+    id:"aba-electric",
+    name:"Aba Electric",
+    short:"ABA",
+    logo: "images/providers/aba.svg"
+  },
+
+  {
+    id:"yola-electric",
+    name:"Yola Electric",
+    short:"YEDC",
+    logo: "images/providers/yedc.svg"
+  }
+
+];
+/* =========================
+   BETTING PLATFORMS
+========================= */
+
+const BETTING_PLATFORMS = [
+
+  {
+    id:"1xBet",
+    name:"1xBet",
+    service_id:"1xBet",
+
+    logo:
+      "https://i.postimg.cc/MKq4Rjbz/IMG-20260704-153140.jpg"
+  },
+
+  {
+    id:"BangBet",
+    name:"BangBet",
+    service_id:"BangBet",
+
+    logo:
+      "https://i.postimg.cc/Y2RjKZRS/IMG-20260704-160404.jpg"
+  },
+
+  {
+    id:"Bet9ja",
+    name:"Bet9ja",
+    service_id:"Bet9ja",
+
+    logo:
+      "https://i.postimg.cc/g2YWYTTF/IMG-20260704-153103.jpg"
+  },
+
+  {
+    id:"BetKing",
+    name:"BetKing",
+    service_id:"BetKing",
+
+    logo:
+      "https://i.postimg.cc/V6XG0YJ4/IMG-20260704-153020.jpg"
+  },
+
+  {
+    id:"BetLand",
+    name:"BetLand",
+    service_id:"BetLand",
+
+    logo:
+      "https://i.postimg.cc/fytPK6TK/IMG-20260704-160941.jpg"
+  },
+
+  {
+    id:"BetLion",
+    name:"BetLion",
+    service_id:"BetLion",
+
+    logo:
+      "https://i.postimg.cc/NGC92ZHC/IMG-20260704-161648.jpg"
+  },
+
+  {
+    id:"BetWay",
+    name:"BetWay",
+    service_id:"BetWay",
+
+    logo:
+      "https://i.postimg.cc/qqM5PP7Q/IMG-20260704-155102.jpg"
+  },
+
+  {
+    id:"CloudBet",
+    name:"CloudBet",
+    service_id:"CloudBet",
+
+    logo:
+      "https://i.postimg.cc/xyz/cloudbet.png"
+  },
+
+  {
+    id:"LiveScoreBet",
+    name:"LiveScoreBet",
+    service_id:"LiveScoreBet",
+
+    logo:
+      "https://i.postimg.cc/xyz/livescore.png"
+  },
+
+  {
+    id:"MerryBet",
+    name:"MerryBet",
+    service_id:"MerryBet",
+
+    logo:
+      "https://i.postimg.cc/xyz/merrybet.png"
+  },
+
+  {
+    id:"NaijaBet",
+    name:"NaijaBet",
+    service_id:"NaijaBet",
+
+    logo:
+      "https://i.postimg.cc/xyz/naijabet.png"
+  },
+
+  {
+    id:"NairaBet",
+    name:"NairaBet",
+    service_id:"NairaBet",
+
+    logo:
+      "https://i.postimg.cc/xyz/nairabet.png"
+  },
+
+  {
+    id:"SupaBet",
+    name:"SupaBet",
+    service_id:"SupaBet",
+
+    logo:
+      "https://i.postimg.cc/J7GSMBch/IMG-20260704-155654.jpg"
+  }
+
+];
+
+
+/* =========================
+   BASIC HELPERS
+========================= */
+
+function getToken(){
+
+  return (
+    localStorage.getItem(
+      TOKEN_KEY
+    ) || ""
+  );
+
+}
+
+
+function escapeHtml(
+  value
+){
+
+  return String(
+    value ?? ""
+  )
+    .replace(
+      /&/g,
+      "&amp;"
+    )
+    .replace(
+      /</g,
+      "&lt;"
+    )
+    .replace(
+      />/g,
+      "&gt;"
+    )
+    .replace(
+      /"/g,
+      "&quot;"
+    )
+    .replace(
+      /'/g,
+      "&#039;"
+    );
+
+}
+
+
+function money(
+  value
+){
+
+  const amount =
+    Number(value);
+
+
+  if(
+    !Number.isFinite(
+      amount
+    )
+  ){
+
+    return "₦0.00";
+
+  }
+
+
+  return (
+    "₦" +
+    amount.toLocaleString(
+      "en-NG",
+      {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      }
+    )
+  );
+
+}
+
+
+async function apiRequest(
+  path
+){
+
+  const token =
+    getToken();
+
+
+  if(!token){
+
+    window.location.replace(
+      "login.html"
+    );
+
+    throw new Error(
+      "Your session has expired."
+    );
+
+  }
+
+
+  const response =
+    await fetch(
+      `${API_BASE_URL}${path}`,
+      {
+
+        method:
+          "GET",
+
+        headers:{
+          Accept:
+            "application/json",
+
+          Authorization:
+            `Bearer ${token}`
+        }
+
+      }
+    );
+
+
+  const data =
+    await response
+      .json()
+      .catch(
+        () => ({})
+      );
+
+
+  if(
+    response.status ===
+    401
+  ){
+
+    window.location.replace(
+      "login.html"
+    );
+
+    return null;
+
+  }
+
+
+  if(
+    !response.ok
+  ){
+
+    throw new Error(
+      data?.message ||
+      data?.data?.message ||
+      `Request failed (${response.status}).`
+    );
+
+  }
+
+
+  return data;
+
+}
+/* =========================
+   RESPONSE HELPERS
+========================= */
+
+function extractArray(
+  payload
+){
+
+  if(
+    Array.isArray(
+      payload
+    )
+  ){
+
+    return payload;
+
+  }
+
+
+  if(
+    Array.isArray(
+      payload?.plans
+    )
+  ){
+
+    return payload.plans;
+
+  }
+
+
+  if(
+    Array.isArray(
+      payload?.options
+    )
+  ){
+
+    return payload.options;
+
+  }
+
+
+  if(
+    Array.isArray(
+      payload?.data
+    )
+  ){
+
+    return payload.data;
+
+  }
+
+
+  if(
+    Array.isArray(
+      payload?.data?.plans
+    )
+  ){
+
+    return payload.data.plans;
+
+  }
+
+
+  if(
+    Array.isArray(
+      payload?.data?.options
+    )
+  ){
+
+    return payload.data.options;
+
+  }
+
+
+  return [];
+
+}
+
+
+function getNetworkMeta(
+  network
+){
+
+  const key =
+    String(
+      network || ""
+    )
+      .trim()
+      .toLowerCase();
+
+
+  return (
+    NETWORK_META[key] || {
+
+      name:
+        String(
+          network || ""
+        )
+          .toUpperCase(),
+
+      logo:""
+
+    }
+  );
+
+}
+
+
+function getCableMeta(
+  provider
+){
+
+  const key =
+    String(
+      provider || ""
+    )
+      .trim()
+      .toLowerCase();
+
+
+  return (
+    CABLE_META[key] || {
+
+      name:
+        String(
+          provider || ""
+        )
+          .toUpperCase(),
+
+      logo:""
+
+    }
+  );
+
+}
+
+
+function normalizePlanName(
+  plan
+){
+
+  return String(
+    plan?.name ??
+    plan?.variation_name ??
+    plan?.data_plan ??
+    plan?.plan_name ??
+    plan?.variation_id ??
+    "Plan"
+  ).trim();
+
+}
+
+
+function normalizePlanPrice(
+  plan
+){
+
+  const pricing =
+    plan?.pricing;
+
+
+  if(
+    pricing &&
+    Number.isFinite(
+      Number(
+        pricing.finalPrice
+      )
+    )
+  ){
+
+    return Number(
+      pricing.finalPrice
+    );
+
+  }
+
+
+  const candidates = [
+
+    plan?.finalPrice,
+
+    plan?.final_price,
+
+    plan?.price,
+
+    plan?.amount,
+
+    plan?.reseller_price,
+
+    plan?.api_user_price
+
+  ];
+
+
+  for(
+    const candidate of
+    candidates
+  ){
+
+    const amount =
+      Number(candidate);
+
+
+    if(
+      Number.isFinite(
+        amount
+      )
+    ){
+
+      return amount;
+
+    }
+
+  }
+
+
+  return 0;
+
+}
+
+
+function normalizeAvailability(
+  plan
+){
+
+  return String(
+    plan?.availability ??
+    "available"
+  )
+    .trim()
+    .toLowerCase();
+
+}
+
+
+function logoHtml(
+  meta,
+  className
+){
+
+  const name =
+    meta?.name ||
+    "Provider";
+
+
+  const logo =
+    String(
+      meta?.logo ||
+      ""
+    ).trim();
+
+
+  const fallbackClass =
+    className ===
+    "network-logo"
+      ? "network-fallback"
+      : "provider-fallback";
+
+
+  if(logo){
+
+    return `
+
+      <img
+        class="${escapeHtml(
+          className
+        )}"
+        src="${escapeHtml(
+          logo
+        )}"
+        alt="${escapeHtml(
+          name
+        )}"
+        loading="lazy"
+
+        onerror="
+          this.style.display='none';
+          this.nextElementSibling.style.display='grid';
+        "
+      >
+
+      <span
+        class="${fallbackClass}"
+        style="display:none;"
+      >
+        ${escapeHtml(
+          name
+            .slice(
+              0,
+              3
+            )
+            .toUpperCase()
+        )}
+      </span>
+
+    `;
+
+  }
+
+
+  return `
+
+    <span
+      class="${fallbackClass}"
+    >
+      ${escapeHtml(
+        name
+          .slice(
+            0,
+            3
+          )
+          .toUpperCase()
+      )}
+    </span>
+
+  `;
+
+}
+
+
+/* =========================
+   AIRTIME
+========================= */
+
+async function loadAirtime(){
+
+  const body =
+    document.getElementById(
+      "airtimeBody"
+    );
+
+
+  const count =
+    document.getElementById(
+      "airtimeCount"
+    );
+
+
+  const networks =
+    DATA_NETWORKS.map(
+      network => {
+
+        const meta =
+          getNetworkMeta(
+            network.key
+          );
+
+
+        return {
+
+          key:
+            network.key,
+
+          name:
+            meta.name,
+
+          logo:
+            meta.logo
+
+        };
+
+      }
+    );
+
+
+  body.innerHTML =
+    networks
+      .map(
+        (
+          network,
+          index
+        ) => `
+
+          <tr>
+
+            <td class="sn">
+              ${index + 1}
+            </td>
+
+            <td>
+
+              <div class="network-cell">
+
+                ${logoHtml(
+                  network,
+                  "network-logo"
+                )}
+
+                <span
+                  class="network-name"
+                >
+                  ${escapeHtml(
+                    network.name
+                  )}
+                </span>
+
+              </div>
+
+            </td>
+
+            <td class="minimum">
+              ${money(
+                MINIMUM_PRICES.airtime
+              )}
+            </td>
+
+          </tr>
+
+        `
+      )
+      .join("");
+
+
+  count.textContent =
+    `${networks.length} Networks`;
+
+}
+
+
+/* =========================
+   ELECTRICITY
+========================= */
+
+function renderElectricity(){
+
+  const body =
+    document.getElementById(
+      "electricityBody"
+    );
+
+
+  const count =
+    document.getElementById(
+      "electricityCount"
+    );
+
+
+  body.innerHTML =
+    ELECTRICITY_PROVIDERS
+      .map(
+        (
+          provider,
+          index
+        ) => `
+
+          <tr>
+
+            <td class="sn">
+              ${index + 1}
+            </td>
+
+            <td>
+
+              <div class="provider-cell">
+
+                ${logoHtml(
+                  provider,
+                  "provider-logo"
+                )}
+
+                <span
+                  class="network-name"
+                >
+                  ${escapeHtml(
+                    provider.name
+                  )}
+                </span>
+
+                <span class="badge">
+                  ${escapeHtml(
+                    provider.short
+                  )}
+                </span>
+
+              </div>
+
+            </td>
+
+            <td class="minimum">
+              ${money(
+                MINIMUM_PRICES.electricity
+              )}
+            </td>
+
+          </tr>
+
+        `
+      )
+      .join("");
+
+
+  count.textContent =
+    `${ELECTRICITY_PROVIDERS.length} Distributors`;
+
+}
+/* =========================
+   RECHARGE PIN
+========================= */
+
+function renderRechargePins(){
+
+  const body =
+    document.getElementById(
+      "rechargeBody"
+    );
+
+
+  const count =
+    document.getElementById(
+      "rechargeCount"
+    );
+
+
+  body.innerHTML =
+    DATA_NETWORKS
+      .map(
+        (
+          network,
+          index
+        ) => {
+
+          const meta =
+            getNetworkMeta(
+              network.key
+            );
+
+
+          return `
+
+            <tr>
+
+              <td class="sn">
+                ${index + 1}
+              </td>
+
+              <td>
+
+                <div class="network-cell">
+
+                  ${logoHtml(
+                    meta,
+                    "network-logo"
+                  )}
+
+                  <span class="network-name">
+                    ${escapeHtml(
+                      meta.name
+                    )}
+                  </span>
+
+                </div>
+
+              </td>
+
+              <td class="minimum">
+                ${money(
+                  MINIMUM_PRICES.recharge_pin
+                )}
+              </td>
+
+            </tr>
+
+          `;
+
+        }
+      )
+      .join("");
+
+
+  count.textContent =
+    `${DATA_NETWORKS.length} Networks`;
+
+}
+
+
+/* =========================
+   BETTING
+========================= */
+
+function renderBetting(){
+
+  const body =
+    document.getElementById(
+      "bettingBody"
+    );
+
+
+  const count =
+    document.getElementById(
+      "bettingCount"
+    );
+
+
+  body.innerHTML =
+    BETTING_PLATFORMS
+      .map(
+        (
+          platform,
+          index
+        ) => `
+
+          <tr>
+
+            <td class="sn">
+              ${index + 1}
+            </td>
+
+            <td>
+
+              <div class="provider-cell">
+
+                ${logoHtml(
+                  platform,
+                  "provider-logo"
+                )}
+
+                <span class="network-name">
+                  ${escapeHtml(
+                    platform.name
+                  )}
+                </span>
+
+              </div>
+
+            </td>
+
+            <td class="minimum">
+              ${money(
+                MINIMUM_PRICES.betting
+              )}
+            </td>
+
+          </tr>
+
+        `
+      )
+      .join("");
+
+
+  count.textContent =
+    `${BETTING_PLATFORMS.length} Platforms`;
+
+}
+
+
+/* =========================
+   DATA PLANS
+========================= */
+
+async function loadDataNetwork(
+  network
+){
+
+  const meta =
+    getNetworkMeta(
+      network.key
+    );
+
+
+  try{
+
+    /*
+     * IMPORTANT:
+     *
+     * Your backend maps:
+     *
+     * 1 = MTN
+     * 2 = GLO
+     * 3 = 9mobile
+     * 4 = Airtel
+     *
+     * Therefore the request uses
+     * network_id directly.
+     */
+    const response =
+      await apiRequest(
+        `/api/services/data/plans?network_id=${encodeURIComponent(
+          network.id
+        )}`
+      );
+
+
+    const plans =
+      extractArray(
+        response
+      )
+        .filter(
+          plan => {
+
+            const availability =
+              normalizeAvailability(
+                plan
+              );
+
+
+            return (
+              availability ===
+              "available" ||
+              !plan?.availability
+            );
+
+          }
+        );
+
+
+    return {
+
+      network,
+
+      meta,
+
+      plans,
+
+      error:""
+
+    };
+
+  }catch(error){
+
+    console.error(
+      `DATA ${
+        network.key
+          .toUpperCase()
+      } ERROR:`,
+      error
+    );
+
+
+    return {
+
+      network,
+
+      meta,
+
+      plans:[],
+
+      error:
+        error?.message ||
+        "Unable to load data plans."
+
+    };
+
+  }
+
+}
+
+
+function renderDataNetwork(
+  result
+){
+
+  const meta =
+    result.meta;
+
+
+  const plans =
+    result.plans;
+
+
+  const block =
+    document.createElement(
+      "div"
+    );
+
+
+  block.className =
+    "network-block";
+
+
+  let rows =
+    "";
+
+
+  if(
+    !plans.length
+  ){
+
+    rows = `
+
+      <tr>
+
+        <td
+          colspan="4"
+          class="empty"
+        >
+          ${
+            escapeHtml(
+              result.error ||
+              "No data plans available."
+            )
+          }
+        </td>
+
+      </tr>
+
+    `;
+
+  }else{
+
+    rows =
+      plans
+        .map(
+          (
+            plan,
+            index
+          ) => {
+
+            const name =
+              normalizePlanName(
+                plan
+              );
+
+
+            const price =
+              normalizePlanPrice(
+                plan
+              );
+
+
+            return `
+
+              <tr>
+
+                <td class="sn">
+                  ${index + 1}
+                </td>
+
+                <td>
+
+                  <div class="network-cell">
+
+                    ${logoHtml(
+                      meta,
+                      "network-logo"
+                    )}
+
+                    <span class="network-name">
+                      ${escapeHtml(
+                        meta.name
+                      )}
+                    </span>
+
+                  </div>
+
+                </td>
+
+                <td class="description">
+                  ${escapeHtml(
+                    name
+                  )}
+                </td>
+
+                <td class="price">
+                  ${money(
+                    price
+                  )}
+                </td>
+
+              </tr>
+
+            `;
+
+          }
+        )
+        .join("");
+
+  }
+
+
+  block.innerHTML = `
+
+    <div class="network-table-title">
+
+      <div class="network-cell">
+
+        ${logoHtml(
+          meta,
+          "network-logo"
+        )}
+
+        <span class="network-name">
+          ${escapeHtml(
+            meta.name
+          )}
+        </span>
+
+        <span class="badge">
+          ${plans.length}
+          ${
+            plans.length === 1
+              ? " Plan"
+              : " Plans"
+          }
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="data-scroll">
+
+      <table class="data-table">
+
+        <colgroup>
+
+          <col style="width:8%;">
+
+          <col style="width:29%;">
+
+          <col style="width:43%;">
+
+          <col style="width:20%;">
+
+        </colgroup>
+
+
+        <thead>
+
+          <tr>
+
+            <th class="sn">
+              SN
+            </th>
+
+            <th>
+              Network Type
+            </th>
+
+            <th>
+              Description
+            </th>
+
+            <th>
+              Price
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          ${rows}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  `;
+
+
+  return block;
+
+}
+
+
+async function loadDataPlans(){
+
+  const container =
+    document.getElementById(
+      "dataTables"
+    );
+
+
+  const count =
+    document.getElementById(
+      "dataCount"
+    );
+
+
+  container.innerHTML =
+    `
+      <div class="loading">
+        Loading data plans...
+      </div>
+    `;
+
+
+  const results =
+    await Promise.all(
+      DATA_NETWORKS.map(
+        loadDataNetwork
+      )
+    );
+
+
+  container.innerHTML =
+    "";
+
+
+  let totalPlans =
+    0;
+
+
+  results.forEach(
+    result => {
+
+      totalPlans +=
+        result.plans.length;
+
+
+      container.appendChild(
+        renderDataNetwork(
+          result
+        )
+      );
+
+    }
+  );
+
+
+  count.textContent =
+    totalPlans
+      ? `${totalPlans} Plans`
+      : "No Plans";
+
+}
+
+
+/* =========================
+   CABLE TV
+========================= */
+
+async function loadCableProvider(
+  provider
+){
+
+  const meta =
+    getCableMeta(
+      provider
+    );
+
+
+  try{
+
+    const response =
+      await apiRequest(
+        `/api/services/cable_tv/plans?service_id=${encodeURIComponent(
+          provider
+        )}`
+      );
+
+
+    const plans =
+      extractArray(
+        response
+      )
+        .filter(
+          plan => {
+
+            const availability =
+              normalizeAvailability(
+                plan
+              );
+
+
+            return (
+              availability ===
+              "available" ||
+              !plan?.availability
+            );
+
+          }
+        );
+
+
+    return {
+
+      provider,
+
+      meta,
+
+      plans,
+
+      error:""
+
+    };
+
+  }catch(error){
+
+    console.error(
+      `CABLE ${
+        provider.toUpperCase()
+      } ERROR:`,
+      error
+    );
+
+
+    return {
+
+      provider,
+
+      meta,
+
+      plans:[],
+
+      error:
+        error?.message ||
+        "Unable to load packages."
+
+    };
+
+  }
+
+}
+
+
+function renderCableProvider(
+  result
+){
+
+  const meta =
+    result.meta;
+
+
+  const plans =
+    result.plans;
+
+
+  const block =
+    document.createElement(
+      "div"
+    );
+
+
+  block.className =
+    "network-block";
+
+
+  let rows =
+    "";
+
+
+  if(
+    !plans.length
+  ){
+
+    rows = `
+
+      <tr>
+
+        <td
+          colspan="3"
+          class="empty"
+        >
+          ${escapeHtml(
+            result.error ||
+            "No packages available."
+          )}
+        </td>
+
+      </tr>
+
+    `;
+
+  }else{
+
+    rows =
+      plans
+        .map(
+          (
+            plan,
+            index
+          ) => `
+
+            <tr>
+
+              <td class="sn">
+                ${index + 1}
+              </td>
+
+              <td>
+
+                <div class="provider-cell">
+
+                  ${logoHtml(
+                    meta,
+                    "provider-logo"
+                  )}
+
+                  <span class="network-name">
+                    ${escapeHtml(
+                      meta.name
+                    )}
+                  </span>
+
+                </div>
+
+              </td>
+
+              <td class="price">
+                ${money(
+                  normalizePlanPrice(
+                    plan
+                  )
+                )}
+              </td>
+
+            </tr>
+
+          `
+        )
+        .join("");
+
+  }
+
+
+  block.innerHTML = `
+
+    <div class="network-table-title">
+
+      <div class="provider-cell">
+
+        ${logoHtml(
+          meta,
+          "provider-logo"
+        )}
+
+        <span class="network-name">
+          ${escapeHtml(
+            meta.name
+          )}
+        </span>
+
+        <span class="badge">
+          ${plans.length}
+          ${
+            plans.length === 1
+              ? " Plan"
+              : " Plans"
+          }
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="table-wrap">
+
+      <table class="simple-table">
+
+        <colgroup>
+
+          <col style="width:14%;">
+
+          <col style="width:52%;">
+
+          <col style="width:34%;">
+
+        </colgroup>
+
+
+        <thead>
+
+          <tr>
+
+            <th class="sn">
+              SN
+            </th>
+
+            <th>
+              Network Type
+            </th>
+
+            <th>
+              Price
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          ${rows}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  `;
+
+
+  return block;
+
+}
+
+
+async function loadCablePlans(){
+
+  const container =
+    document.getElementById(
+      "cableTables"
+    );
+
+
+  const count =
+    document.getElementById(
+      "cableCount"
+    );
+
+
+  const providers =
+    Object.keys(
+      CABLE_META
+    );
+
+
+  container.innerHTML =
+    `
+      <div class="loading">
+        Loading cable packages...
+      </div>
+    `;
+
+
+  const results =
+    await Promise.all(
+      providers.map(
+        loadCableProvider
+      )
+    );
+
+
+  container.innerHTML =
+    "";
+
+
+  let totalPlans =
+    0;
+
+
+  results.forEach(
+    result => {
+
+      totalPlans +=
+        result.plans.length;
+
+
+      container.appendChild(
+        renderCableProvider(
+          result
+        )
+      );
+
+    }
+  );
+
+
+  count.textContent =
+    totalPlans
+      ? `${totalPlans} Plans`
+      : "No Plans";
+
+}
+
+
+/* =========================
+   INITIALIZATION
+========================= */
+
+async function initializePricingPage(){
+
+  if(
+    !getToken()
+  ){
+
+    window.location.replace(
+      "login.html"
+    );
+
+    return;
+
+  }
+
+
+  renderElectricity();
+
+  renderRechargePins();
+
+  renderBetting();
+
+
+  /*
+   * Load API-powered services.
+   */
+  await Promise.all([
+    loadAirtime(),
+    loadDataPlans(),
+    loadCablePlans()
+  ]);
+
+}
+
+
+if(
+  document.readyState ===
+  "loading"
+){
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializePricingPage,
+    {
+      once:true
+    }
+  );
+
+}else{
+
+  initializePricingPage();
+
+}
+
+</script>
+
+</body>
+
+</html>

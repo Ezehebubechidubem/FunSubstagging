@@ -1,0 +1,107 @@
+/* FUNSUB accessible theme layer. Profile controls the saved theme for every user page. */
+html { background:#f6f6f7; }
+html.dark { background:#0c0e12; color-scheme:dark; }
+:root {
+  color-scheme: light;
+  --bg:#f6f6f7 !important;
+  --card:#ffffff !important;
+  --card-2:#fbfbfc !important;
+  --card-soft:#f3f4f6 !important;
+  --surface:#ffffff !important;
+  --panel:#ffffff !important;
+  --input-bg:#ffffff !important;
+  --line:#e4e5e8 !important;
+  --border:#e1e3e7 !important;
+  --text:#171717 !important;
+  --title:#171717 !important;
+  --muted:#626975 !important;
+  --gold:#d6a51c !important;
+  --gold-dark:#8c6500 !important;
+  --gold-soft:#fff4cf !important;
+  --gold-border:#e6c65e !important;
+  --on-gold:#171717 !important;
+  --shadow:0 8px 24px rgba(17,24,39,.08) !important;
+}
+body.dark {
+  color-scheme:dark;
+  --bg:#0c0e12 !important;
+  --card:#171a20 !important;
+  --card-2:#1e2229 !important;
+  --card-soft:#20252d !important;
+  --surface:#171a20 !important;
+  --panel:#171a20 !important;
+  --input-bg:#20252d !important;
+  --line:#353b46 !important;
+  --border:#3a414d !important;
+  --text:#f5f6f8 !important;
+  --title:#ffffff !important;
+  --muted:#b6bfcb !important;
+  --gold:#f2c541 !important;
+  --gold-dark:#ffdc78 !important;
+  --gold-soft:#3b3016 !important;
+  --gold-border:#80651e !important;
+  --on-gold:#171717 !important;
+  --shadow:0 12px 28px rgba(0,0,0,.34) !important;
+  background:var(--bg) !important;
+  color:var(--text) !important;
+}
+body.dark :is(h1,h2,h3,h4,h5,h6,p,label,legend,.title,.section-title,.section-heading,.field-label,.form-label,.item-title,.txn-title,.history-item-title,.card-title,.profile-name) {
+  color:var(--text) !important;
+}
+body.dark :is(small,.muted,.helper,.hint,.subtitle,.description,.txn-sub,.history-item-sub,.form-hint,.meta-text) {
+  color:var(--muted) !important;
+}
+body.dark :is(input,select,textarea,.field,.input,.input-field,.form-control) {
+  background:var(--input-bg) !important;
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+  caret-color:var(--gold) !important;
+}
+body.dark :is(input,select,textarea)::placeholder { color:#aeb7c3 !important; opacity:1 !important; }
+body.dark :is(button,.btn,.btn-primary,.btn-secondary,.primary-btn,.secondary-btn,.buy-btn,.buy-button,.submit-btn,.continue-btn,.pay-btn,.fund-btn,.action-primary) {
+  font-weight:700;
+}
+body.dark :is(.form-group,.form-row,.input-group,.field-group,.select-wrap,.network-grid,.provider-grid,.plan-grid,.service-grid,.quick-actions,.quick-services,.service-card,.provider-card,.plan-card,.option-card,.list-row,.list-item,.transaction-row,.transaction-item,.history-row,.history-item,.setting-item,.profile-item,.details-card,.summary-card,.table-card) {
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+body.dark :is(.form-group,.form-row,.input-group,.field-group,.select-wrap,.network-grid,.provider-grid,.plan-grid,.service-grid,.quick-actions,.quick-services,.service-card,.provider-card,.plan-card,.option-card,.list-row,.list-item,.transaction-row,.transaction-item,.history-row,.history-item,.setting-item,.profile-item,.details-card,.summary-card,.table-card) {
+  background-color:var(--card) !important;
+}
+body.dark :is(.form-label,.label,.field-label,.provider-name,.plan-name,.service-name,.amount-label,.price-label,.transaction-name,.history-title,.setting-label,.profile-label,.detail-value,.table-cell,.tab-label) {
+  color:var(--text) !important;
+}
+body.dark :is(.subtitle,.subtext,.secondary-text,.supporting-text,.helper-text,.field-hint,.item-meta,.transaction-date,.history-date,.detail-label,.muted-text) {
+  color:var(--muted) !important;
+}
+body.dark :is(.gold-button,.btn-gold,.primary-gold,.gold-action,.selected,.active-plan,.active-provider) {
+  color:#17120a !important;
+}
+body.dark :is(.error,.error-text,.invalid-feedback) { color:#ff9a9a !important; }
+body.dark :is(.success,.success-text,.valid-feedback) { color:#86efac !important; }
+body.dark :is(.card,.panel,.section,.form-card,.settings-card,.list-card,.table-wrap,.summary-card,.history-day,.history-item,.tx-card,.item,.provider-card,.plan-card,.service-card,.modal-card,.receipt-card) {
+  color:var(--text);
+  border-color:var(--border);
+}
+body.dark :is(.section,.card,.panel,.form-card,.settings-card,.list-card,.table-wrap,.summary-card,.history-day,.history-item,.tx-card,.item,.provider-card,.plan-card,.service-card,.modal-card,.receipt-card) {
+  background-color:var(--card);
+}
+body.dark :is(.balance-card,.wallet-card,.wallet-balance-card) {
+  background:linear-gradient(120deg,#090a0c 0%,#18160f 64%,#6d5111 150%) !important;
+  color:#ffffff !important;
+  border-color:#8a6a1c !important;
+}
+body.dark :is(.balance-card,.wallet-card,.wallet-balance-card) :is(.balance-label,.balance-value,.wallet-label,.wallet-value,.amount) { color:#ffffff !important; }
+body.dark :is(.primary,.primary-btn,.btn-primary,.buy-btn,.submit-btn,.continue-btn,.fund-btn,.action-primary) {
+  background:linear-gradient(135deg,#ffdf70,#d6a51c) !important;
+  color:#17120a !important;
+  border-color:#d6a51c !important;
+}
+body.dark :is(.provider-card,.provider-item,.plan-card,.service-card) :is(span,strong,b) { color:var(--text); }
+body.dark .status-success { background:#123a26 !important;color:#86efac !important; }
+body.dark .status-pending { background:#3b3016 !important;color:#ffdf70 !important; }
+body.dark .status-failed { background:#431f25 !important;color:#ffaaa9 !important; }
+body.dark .status-reversed { background:#1d3152 !important;color:#a9c8ff !important; }
+@media (prefers-reduced-motion:no-preference) {
+  .promo-image { transition:opacity .22s ease; }
+}

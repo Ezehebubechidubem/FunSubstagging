@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Betway">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C72D34"/><stop offset="1" stop-color="#242B38"/></linearGradient></defs>
+<path d="M24 59 38 32h17l-8 15h13L43 67H29l8-13H24Z" fill="url(#g)"/><circle cx="65" cy="32" r="7" fill="#F2B940"/>
+<text x="76" y="51" fill="#16243A" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="800" letter-spacing="-.5">Betway</text>
+<text x="77" y="68" fill="#C72D34" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">SPORTS BETTING</text>
+</svg>

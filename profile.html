@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    :root{
+      --gold:#d4a017;
+      --gold-dark:#6a6a6a;
+      --white:#ffffff;
+      --bg:#f7f7f7;
+      --text:#111111;
+      --card:#ffffff;
+      --line:#ececec;
+      --shadow:0 10px 25px rgba(0,0,0,0.08);
+      --success:#1ca55c;
+      --warning:#b7791f;
+      --danger:#d93025;
+      --info:#2563eb;
+    }
+
+    body.dark{
+      --white:#111111;
+      --bg:#0f1115;
+      --text:#ffffff;
+      --card:#1a1d24;
+      --line:#2b2f38;
+      --shadow:0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+      transition:0.3s;
+    }
+
+    a{
+      text-decoration:none;
+      color:inherit;
+    }
+
+    .container{
+      max-width:430px;
+      margin:auto;
+      padding:20px 15px 100px;
+    }
+
+    .topbar{
+      background:var(--card);
+      border-radius:25px;
+      padding:18px;
+      display:flex;
+      gap:15px;
+      align-items:center;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      transition:0.3s;
+      border:1px solid transparent;
+    }
+
+    .topbar:hover{
+      border-color:var(--gold);
+    }
+
+    .avatar{
+      width:85px;
+      height:85px;
+      border-radius:20px;
+      background:var(--gold);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-size:30px;
+      font-weight:bold;
+      overflow:hidden;
+      flex-shrink:0;
+      position:relative;
+    }
+
+    .avatar img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+
+    .avatar .avatar-initials{
+      display:flex;
+      width:100%;
+      height:100%;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .avatar-upload-trigger{position:absolute;right:-3px;bottom:-3px;width:29px;height:29px;border:2px solid var(--card);border-radius:50%;background:var(--gold);color:#201800;display:grid;place-items:center;cursor:pointer;z-index:2}
+    .avatar-upload-trigger svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .avatar-upload-status{font-size:12px;color:var(--muted);margin-top:7px;min-height:16px}
+    .avatar[role="button"]{cursor:pointer}
+
+    .profile-info{
+      min-width:0;
+      flex:1;
+    }
+
+    .profile-info h2{
+      font-size:20px;
+      margin-bottom:6px;
+      color:var(--text);
+      word-break:break-word;
+    }
+
+    .profile-info p{
+      font-size:13px;
+      color:gray;
+      margin-bottom:10px;
+      word-break:break-word;
+    }
+
+    .badges{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      padding:7px 14px;
+      border-radius:30px;
+      font-size:12px;
+      font-weight:bold;
+      background:#f3f3f3;
+      color:var(--text);
+    }
+
+    body.dark .badge{
+      background:#2a2d35;
+    }
+
+    .verified{
+      background:#e7f8ee;
+      color:var(--success);
+    }
+
+    .agent{
+      background:#fff3cd;
+      color:var(--warning);
+    }
+
+    .section-title{
+      margin:28px 5px 12px;
+      font-size:18px;
+      font-weight:bold;
+      color:#666;
+    }
+
+    body.dark .section-title{
+      color:#cbd5e1;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:25px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:20px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .item:hover{
+      background:rgba(212,160,23,0.12);
+    }
+
+    .item:not(:last-child){
+      border-bottom:1px solid var(--line);
+    }
+
+    .left{
+      display:flex;
+      align-items:center;
+      gap:15px;
+      min-width:0;
+    }
+
+    .icon{
+      width:45px;
+      height:45px;
+      border-radius:14px;
+      background:rgba(212,160,23,0.15);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      color:var(--gold-dark);
+      flex-shrink:0;
+    }
+
+    .text{
+      font-size:17px;
+      font-weight:500;
+      color:var(--text);
+    }
+
+    .item-status-pill{margin-left:auto;margin-right:8px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;background:#f1f5f9;color:#64748b}
+    .item-status-pill.approved{background:#dcfce7;color:#15803d}
+    .item-status-pill.pending,.item-status-pill.review{background:#fef3c7;color:#92400e}
+    .item-status-pill.rejected{background:#fee2e2;color:#b91c1c}
+    body.dark .item-status-pill{background:#252b36;color:#cbd5e1}
+    body.dark .item-status-pill.approved{background:#123923;color:#86efac}
+    body.dark .item-status-pill.pending,body.dark .item-status-pill.review{background:#443213;color:#fcd34d}
+    body.dark .item-status-pill.rejected{background:#451d25;color:#fca5a5}
+    .item.kyc-approved{opacity:.78;cursor:default!important}
+    .item.kyc-approved .arrow{opacity:.35}
+    .arrow{
+      font-size:24px;
+      color:#999;
+      flex-shrink:0;
+    }
+
+    .toggle{
+      width:60px;
+      height:32px;
+      background:#ddd;
+      border-radius:50px;
+      position:relative;
+      transition:0.3s;
+      flex-shrink:0;
+      cursor:pointer;
+    }
+
+    .toggle.active{
+      background:var(--gold);
+    }
+
+    .toggle::before{
+      content:"";
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:white;
+      position:absolute;
+      top:4px;
+      left:4px;
+      transition:0.3s;
+    }
+
+    .toggle.active::before{
+      left:32px;
+    }
+
+    .logout{
+      margin-top:20px;
+      background:#ffe9e9;
+      color:var(--danger);
+      height:60px;
+      border-radius:20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:var(--shadow);
+      user-select:none;
+    }
+
+    .logout:hover{
+      background:#ffd4d4;
+    }
+
+    .version{
+      text-align:center;
+      margin-top:20px;
+      color:#888;
+      font-size:13px;
+    }
+
+    .bottom-nav{
+      position:fixed;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(430px,100%);
+      background:var(--card);
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-around;
+      padding:12px 0;
+      box-shadow:0 -4px 15px rgba(0,0,0,0.05);
+      z-index:50;
+    }
+
+    .nav-item{
+      text-align:center;
+      font-size:13px;
+      color:#888;
+      cursor:pointer;
+      transition:0.3s;
+      min-width:64px;
+    }
+
+    .nav-item.active{
+      color:var(--gold-dark);
+      font-weight:bold;
+    }
+
+    .nav-icon{
+      width:24px;
+      height:24px;
+      margin:0 auto 5px;
+    }
+
+    .nav-icon svg{
+      width:24px;
+      height:24px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:2;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .nav-item:hover{
+      color:goldenrod;
+    }
+
+    .clickable{
+      cursor:pointer;
+      user-select:none;
+      transition:transform .15s ease, opacity .15s ease;
+    }
+
+    .clickable:active{
+      transform:scale(.97);
+      opacity:.92;
+    }
+
+    .action-item{
+      text-align:center;
+      cursor:pointer;
+      user-select:none;
+      transition:transform .15s ease, opacity .15s ease;
+    }
+
+    .action-item:active{
+      transform:scale(.97);
+      opacity:.92;
+    }
+
+    .action-icon{
+      width:62px;
+      height:62px;
+      margin:0 auto 10px;
+      border-radius:50%;
+      background:#fff;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      box-shadow:0 6px 16px rgba(0,0,0,.05);
+      transition:all .2s ease;
+    }
+
+    .action-item:hover .action-icon{
+      border-color:var(--gold);
+      background:#fff8e1;
+      box-shadow:0 10px 20px rgba(200,162,74,.18);
+    }
+
+    .action-icon svg{
+      width:25px;
+      height:25px;
+      stroke:#111;
+      fill:none;
+      stroke-width:2;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .action-label{
+      font-size:13px;
+      color:#111;
+      line-height:1.2;
+      min-height:32px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      font-weight:600;
+    }
+  </style>
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar" id="profileTopbar">
+      <div class="avatar" id="avatarBox" role="button" tabindex="0" aria-label="Change profile picture">
+        <img id="avatarImg" alt="Profile picture">
+        <div class="avatar-initials" id="avatarInitials">EC</div>
+        <button class="avatar-upload-trigger" id="avatarUploadTrigger" type="button" aria-label="Upload profile picture"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z"></path><circle cx="12" cy="13" r="3"></circle></svg></button>
+        <input id="avatarFileInput" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="profile-info">
+        <h2 id="profileName">Loading...</h2>
+        <p id="profileEmail">Loading...</p>
+        <div class="avatar-upload-status" id="avatarUploadStatus" aria-live="polite"></div>
+
+        <div class="badges">
+          <div class="badge" id="accountBadge">Subscriber Account</div>
+          <div class="badge verified" id="kycBadge">KYC: Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">ACCOUNT</div>
+    <div class="card">
+     <div class="item" onclick="window.location.href='me'" style="cursor:pointer;">
+  <div class="left">
+    <div class="icon">👤</div>
+    <div class="text">Personal Information</div>
+  </div>
+  <div class="arrow">›</div>
+</div>
+
+      <div class="item" id="fundWalletItem">
+        <div class="left">
+          <div class="icon">💳</div>
+          <div class="text">Fund Wallet</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-title">SECURITY</div>
+    <div class="card">
+      <div class="item" id="resetPinItem">
+        <div class="left">
+          <div class="icon">🔑</div>
+          <div class="text">Reset PIN</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="changePasswordItem">
+        <div class="left">
+          <div class="icon">🔒</div>
+          <div class="text">Forget Password</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="transactionPinItem">
+        <div class="left">
+          <div class="icon">🛡️</div>
+          <div class="text">KYC Verification</div>
+        </div>
+        <span class="item-status-pill" id="kycMenuStatus">Not submitted</span>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-title">PREFERENCES</div>
+    <div class="card">
+      <div class="item">
+        <div class="left">
+          <div class="icon">🌙</div>
+          <div class="text">Dark Mode</div>
+        </div>
+        <div class="toggle" id="darkToggle"></div>
+      </div>
+
+      <div class="item">
+        <div class="left">
+          <div class="icon">🔔</div>
+          <div class="text">Push Notifications</div>
+        </div>
+        <div class="toggle active"></div>
+      </div>
+    </div>
+<div class="section-title">MORE</div>
+    <div class="card">
+      <div class="item" id="agentItem">
+        <div class="left">
+          <div class="icon">👥</div>
+          <div class="text">Become an Agent</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="referralItem">
+        <div class="left">
+          <div class="icon">🎁</div>
+          <div class="text">Referrals</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="shareItem">
+        <div class="left">
+          <div class="icon">📤</div>
+          <div class="text">Share App</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="policyItem">
+        <div class="left">
+          <div class="icon">📄</div>
+          <div class="text">Privacy Policy</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="item" id="supportItem">
+        <div class="left">
+          <div class="icon">💬</div>
+          <div class="text">Contact Support</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="logout" id="logoutBtn">↩ Log Out</div>
+    <div class="version">Version 3.9.3</div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="dashboard.html">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 11l9-8 9 8"></path>
+          <path d="M5 10v10h14V10"></path>
+        </svg>
+      </div>
+      Home
+    </a>
+
+    <a class="nav-item" href="pricing.html">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 3h12v18H6z"></path>
+          <path d="M9 7h6"></path>
+          <path d="M9 11h6"></path>
+        </svg>
+      </div>
+      Pricing
+    </a>
+
+    <a class="nav-item" href="transaction.html">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 5h16v14H4z"></path>
+          <path d="M8 9h8"></path>
+          <path d="M8 13h8"></path>
+        </svg>
+      </div>
+      History
+    </a>
+
+    <a class="nav-item active" href="profile.html">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21a8 8 0 1 0-16 0"></path>
+          <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path>
+        </svg>
+      </div>
+      Profile
+    </a>
+  </nav>
+<script src="user-session.js"></script>
+  <script>
+    const API_ROOT = (window.FUNSUB_API_BASE);
+    const tokenKey = 'funsub_token';
+    const userKey = 'funsub_user';
+    const themeKey = 'funsub_theme';
+
+    function getToken() {
+      return localStorage.getItem(tokenKey) || '';
+    }
+
+    function getUserCache() {
+      try {
+        const user = JSON.parse(localStorage.getItem(userKey) || 'null');
+        if (user && (user.avatar_url || user.avatar)) {
+          delete user.avatar_url;
+          delete user.avatar;
+          localStorage.setItem(userKey, JSON.stringify(user));
+        }
+        return user;
+      } catch {
+        return null;
+      }
+    }
+
+    function setUserCache(user) {
+      // The profile image is stored in Cloudinary and referenced by the backend DB.
+      // Keep only non-image profile fields in browser storage.
+      try {
+        const cache = { ...(user || {}) };
+        delete cache.avatar_url;
+        delete cache.avatar;
+        localStorage.setItem(userKey, JSON.stringify(cache));
+      } catch {}
+    }
+
+    function initialsFromName(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'U';
+      const first = parts[0][0] || 'U';
+      const last = parts.length > 1 ? (parts[parts.length - 1][0] || '') : '';
+      return (first + last).toUpperCase();
+    }
+
+    function normalizeStatus(value) {
+      return String(value || '').trim().toLowerCase();
+    }
+
+    function setTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark', isDark);
+
+      const darkToggle = document.getElementById('darkToggle');
+      if (darkToggle) {
+        darkToggle.classList.toggle('active', isDark);
+      }
+
+      localStorage.setItem(themeKey, isDark ? 'dark' : 'light');
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem(themeKey);
+      setTheme(saved === 'dark' ? 'dark' : 'light');
+    }
+
+    function accountTypeFromUser(user) {
+      const isAgent =
+        user?.is_agent === true ||
+        normalizeStatus(user?.agent_status) === 'active' ||
+        normalizeStatus(user?.role) === 'agent';
+      return isAgent ? 'Agent Account' : 'Subscriber Account';
+    }
+
+    function normalizeKycStatus(status) {
+      const s = normalizeStatus(status).replace(/[ -]+/g, '_');
+      if (['verified', 'approved', 'success'].includes(s)) return 'approved';
+      if (['under_review', 'in_review', 'review', 'processing'].includes(s)) return 'under_review';
+      if (['pending', 'submitted', 'awaiting_review'].includes(s)) return 'pending';
+      if (['rejected', 'declined', 'failed'].includes(s)) return 'rejected';
+      return 'not_submitted';
+    }
+
+    function kycLabel(status) {
+      const normalized = normalizeKycStatus(status);
+      if (normalized === 'approved') return 'KYC: Approved';
+      if (normalized === 'under_review') return 'KYC: Under review';
+      if (normalized === 'pending') return 'KYC: Pending';
+      if (normalized === 'rejected') return 'KYC: Rejected';
+      return 'KYC: Not submitted';
+    }
+
+    function setKycMenuStatus(status) {
+      const item = document.getElementById('transactionPinItem');
+      const pill = document.getElementById('kycMenuStatus');
+      const normalized = normalizeKycStatus(status);
+      if (pill) {
+        const labels = {
+          approved: 'Approved',
+          under_review: 'Under review',
+          pending: 'Pending',
+          rejected: 'Rejected',
+          not_submitted: 'Not submitted'
+        };
+        pill.textContent = labels[normalized];
+        pill.className = `item-status-pill ${normalized === 'under_review' ? 'review' : normalized}`;
+      }
+      if (item) {
+        const approved = normalized === 'approved';
+        item.classList.toggle('kyc-approved', approved);
+        item.setAttribute('aria-disabled', approved ? 'true' : 'false');
+        item.setAttribute('role', 'button');
+        item.tabIndex = approved ? -1 : 0;
+        item.title = approved ? 'Your KYC verification is approved' : 'Open KYC verification';
+      }
+    }
+
+    function setKycBadge(status) {
+      const kycBadge = document.getElementById('kycBadge');
+      if (!kycBadge) return;
+
+      const s = normalizeStatus(status);
+      kycBadge.textContent = kycLabel(status);
+
+      if (s === 'verified' || s === 'approved') {
+        kycBadge.style.background = '#e7f8ee';
+        kycBadge.style.color = '#1ca55c';
+      } else if (s === 'pending') {
+        kycBadge.style.background = '#fff7cc';
+        kycBadge.style.color = '#8a6d00';
+      } else if (s === 'rejected' || s === 'declined') {
+        kycBadge.style.background = '#fee2e2';
+        kycBadge.style.color = '#d93025';
+      } else {
+        kycBadge.style.background = '#f3f3f3';
+        kycBadge.style.color = '#111111';
+      }
+    }
+
+    function setAccountBadge(user) {
+      const accountBadge = document.getElementById('accountBadge');
+      if (!accountBadge) return;
+
+      const isAgent =
+        user?.is_agent === true ||
+        normalizeStatus(user?.agent_status) === 'active' ||
+        normalizeStatus(user?.role) === 'agent';
+
+      if (isAgent) {
+        accountBadge.textContent = 'Agent Account';
+        accountBadge.classList.add('agent');
+        accountBadge.classList.remove('verified');
+      } else {
+        accountBadge.textContent = 'Subscriber Account';
+        accountBadge.classList.add('verified');
+        accountBadge.classList.remove('agent');
+      }
+    }
+
+    function setAvatar(user) {
+      const avatarImg = document.getElementById('avatarImg');
+      const avatarInitials = document.getElementById('avatarInitials');
+      if (!avatarImg || !avatarInitials) return;
+      avatarImg.onerror = () => {
+        avatarImg.style.display = 'none';
+        avatarInitials.style.display = 'flex';
+        avatarInitials.textContent = initialsFromName(user?.full_name || user?.name || 'User');
+      };
+
+      const avatarUrl = String(user?.avatar_url || '').trim();
+      const name = user?.full_name || user?.name || 'User';
+
+      if (avatarUrl) {
+        const baseImageUrl = avatarUrl.startsWith('http') ? avatarUrl : `${API_ROOT}${avatarUrl}`;
+        const cacheVersion = user?.updated_at ? new Date(user.updated_at).getTime() : Date.now();
+        avatarImg.src = `${baseImageUrl}${baseImageUrl.includes('?') ? '&' : '?'}v=${encodeURIComponent(cacheVersion)}`;
+        avatarImg.style.display = 'block';
+        avatarInitials.style.display = 'none';
+      } else {
+        avatarImg.style.display = 'none';
+        avatarInitials.style.display = 'flex';
+        avatarInitials.textContent = initialsFromName(name);
+      }
+    }
+
+    function setProfile(user) {
+      const profileName = document.getElementById('profileName');
+      const profileEmail = document.getElementById('profileEmail');
+      if (!profileName || !profileEmail) return;
+
+      const name = user?.full_name || user?.name || 'User';
+      const email = user?.email || 'No email';
+
+      profileName.textContent = name;
+      profileEmail.textContent = email;
+      setAvatar(user);
+      setAccountBadge(user);
+      setKycBadge(user?.kyc_status);
+      setKycMenuStatus(user?.kyc_status);
+    }
+
+    async function loadProfile() {
+      const profileName = document.getElementById('profileName');
+      const profileEmail = document.getElementById('profileEmail');
+
+      const token = getToken();
+
+      if (!token) {
+        const cached = getUserCache();
+        if (cached) setProfile(cached);
+        if (profileName) profileName.textContent = 'Guest';
+        if (profileEmail) profileEmail.textContent = 'Please log in';
+        const accountBadge = document.getElementById('accountBadge');
+        if (accountBadge) accountBadge.textContent = 'Subscriber Account';
+        setKycBadge('');
+        setKycMenuStatus('');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_ROOT}/api/auth/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const cached = getUserCache();
+          if (cached) setProfile(cached);
+          return;
+        }
+
+        if (data?.user) {
+          setProfile(data.user);
+          setUserCache(data.user);
+        }
+      } catch (err) {
+        console.error(err);
+        const cached = getUserCache();
+        if (cached) setProfile(cached);
+      }
+    }
+
+    async function uploadProfileAvatar(file) {
+      const status = document.getElementById('avatarUploadStatus');
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        if (status) status.textContent = 'Choose an image file.';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (status) status.textContent = 'Image must be 5 MB or smaller.';
+        return;
+      }
+      const token = getToken();
+      if (!token) {
+        if (status) status.textContent = 'Please log in before uploading a picture.';
+        return;
+      }
+      if (status) status.textContent = 'Uploading picture…';
+      const form = new FormData();
+      form.append('avatar', file);
+      try {
+        const response = await fetch(`${API_ROOT}/api/auth/avatar`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: form
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result?.success === false) {
+          throw new Error(result?.message || 'Unable to upload picture.');
+        }
+        const cached = getUserCache() || {};
+        const updatedUser = { ...cached, ...(result.user || {}), avatar_url: result.avatar_url || result.user?.avatar_url || cached.avatar_url };
+        setProfile(updatedUser);
+        setUserCache(updatedUser);
+        if (status) status.textContent = 'Profile picture updated.';
+      } catch (error) {
+        if (status) status.textContent = error.message || 'Picture upload failed.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const darkToggle = document.getElementById('darkToggle');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const agentItem = document.getElementById('agentItem');
+      const resetPinItem = document.getElementById('resetPinItem');
+      const changePasswordItem = document.getElementById('changePasswordItem');
+      const transactionPinItem = document.getElementById('transactionPinItem');
+      const fundWalletItem = document.getElementById('fundWalletItem');
+      const referralItem = document.getElementById('referralItem');
+      const shareItem = document.getElementById('shareItem');
+      const policyItem = document.getElementById('policyItem');
+      const supportItem = document.getElementById('supportItem');
+      const profileTopbar = document.getElementById('profileTopbar');
+      const avatarUploadTrigger = document.getElementById('avatarUploadTrigger');
+      const avatarFileInput = document.getElementById('avatarFileInput');
+      const avatarBox = document.getElementById('avatarBox');
+
+      if (avatarUploadTrigger && avatarFileInput) {
+        avatarUploadTrigger.addEventListener('click', (event) => {
+          event.stopPropagation();
+          avatarFileInput.click();
+        });
+        avatarFileInput.addEventListener('change', () => {
+          uploadProfileAvatar(avatarFileInput.files?.[0]);
+          avatarFileInput.value = '';
+        });
+        avatarBox?.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (event.target !== avatarUploadTrigger) avatarFileInput.click();
+        });
+        avatarBox?.addEventListener('keydown', (event) => {
+          event.stopPropagation();
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            avatarFileInput.click();
+          }
+        });
+      }
+
+      loadTheme();
+      loadProfile();
+
+      if (darkToggle) {
+        darkToggle.addEventListener('click', function () {
+          const isDarkNow = document.body.classList.contains('dark');
+          setTheme(isDarkNow ? 'light' : 'dark');
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          const ok = window.confirm('Do you want to log out?');
+          if (!ok) return;
+
+          localStorage.removeItem(tokenKey);
+          localStorage.removeItem(userKey);
+          window.location.href = 'index.html';
+        });
+      }
+
+      if (agentItem) {
+        agentItem.addEventListener('click', function () {
+          window.location.href = 'agent.html';
+        });
+      }
+
+      if (resetPinItem) {
+        resetPinItem.addEventListener('click', function () {
+          window.location.href = 'reset.html';
+        });
+      }
+
+      if (changePasswordItem) {
+        changePasswordItem.addEventListener('click', function () {
+          window.location.href = 'forgotpassword.html';
+        });
+      }
+
+      if (transactionPinItem) {
+        const openKyc = () => {
+          const cachedUser = getUserCache() || {};
+          if (normalizeKycStatus(cachedUser.kyc_status) === 'approved') {
+            return;
+          }
+          window.location.href = 'kyc.html';
+        };
+        transactionPinItem.addEventListener('click', openKyc);
+        transactionPinItem.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openKyc();
+          }
+        });
+      }
+
+      if (fundWalletItem) {
+        fundWalletItem.addEventListener('click', function () {
+          window.location.href = 'fund.html';
+        });
+      }
+
+      if (referralItem) {
+        referralItem.addEventListener('click', function () {
+          window.location.href = 'referral.html';
+        });
+      }
+
+      if (shareItem) {
+        shareItem.addEventListener('click', async function () {
+          const shareData = {
+            title: 'FunSub App',
+            text: 'Check out FunSub',
+            url: window.location.origin
+          };
+
+          try {
+            if (navigator.share) {
+              await navigator.share(shareData);
+            } else {
+              await navigator.clipboard.writeText(window.location.origin);
+              alert('App link copied');
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        });
+      }
+
+      if (policyItem) {
+        policyItem.addEventListener('click', function () {
+          window.location.href = 'privacy.html';
+        });
+      }
+
+      if (supportItem) {
+        supportItem.addEventListener('click', function () {
+          window.location.href = 'support.html';
+        });
+      }
+
+      if (profileTopbar) {
+        profileTopbar.addEventListener('click', function () {
+          window.location.href = 'profile.html';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

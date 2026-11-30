@@ -1,0 +1,3629 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub - KYC Verification
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#ffffff;
+      --card:#ffffff;
+      --input:#ffffff;
+
+      --text:#111111;
+      --muted:#6d6d6d;
+
+      --border:#dddddd;
+
+      --gold:#d4af37;
+      --gold-soft:#fff9e6;
+
+      --success:#087443;
+
+      --danger:#b42318;
+      --danger-soft:#fee4e2;
+
+      --shadow:
+        0 15px 45px rgba(0,0,0,.12);
+
+    }
+
+    body.dark{
+
+      --bg:#0f1115;
+      --card:#1a1d24;
+      --input:#232833;
+
+      --text:#ffffff;
+      --muted:#b8c0cc;
+
+      --border:#2b2f38;
+
+      --gold:#d4af37;
+      --gold-soft:#2c2410;
+
+      --success:#69d39a;
+
+      --danger:#ff7b7b;
+      --danger-soft:#381b1b;
+
+      --shadow:
+        0 15px 45px rgba(0,0,0,.30);
+
+    }
+
+
+    *{
+
+      margin:0;
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+    }
+
+
+    button,
+    input,
+    select,
+    textarea{
+
+      font:inherit;
+
+    }
+
+
+    button{
+
+      cursor:pointer;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    .page{
+
+      width:100%;
+
+      max-width:720px;
+
+      margin:auto;
+
+      padding:
+        16px 14px 40px;
+
+    }
+
+
+    .topbar{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+      margin-bottom:16px;
+
+    }
+
+
+    .back-button{
+
+      width:43px;
+      height:43px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:19px;
+
+    }
+
+
+    .brand{
+
+      flex:1;
+
+    }
+
+
+    .brand-title{
+
+      font-size:20px;
+
+      font-weight:800;
+
+    }
+
+
+    .brand-sub{
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      margin-top:2px;
+
+    }
+
+
+    .card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:18px;
+
+      box-shadow:
+        var(--shadow);
+
+      padding:18px;
+
+      margin-bottom:14px;
+
+    }
+
+
+    .title{
+
+      font-size:21px;
+
+      font-weight:800;
+
+    }
+
+
+    .sub{
+
+      color:
+        var(--muted);
+
+      margin-top:5px;
+
+      font-size:12px;
+
+      line-height:1.5;
+
+    }
+
+
+    .form-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap:12px;
+
+      margin-top:16px;
+
+    }
+
+
+    .field.full{
+
+      grid-column:1/-1;
+
+    }
+
+
+    .field label{
+
+      display:block;
+
+      margin-bottom:6px;
+
+      font-size:12px;
+
+      font-weight:800;
+
+    }
+
+
+    .required{
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .input,
+    .select,
+    .textarea{
+
+      width:100%;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:11px;
+
+      background:
+        var(--input);
+
+      color:
+        var(--text);
+
+      outline:none;
+
+    }
+
+
+    .input,
+    .select{
+
+      height:48px;
+
+      padding:
+        0 12px;
+
+    }
+
+
+    .textarea{
+
+      min-height:90px;
+
+      padding:11px;
+
+      resize:vertical;
+
+    }
+
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus{
+
+      border-color:
+        var(--gold);
+
+    }
+
+
+    .input[readonly]{
+
+      opacity:.82;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .status-card{
+
+      display:none;
+
+      text-align:center;
+
+      padding:
+        28px 18px;
+
+    }
+
+
+    .status-card.show{
+
+      display:block;
+
+    }
+
+
+    .status-icon{
+
+      width:68px;
+
+      height:68px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      margin:
+        0 auto 13px;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      font-size:29px;
+
+      font-weight:800;
+
+    }
+
+
+    .status-title{
+
+      font-size:21px;
+
+      font-weight:800;
+
+    }
+
+
+    .status-message{
+
+      color:
+        var(--muted);
+
+      max-width:360px;
+
+      margin:
+        8px auto 0;
+
+      font-size:12px;
+
+      line-height:1.6;
+
+    }
+
+
+    .status-note{
+
+      display:none;
+
+      max-width:360px;
+
+      margin:
+        13px auto 0;
+
+      padding:11px;
+
+      border-radius:11px;
+
+      background:
+        var(--danger-soft);
+
+      color:
+        var(--danger);
+
+      text-align:left;
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .resubmit-button{
+
+      display:none;
+
+      width:100%;
+
+      max-width:300px;
+
+      height:48px;
+
+      margin:
+        15px auto 0;
+
+      border:none;
+
+      border-radius:12px;
+
+      background:
+        var(--gold);
+
+      color:#fff;
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .camera-card{
+
+      padding:12px;
+
+    }
+
+
+    .camera-shell{
+
+      position:relative;
+
+      width:100%;
+
+      aspect-ratio:3/4;
+
+      overflow:hidden;
+
+      border-radius:18px;
+
+      background:#050505;
+
+      margin-top:14px;
+
+    }
+
+
+    #cameraPreview{
+
+      width:100%;
+
+      height:100%;
+
+      object-fit:cover;
+
+      transform:
+        scaleX(-1);
+
+      display:none;
+
+    }
+
+
+    #selfieCanvas{
+
+      display:none;
+
+    }
+
+
+    #selfiePreview{
+
+      width:100%;
+
+      height:100%;
+
+      object-fit:cover;
+
+      display:none;
+
+    }
+
+
+    .camera-placeholder{
+
+      position:absolute;
+
+      inset:0;
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      flex-direction:column;
+
+      color:#ffffff;
+
+      text-align:center;
+
+      padding:24px;
+
+    }
+
+
+    .camera-icon{
+
+      width:58px;
+
+      height:58px;
+
+      border-radius:17px;
+
+      background:
+        rgba(212,175,55,.18);
+
+      border:
+        1px solid
+        rgba(212,175,55,.55);
+
+      display:grid;
+
+      place-items:center;
+
+      font-size:26px;
+
+      margin-bottom:11px;
+
+    }
+
+
+    .camera-ready{
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .camera-small{
+
+      margin-top:5px;
+
+      max-width:280px;
+
+      color:
+        rgba(255,255,255,.68);
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .selfie-guide{
+
+      position:absolute;
+
+      left:50%;
+
+      top:50%;
+
+      width:57%;
+
+      height:68%;
+
+      transform:
+        translate(-50%,-50%);
+
+      border:
+        3px solid
+        rgba(255,255,255,.88);
+
+      border-radius:50%;
+
+      box-shadow:
+        0 0 0 999px
+        rgba(0,0,0,.18);
+
+      display:none;
+
+      pointer-events:none;
+
+    }
+
+
+    .camera-status{
+
+      position:absolute;
+
+      left:50%;
+
+      bottom:17px;
+
+      transform:
+        translateX(-50%);
+
+      width:
+        calc(100% - 30px);
+
+      padding:10px;
+
+      border-radius:11px;
+
+      background:
+        rgba(0,0,0,.68);
+
+      color:#fff;
+
+      text-align:center;
+
+      font-size:12px;
+
+      font-weight:800;
+
+      display:none;
+
+    }
+
+
+    .selfie-actions{
+
+      display:none;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap:9px;
+
+      margin-top:12px;
+
+    }
+
+
+    .selfie-actions.show{
+
+      display:grid;
+
+    }
+
+
+    .retake-button{
+
+      width:100%;
+
+      height:51px;
+
+      border:none;
+
+      border-radius:13px;
+
+      background:
+        var(--danger);
+
+      color:#fff;
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .continue-button{
+
+      width:100%;
+
+      height:51px;
+
+      border:none;
+
+      border-radius:13px;
+
+      background:
+        var(--gold);
+
+      color:#fff;
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .capture-button{
+
+      width:100%;
+
+      height:51px;
+
+      margin-top:12px;
+
+      border:none;
+
+      border-radius:13px;
+
+      background:
+        var(--gold);
+
+      color:#fff;
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .capture-button:disabled,
+    .continue-button:disabled,
+    .retake-button:disabled{
+
+      opacity:.55;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .selfie-result{
+
+      display:none;
+
+      margin-top:11px;
+
+      padding:11px;
+
+      border-radius:11px;
+
+      text-align:center;
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .selfie-result.show{
+
+      display:block;
+
+    }
+
+
+    .selfie-result.success{
+
+      background:#ecfdf3;
+
+      color:
+        var(--success);
+
+    }
+
+
+    .selfie-result.error{
+
+      background:
+        var(--danger-soft);
+
+      color:
+        var(--danger);
+
+    }
+    .consent{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:9px;
+
+      padding:12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      margin-top:14px;
+
+    }
+
+
+    .consent input{
+
+      width:18px;
+
+      height:18px;
+
+      flex-shrink:0;
+
+      accent-color:
+        var(--gold);
+
+    }
+
+
+    .consent label{
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .submit-button{
+
+      width:100%;
+
+      height:53px;
+
+      margin-top:13px;
+
+      border:none;
+
+      border-radius:13px;
+
+      background:
+        var(--gold);
+
+      color:#fff;
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .submit-button:disabled{
+
+      opacity:.55;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .form-status{
+
+      display:none;
+
+      margin-top:11px;
+
+      padding:11px;
+
+      border-radius:11px;
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .form-status.show{
+
+      display:block;
+
+    }
+
+
+    .form-status.error{
+
+      background:
+        var(--danger-soft);
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .form-status.success{
+
+      background:
+        #ecfdf3;
+
+      color:
+        var(--success);
+
+    }
+
+
+    .toast{
+
+      position:fixed;
+
+      left:50%;
+
+      bottom:20px;
+
+      z-index:10000;
+
+      max-width:
+        calc(100% - 30px);
+
+      padding:
+        12px 15px;
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+
+      box-shadow:
+        var(--shadow);
+
+      transform:
+        translate(-50%,120px);
+
+      transition:
+        transform .25s ease;
+
+      text-align:center;
+
+      font-size:12px;
+
+    }
+
+
+    .toast.show{
+
+      transform:
+        translate(-50%,0);
+
+    }
+
+
+    .toast.error{
+
+      color:
+        var(--danger);
+
+      border-color:
+        var(--danger);
+
+    }
+
+
+    .toast.success{
+
+      color:
+        var(--success);
+
+      border-color:
+        var(--success);
+
+    }
+
+
+    .loader{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:11000;
+
+      display:none;
+
+      align-items:center;
+
+      justify-content:center;
+
+      background:
+        rgba(0,0,0,.64);
+
+      padding:20px;
+
+    }
+
+
+    .loader.show{
+
+      display:flex;
+
+    }
+
+
+    .loader-box{
+
+      width:100%;
+
+      max-width:290px;
+
+      padding:22px;
+
+      border-radius:18px;
+
+      background:
+        var(--card);
+
+      text-align:center;
+
+      box-shadow:
+        var(--shadow);
+
+    }
+
+
+    .spinner{
+
+      width:35px;
+
+      height:35px;
+
+      margin:
+        0 auto 12px;
+
+      border:
+        3px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      animation:
+        spin .7s linear infinite;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+        transform:
+          rotate(360deg);
+      }
+
+    }
+
+
+    .loader-title{
+
+      font-size:14px;
+
+      font-weight:800;
+
+    }
+
+
+    .loader-text{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+    }
+
+
+    @media(max-width:620px){
+
+      .page{
+
+        padding:
+          13px 11px 35px;
+
+      }
+
+      .card{
+
+        padding:16px;
+
+      }
+
+      .form-grid{
+
+        grid-template-columns:
+          1fr;
+
+      }
+
+      .field.full{
+
+        grid-column:auto;
+
+      }
+
+      .selfie-actions{
+
+        grid-template-columns:
+          1fr 1fr;
+
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+
+<body>
+
+  <main class="page">
+
+    <header class="topbar">
+
+      <button
+        type="button"
+        id="backButton"
+        class="back-button"
+      >
+        ←
+      </button>
+
+
+      <div class="brand">
+
+        <div class="brand-title">
+          FunSub
+        </div>
+
+        <div class="brand-sub">
+          KYC Verification
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section
+      id="statusCard"
+      class="card status-card"
+    >
+
+      <div
+        id="statusIcon"
+        class="status-icon"
+      >
+        ✓
+      </div>
+
+      <div
+        id="statusTitle"
+        class="status-title"
+      >
+        KYC
+      </div>
+
+      <div
+        id="statusMessage"
+        class="status-message"
+      ></div>
+
+      <div
+        id="statusNote"
+        class="status-note"
+      ></div>
+
+      <button
+        type="button"
+        id="resubmitButton"
+        class="resubmit-button"
+      >
+        Resubmit KYC
+      </button>
+
+    </section>
+
+
+    <div id="kycContent">
+
+      <section class="card">
+
+        <div class="title">
+          KYC Verification
+        </div>
+
+        <div class="sub">
+          Complete your details below.
+        </div>
+
+      </section>
+
+
+      <form
+        id="kycForm"
+        novalidate
+      >
+
+        <section class="card">
+
+          <div class="title">
+            Personal Details
+          </div>
+
+
+          <div class="form-grid">
+
+            <div class="field full">
+
+              <label for="fullName">
+                Full Name
+                <span class="required">*</span>
+              </label>
+
+              <input
+                id="fullName"
+                class="input"
+                type="text"
+                readonly
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="email">
+                Email
+                <span class="required">*</span>
+              </label>
+
+              <input
+                id="email"
+                class="input"
+                type="email"
+                readonly
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="phone">
+                Phone Number
+                <span class="required">*</span>
+              </label>
+
+              <input
+                id="phone"
+                class="input"
+                type="tel"
+                readonly
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="dateOfBirth">
+                Date of Birth
+                <span class="required">*</span>
+              </label>
+
+              <input
+                id="dateOfBirth"
+                class="input"
+                type="date"
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="idType">
+                ID Type
+                <span class="required">*</span>
+              </label>
+
+              <select
+                id="idType"
+                class="select"
+                required
+              >
+
+                <option value="">
+                  Select ID type
+                </option>
+
+                <option value="national_id">
+                  National ID
+                </option>
+
+                <option value="nin">
+                  NIN
+                </option>
+
+                <option value="passport">
+                  International Passport
+                </option>
+
+                <option value="drivers_license">
+                  Driver's Licence
+                </option>
+
+                <option value="voters_card">
+                  Voter's Card
+                </option>
+
+                <option value="other">
+                  Other
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="idNumber">
+                ID Number
+                <span class="required">*</span>
+              </label>
+
+              <input
+                id="idNumber"
+                class="input"
+                type="text"
+                placeholder="ID number"
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="state">
+                State
+                <span class="required">*</span>
+              </label>
+
+              <select
+                id="state"
+                class="select"
+                required
+              >
+
+                <option value="">
+                  Select state
+                </option>
+
+                <option>Abia</option>
+                <option>Adamawa</option>
+                <option>Akwa Ibom</option>
+                <option>Anambra</option>
+                <option>Bauchi</option>
+                <option>Bayelsa</option>
+                <option>Benue</option>
+                <option>Borno</option>
+                <option>Cross River</option>
+                <option>Delta</option>
+                <option>Ebonyi</option>
+                <option>Edo</option>
+                <option>Ekiti</option>
+                <option>Enugu</option>
+                <option>Gombe</option>
+                <option>Imo</option>
+                <option>Jigawa</option>
+                <option>Kaduna</option>
+                <option>Kano</option>
+                <option>Katsina</option>
+                <option>Kebbi</option>
+                <option>Kogi</option>
+                <option>Kwara</option>
+                <option>Lagos</option>
+                <option>Nasarawa</option>
+                <option>Niger</option>
+                <option>Ogun</option>
+                <option>Ondo</option>
+                <option>Osun</option>
+                <option>Oyo</option>
+                <option>Plateau</option>
+                <option>Rivers</option>
+                <option>Sokoto</option>
+                <option>Taraba</option>
+                <option>Yobe</option>
+                <option>Zamfara</option>
+                <option>FCT</option>
+
+              </select>
+
+            </div>
+
+
+            <div class="field full">
+
+              <label for="address">
+                Address
+                <span class="required">*</span>
+              </label>
+
+              <textarea
+                id="address"
+                class="textarea"
+                placeholder="Residential address"
+                required
+              ></textarea>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <section class="card camera-card">
+
+          <div class="title">
+            Selfie
+          </div>
+
+          <div class="sub">
+            Take a clear selfie with your face visible.
+          </div>
+
+
+          <div class="camera-shell">
+
+            <video
+              id="cameraPreview"
+              autoplay
+              muted
+              playsinline
+            ></video>
+
+
+            <canvas
+              id="selfieCanvas"
+            ></canvas>
+
+
+            <img
+              id="selfiePreview"
+              alt="Captured selfie"
+            >
+
+
+            <div
+              id="cameraPlaceholder"
+              class="camera-placeholder"
+            >
+
+              <div class="camera-icon">
+                📷
+              </div>
+
+              <div class="camera-ready">
+                Ready
+              </div>
+
+              <div class="camera-small">
+                Tap Capture Selfie to open your camera and take a photo.
+              </div>
+
+            </div>
+
+
+            <div
+              id="selfieGuide"
+              class="selfie-guide"
+            ></div>
+
+
+            <div
+              id="cameraStatus"
+              class="camera-status"
+            >
+              Camera inactive
+            </div>
+
+          </div>
+
+
+          <button
+            type="button"
+            id="captureSelfie"
+            class="capture-button"
+          >
+            Capture Selfie
+          </button>
+
+
+          <div
+            id="selfieActions"
+            class="selfie-actions"
+          >
+
+            <button
+              type="button"
+              id="retakeSelfie"
+              class="retake-button"
+            >
+              Retake
+            </button>
+
+
+            <button
+              type="button"
+              id="continueSelfie"
+              class="continue-button"
+            >
+              Continue
+            </button>
+
+          </div>
+
+
+          <div
+            id="selfieResult"
+            class="selfie-result"
+          ></div>
+
+        </section>
+        <section class="card">
+
+          <div class="consent">
+
+            <input
+              id="consent"
+              type="checkbox"
+            >
+
+            <label for="consent">
+              I confirm that the information provided is accurate.
+            </label>
+
+          </div>
+
+
+          <div
+            id="formStatus"
+            class="form-status"
+          ></div>
+
+
+          <button
+            type="submit"
+            id="submitKyc"
+            class="submit-button"
+          >
+            Submit KYC
+          </button>
+
+        </section>
+
+      </form>
+
+    </div>
+
+  </main>
+
+
+  <div
+    id="toast"
+    class="toast"
+  ></div>
+
+
+  <div
+    id="loader"
+    class="loader"
+  >
+
+    <div class="loader-box">
+
+      <div class="spinner"></div>
+
+      <div
+        id="loaderTitle"
+        class="loader-title"
+      >
+        Processing
+      </div>
+
+      <div
+        id="loaderText"
+        class="loader-text"
+      >
+        Please wait...
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script
+    src="theme.js"
+    defer
+  ></script>
+
+
+  <script
+    src="user-session.js"
+  ></script>
+
+
+  <script>
+"use strict";
+
+const API_BASE_URL =
+  (window.FUNSUB_API_BASE);
+
+const TOKEN_KEY =
+  "funsub_token";
+
+const USER_KEY =
+  "funsub_user";
+
+let cameraStream = null;
+let capturedBlob = null;
+let selfieUploaded = false;
+let selfieUploading = false;
+let cameraOpen = false;
+
+
+/* =========================
+   DOM ELEMENTS
+========================= */
+
+const cameraPreview =
+  document.getElementById("cameraPreview");
+
+const selfieCanvas =
+  document.getElementById("selfieCanvas");
+
+const selfiePreview =
+  document.getElementById("selfiePreview");
+
+const cameraPlaceholder =
+  document.getElementById("cameraPlaceholder");
+
+const selfieGuide =
+  document.getElementById("selfieGuide");
+
+const cameraStatus =
+  document.getElementById("cameraStatus");
+
+const captureSelfieButton =
+  document.getElementById("captureSelfie");
+
+const selfieActions =
+  document.getElementById("selfieActions");
+
+const retakeSelfieButton =
+  document.getElementById("retakeSelfie");
+
+const continueSelfieButton =
+  document.getElementById("continueSelfie");
+
+const selfieResult =
+  document.getElementById("selfieResult");
+
+const kycForm =
+  document.getElementById("kycForm");
+
+const submitKycButton =
+  document.getElementById("submitKyc");
+
+const formStatus =
+  document.getElementById("formStatus");
+
+const fullNameInput =
+  document.getElementById("fullName");
+
+const emailInput =
+  document.getElementById("email");
+
+const phoneInput =
+  document.getElementById("phone");
+
+const dateOfBirthInput =
+  document.getElementById("dateOfBirth");
+
+const idTypeInput =
+  document.getElementById("idType");
+
+const idNumberInput =
+  document.getElementById("idNumber");
+
+const stateInput =
+  document.getElementById("state");
+
+const addressInput =
+  document.getElementById("address");
+
+const consentInput =
+  document.getElementById("consent");
+
+const statusCard =
+  document.getElementById("statusCard");
+
+const statusIcon =
+  document.getElementById("statusIcon");
+
+const statusTitle =
+  document.getElementById("statusTitle");
+
+const statusMessage =
+  document.getElementById("statusMessage");
+
+const statusNote =
+  document.getElementById("statusNote");
+
+const resubmitButton =
+  document.getElementById("resubmitButton");
+
+const kycContent =
+  document.getElementById("kycContent");
+
+const toastElement =
+  document.getElementById("toast");
+
+const loaderElement =
+  document.getElementById("loader");
+
+const loaderTitle =
+  document.getElementById("loaderTitle");
+
+const loaderText =
+  document.getElementById("loaderText");
+
+
+/* =========================
+   AUTH
+========================= */
+
+function getToken() {
+
+  return (
+    localStorage.getItem(
+      TOKEN_KEY
+    ) || ""
+  );
+
+}
+
+
+function getSavedUser() {
+
+  try {
+
+    return JSON.parse(
+      localStorage.getItem(
+        USER_KEY
+      ) || "null"
+    );
+
+  } catch (_) {
+
+    return null;
+
+  }
+
+}
+
+
+function logoutUser() {
+
+  localStorage.removeItem(
+    TOKEN_KEY
+  );
+
+  localStorage.removeItem(
+    "funsub_logged_in"
+  );
+
+  window.location.replace(
+    "login.html"
+  );
+
+}
+
+
+/* =========================
+   UI HELPERS
+========================= */
+
+function showToast(
+  message,
+  type = ""
+) {
+
+  if (!toastElement) {
+    return;
+  }
+
+  toastElement.textContent =
+    message || "";
+
+  toastElement.className =
+    `toast show ${type}`;
+
+  clearTimeout(
+    showToast.timer
+  );
+
+  showToast.timer =
+    setTimeout(
+      () => {
+
+        toastElement.classList.remove(
+          "show"
+        );
+
+      },
+      3000
+    );
+
+}
+
+
+function setLoader(
+  show,
+  title = "Processing",
+  text = "Please wait..."
+) {
+
+  if (loaderTitle) {
+    loaderTitle.textContent =
+      title;
+  }
+
+  if (loaderText) {
+    loaderText.textContent =
+      text;
+  }
+
+  if (loaderElement) {
+    loaderElement.classList.toggle(
+      "show",
+      show
+    );
+  }
+
+}
+
+
+function showFormStatus(
+  message,
+  type = ""
+) {
+
+  if (!formStatus) {
+    return;
+  }
+
+  formStatus.textContent =
+    message || "";
+
+  formStatus.className =
+    `form-status show ${type}`;
+
+}
+
+
+function clearFormStatus() {
+
+  if (!formStatus) {
+    return;
+  }
+
+  formStatus.textContent =
+    "";
+
+  formStatus.className =
+    "form-status";
+
+}
+
+
+/* =========================
+   API
+========================= */
+
+async function apiRequest(
+  path,
+  options = {}
+) {
+
+  const token =
+    getToken();
+
+  if (!token) {
+
+    logoutUser();
+
+    throw new Error(
+      "Your session has expired."
+    );
+
+  }
+
+  const response =
+    await fetch(
+      `${API_BASE_URL}${path}`,
+      {
+        ...options,
+
+        headers: {
+          Accept:
+            "application/json",
+
+          ...(options.headers || {}),
+
+          Authorization:
+            `Bearer ${token}`
+        }
+      }
+    );
+
+  const data =
+    await response
+      .json()
+      .catch(
+        () => ({})
+      );
+
+  if (
+    response.status ===
+    401
+  ) {
+
+    logoutUser();
+
+    return null;
+
+  }
+
+  if (!response.ok) {
+
+    throw new Error(
+      data?.message ||
+      data?.data?.message ||
+      `Request failed (${response.status}).`
+    );
+
+  }
+
+  return data;
+
+}
+
+
+/* =========================
+   USER DETAILS
+========================= */
+
+function fillUserDetails() {
+
+  const user =
+    getSavedUser();
+
+  if (!user) {
+    return;
+  }
+
+  if (fullNameInput) {
+
+    fullNameInput.value =
+      user.full_name || "";
+
+    fullNameInput.readOnly =
+      true;
+
+  }
+
+  if (emailInput) {
+
+    emailInput.value =
+      user.email || "";
+
+    emailInput.readOnly =
+      true;
+
+  }
+
+  if (phoneInput) {
+
+    phoneInput.value =
+      user.phone || "";
+
+    phoneInput.readOnly =
+      true;
+
+  }
+
+  if (
+    user.state &&
+    stateInput
+  ) {
+
+    const wanted =
+      String(
+        user.state
+      )
+        .trim()
+        .toLowerCase();
+
+    const option =
+      Array.from(
+        stateInput.options
+      ).find(
+        item =>
+          String(
+            item.value
+          )
+            .trim()
+            .toLowerCase() ===
+          wanted
+      );
+
+    if (option) {
+
+      stateInput.value =
+        option.value;
+
+    }
+
+  }
+
+}
+
+
+function getKycPayload() {
+
+  return {
+
+    full_name:
+      fullNameInput?.value.trim() ||
+      "",
+
+    email:
+      emailInput?.value.trim() ||
+      "",
+
+    phone:
+      phoneInput?.value.trim() ||
+      "",
+
+    date_of_birth:
+      dateOfBirthInput?.value ||
+      "",
+
+    id_type:
+      idTypeInput?.value ||
+      "",
+
+    id_number:
+      idNumberInput?.value.trim() ||
+      "",
+
+    state:
+      stateInput?.value ||
+      "",
+
+    address:
+      addressInput?.value.trim() ||
+      ""
+
+  };
+
+}
+
+
+function validateKyc() {
+
+  if (
+    !fullNameInput ||
+    fullNameInput.value.trim().length < 3
+  ) {
+
+    return "Your name is invalid.";
+
+  }
+
+  if (
+    !emailInput ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      .test(
+        emailInput.value.trim()
+      )
+  ) {
+
+    return "Your email is invalid.";
+
+  }
+
+  if (
+    !phoneInput ||
+    phoneInput.value
+      .replace(/\D/g, "")
+      .length < 7
+  ) {
+
+    return "Your phone number is invalid.";
+
+  }
+
+  if (
+    !dateOfBirthInput ||
+    !dateOfBirthInput.value
+  ) {
+
+    return "Select your date of birth.";
+
+  }
+
+  if (
+    !idTypeInput ||
+    !idTypeInput.value
+  ) {
+
+    return "Select your ID type.";
+
+  }
+
+  if (
+    !idNumberInput ||
+    idNumberInput.value.trim().length < 3
+  ) {
+
+    return "Enter your ID number.";
+
+  }
+
+  if (
+    !stateInput ||
+    !stateInput.value
+  ) {
+
+    return "Select your state.";
+
+  }
+
+  if (
+    !addressInput ||
+    addressInput.value.trim().length < 5
+  ) {
+
+    return "Enter your address.";
+
+  }
+
+  return "";
+
+}
+/* =========================
+   CAMERA
+========================= */
+
+function stopCamera() {
+
+  if (cameraStream) {
+
+    cameraStream
+      .getTracks()
+      .forEach(
+        track => {
+
+          try {
+            track.stop();
+          } catch (_) {}
+
+        }
+      );
+
+  }
+
+  cameraStream =
+    null;
+
+  cameraOpen =
+    false;
+
+  if (cameraPreview) {
+
+    try {
+      cameraPreview.pause();
+    } catch (_) {}
+
+    cameraPreview.srcObject =
+      null;
+
+    cameraPreview.style.display =
+      "none";
+
+  }
+
+  if (cameraStatus) {
+
+    cameraStatus.style.display =
+      "none";
+
+  }
+
+  if (selfieGuide) {
+
+    selfieGuide.style.display =
+      "none";
+
+  }
+
+}
+
+
+function resetCameraUI() {
+
+  stopCamera();
+
+  capturedBlob =
+    null;
+
+  selfieUploaded =
+    false;
+
+  selfieUploading =
+    false;
+
+  if (cameraPlaceholder) {
+
+    cameraPlaceholder.style.display =
+      "flex";
+
+  }
+
+  if (selfiePreview) {
+
+    if (
+      selfiePreview.src &&
+      selfiePreview.src.startsWith(
+        "blob:"
+      )
+    ) {
+
+      try {
+
+        URL.revokeObjectURL(
+          selfiePreview.src
+        );
+
+      } catch (_) {}
+
+    }
+
+    selfiePreview.removeAttribute(
+      "src"
+    );
+
+    selfiePreview.style.display =
+      "none";
+
+  }
+
+  if (selfieActions) {
+
+    selfieActions.classList.remove(
+      "show"
+    );
+
+  }
+
+  if (captureSelfieButton) {
+
+    captureSelfieButton.style.display =
+      "block";
+
+    captureSelfieButton.disabled =
+      false;
+
+    captureSelfieButton.textContent =
+      "Capture Selfie";
+
+  }
+
+  if (continueSelfieButton) {
+
+    continueSelfieButton.disabled =
+      false;
+
+  }
+
+  if (retakeSelfieButton) {
+
+    retakeSelfieButton.disabled =
+      false;
+
+  }
+
+  if (selfieResult) {
+
+    selfieResult.textContent =
+      "";
+
+    selfieResult.className =
+      "selfie-result";
+
+  }
+
+}
+
+
+async function openCamera() {
+
+  clearFormStatus();
+
+  if (
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ) {
+
+    showToast(
+      "Camera access is not supported on this device.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    if (captureSelfieButton) {
+
+      captureSelfieButton.disabled =
+        true;
+
+      captureSelfieButton.textContent =
+        "Opening Camera...";
+
+    }
+
+    cameraStream =
+      await navigator.mediaDevices
+        .getUserMedia({
+
+          video: {
+            facingMode:
+              "user",
+
+            width: {
+              ideal: 1280,
+              max: 1280
+            },
+
+            height: {
+              ideal: 1280,
+              max: 1280
+            },
+
+            frameRate: {
+              ideal: 30,
+              max: 30
+            }
+          },
+
+          audio: false
+
+        });
+
+    if (!cameraPreview) {
+
+      stopCamera();
+
+      throw new Error(
+        "Camera preview element is missing."
+      );
+
+    }
+
+    cameraPreview.srcObject =
+      cameraStream;
+
+    await cameraPreview.play();
+
+    cameraOpen =
+      true;
+
+    cameraPreview.style.display =
+      "block";
+
+    if (cameraPlaceholder) {
+
+      cameraPlaceholder.style.display =
+        "none";
+
+    }
+
+    if (selfiePreview) {
+
+      selfiePreview.style.display =
+        "none";
+
+    }
+
+    if (selfieGuide) {
+
+      selfieGuide.style.display =
+        "block";
+
+    }
+
+    if (cameraStatus) {
+
+      cameraStatus.style.display =
+        "block";
+
+      cameraStatus.textContent =
+        "Position your face inside the frame.";
+
+    }
+
+    if (captureSelfieButton) {
+
+      captureSelfieButton.disabled =
+        false;
+
+      captureSelfieButton.textContent =
+        "Take Photo";
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "CAMERA ERROR:",
+      error
+    );
+
+    stopCamera();
+
+    if (captureSelfieButton) {
+
+      captureSelfieButton.disabled =
+        false;
+
+      captureSelfieButton.textContent =
+        "Capture Selfie";
+
+    }
+
+    showToast(
+      error?.name ===
+        "NotAllowedError"
+        ? "Camera permission was denied."
+        : (
+            error?.message ||
+            "Unable to open the camera."
+          ),
+      "error"
+    );
+
+  }
+
+}
+
+
+function captureSelfie() {
+
+  if (
+    !cameraStream ||
+    !cameraOpen ||
+    !cameraPreview ||
+    cameraPreview.readyState < 2
+  ) {
+
+    showToast(
+      "Camera is not ready yet.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  try {
+
+    const videoWidth =
+      cameraPreview.videoWidth;
+
+    const videoHeight =
+      cameraPreview.videoHeight;
+
+    if (
+      !videoWidth ||
+      !videoHeight
+    ) {
+
+      throw new Error(
+        "Camera image is not ready."
+      );
+
+    }
+
+    if (!selfieCanvas) {
+
+      throw new Error(
+        "Selfie canvas is missing."
+      );
+
+    }
+
+    selfieCanvas.width =
+      videoWidth;
+
+    selfieCanvas.height =
+      videoHeight;
+
+    const context =
+      selfieCanvas.getContext(
+        "2d"
+      );
+
+    if (!context) {
+
+      throw new Error(
+        "Unable to capture the selfie."
+      );
+
+    }
+
+    context.clearRect(
+      0,
+      0,
+      videoWidth,
+      videoHeight
+    );
+
+    /*
+     * Mirror the captured image because
+     * the live camera preview is mirrored.
+     */
+    context.save();
+
+    context.translate(
+      videoWidth,
+      0
+    );
+
+    context.scale(
+      -1,
+      1
+    );
+
+    context.drawImage(
+      cameraPreview,
+      0,
+      0,
+      videoWidth,
+      videoHeight
+    );
+
+    context.restore();
+
+    selfieCanvas.toBlob(
+      blob => {
+
+        if (!blob) {
+
+          showToast(
+            "Unable to create selfie image.",
+            "error"
+          );
+
+          return;
+
+        }
+
+        capturedBlob =
+          blob;
+
+        if (selfiePreview) {
+
+          if (
+            selfiePreview.src &&
+            selfiePreview.src.startsWith(
+              "blob:"
+            )
+          ) {
+
+            try {
+
+              URL.revokeObjectURL(
+                selfiePreview.src
+              );
+
+            } catch (_) {}
+
+          }
+
+          selfiePreview.src =
+            URL.createObjectURL(
+              blob
+            );
+
+          selfiePreview.style.display =
+            "block";
+
+        }
+
+        stopCamera();
+
+        if (cameraPlaceholder) {
+
+          cameraPlaceholder.style.display =
+            "none";
+
+        }
+
+        if (captureSelfieButton) {
+
+          captureSelfieButton.style.display =
+            "none";
+
+        }
+
+        if (selfieActions) {
+
+          selfieActions.classList.add(
+            "show"
+          );
+
+        }
+
+        if (selfieResult) {
+
+          selfieResult.textContent =
+            "Selfie captured. Review it before continuing.";
+
+          selfieResult.className =
+            "selfie-result show";
+
+        }
+
+      },
+      "image/jpeg",
+      0.92
+    );
+
+  } catch (error) {
+
+    console.error(
+      "SELFIE CAPTURE ERROR:",
+      error
+    );
+
+    showToast(
+      error?.message ||
+      "Unable to capture selfie.",
+      "error"
+    );
+
+  }
+
+}
+
+
+function retakeSelfie() {
+
+  capturedBlob =
+    null;
+
+  selfieUploaded =
+    false;
+
+  selfieUploading =
+    false;
+
+  resetCameraUI();
+
+  openCamera();
+
+}
+
+
+/* =========================
+   SELFIE UPLOAD
+========================= */
+
+async function uploadKycSelfie() {
+
+  if (selfieUploading) {
+    return;
+  }
+
+  if (!capturedBlob) {
+
+    showToast(
+      "Capture your selfie first.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  selfieUploading =
+    true;
+
+  if (continueSelfieButton) {
+
+    continueSelfieButton.disabled =
+      true;
+
+  }
+
+  if (retakeSelfieButton) {
+
+    retakeSelfieButton.disabled =
+      true;
+
+  }
+
+  clearFormStatus();
+
+  try {
+
+    setLoader(
+      true,
+      "Uploading Selfie",
+      "Saving your selfie..."
+    );
+
+    const formData =
+      new FormData();
+
+    /*
+     * IMPORTANT:
+     * Backend uses:
+     *
+     * kycSelfieUpload.single("selfie")
+     */
+    formData.append(
+      "selfie",
+      capturedBlob,
+      "selfie.jpg"
+    );
+
+    const response =
+      await apiRequest(
+        "/api/kyc/selfie",
+        {
+          method:
+            "POST",
+
+          body:
+            formData
+        }
+      );
+
+    if (!response) {
+      return;
+    }
+
+    const selfieData =
+      response?.data?.selfie ||
+      response?.selfie ||
+      null;
+
+    const uploaded =
+      selfieData?.uploaded === true;
+
+    const uploadedUrl =
+      String(
+        selfieData?.url ||
+        ""
+      ).trim();
+
+    if (
+      !uploaded &&
+      !uploadedUrl
+    ) {
+
+      throw new Error(
+        response?.message ||
+        response?.data?.message ||
+        "Selfie upload was not confirmed by the server."
+      );
+
+    }
+
+    selfieUploaded =
+      true;
+
+    if (selfieResult) {
+
+      selfieResult.textContent =
+        response?.message ||
+        response?.data?.message ||
+        "Selfie uploaded successfully.";
+
+      selfieResult.className =
+        "selfie-result show success";
+
+    }
+
+    showToast(
+      "Selfie uploaded successfully.",
+      "success"
+    );
+
+    if (continueSelfieButton) {
+
+      continueSelfieButton.disabled =
+        true;
+
+    }
+
+    if (retakeSelfieButton) {
+
+      retakeSelfieButton.disabled =
+        false;
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "KYC SELFIE UPLOAD ERROR:",
+      error
+    );
+
+    selfieUploaded =
+      false;
+
+    if (selfieResult) {
+
+      selfieResult.textContent =
+        error?.message ||
+        "Unable to upload selfie.";
+
+      selfieResult.className =
+        "selfie-result show error";
+
+    }
+
+    showToast(
+      error?.message ||
+      "Unable to upload selfie.",
+      "error"
+    );
+
+    if (continueSelfieButton) {
+
+      continueSelfieButton.disabled =
+        false;
+
+    }
+
+    if (retakeSelfieButton) {
+
+      retakeSelfieButton.disabled =
+        false;
+
+    }
+
+  } finally {
+
+    setLoader(
+      false
+    );
+
+    selfieUploading =
+      false;
+
+  }
+
+}
+
+
+/*
+ * Make it available globally.
+ */
+window.uploadKycSelfie =
+  uploadKycSelfie;
+/* =========================
+   KYC STATUS
+========================= */
+
+async function loadKycStatus() {
+
+  try {
+
+    const response =
+      await apiRequest(
+        "/api/kyc"
+      );
+
+    if (!response) {
+      return;
+    }
+
+    const kyc =
+      response?.data?.kyc ||
+      response?.kyc ||
+      null;
+
+    if (!kyc) {
+
+      if (kycContent) {
+
+        kycContent.style.display =
+          "block";
+
+      }
+
+      return;
+
+    }
+
+    window.currentKyc =
+      kyc;
+
+    const status =
+      String(
+        kyc.status ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+
+    selfieUploaded =
+      Boolean(
+        String(
+          kyc.selfie_url ||
+          ""
+        ).trim()
+      );
+
+    if (
+      status === "approved" ||
+      status === "verified" ||
+      status === "completed"
+    ) {
+
+      showKycStatus(
+        "verified",
+        "KYC Verified",
+        "Your KYC verification has been approved."
+      );
+
+      return;
+
+    }
+
+    if (
+      status === "rejected"
+    ) {
+
+      showKycStatus(
+        "rejected",
+        "KYC Rejected",
+        "Your KYC was rejected. You can submit it again."
+      );
+
+      if (statusNote) {
+
+        statusNote.textContent =
+          `Reason: ${
+            kyc.admin_note ||
+            "No rejection reason was provided."
+          }`;
+
+        statusNote.style.display =
+          "block";
+
+      }
+
+      if (resubmitButton) {
+
+        resubmitButton.style.display =
+          "block";
+
+      }
+
+      return;
+
+    }
+
+    showKycStatus(
+      "pending",
+      "KYC Submitted",
+      "Your KYC has been submitted. Please wait for approval."
+    );
+
+  } catch (error) {
+
+    console.error(
+      "KYC STATUS ERROR:",
+      error
+    );
+
+  }
+
+}
+
+
+function showKycStatus(
+  type,
+  title,
+  message
+) {
+
+  if (kycContent) {
+
+    kycContent.style.display =
+      "none";
+
+  }
+
+  if (statusCard) {
+
+    statusCard.classList.add(
+      "show"
+    );
+
+  }
+
+  if (statusIcon) {
+
+    statusIcon.textContent =
+      type === "verified"
+        ? "✓"
+        : type === "rejected"
+          ? "!"
+          : "⏳";
+
+  }
+
+  if (statusTitle) {
+
+    statusTitle.textContent =
+      title;
+
+  }
+
+  if (statusMessage) {
+
+    statusMessage.textContent =
+      message;
+
+  }
+
+}
+
+
+/* =========================
+   SUBMIT KYC
+========================= */
+
+async function submitKyc() {
+
+  clearFormStatus();
+
+  const validation =
+    validateKyc();
+
+  if (validation) {
+
+    showFormStatus(
+      validation,
+      "error"
+    );
+
+    showToast(
+      validation,
+      "error"
+    );
+
+    return;
+
+  }
+
+  if (!selfieUploaded) {
+
+    showFormStatus(
+      "Capture and upload your selfie before submitting KYC.",
+      "error"
+    );
+
+    showToast(
+      "Upload your selfie first.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  if (
+    !consentInput ||
+    !consentInput.checked
+  ) {
+
+    showFormStatus(
+      "Confirm the information provided.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  submitKycButton.disabled =
+    true;
+
+  try {
+
+    setLoader(
+      true,
+      "Submitting",
+      "Saving your KYC..."
+    );
+
+    const response =
+      await apiRequest(
+        "/api/kyc",
+        {
+
+          method:
+            "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body:
+            JSON.stringify(
+              getKycPayload()
+            )
+        }
+      );
+
+    if (!response) {
+      return;
+    }
+
+    showFormStatus(
+      response?.message ||
+      response?.data?.message ||
+      "KYC submitted successfully.",
+      "success"
+    );
+
+    submitKycButton.textContent =
+      "KYC Submitted";
+
+    showToast(
+      "KYC submitted successfully.",
+      "success"
+    );
+
+  } catch (error) {
+
+    submitKycButton.disabled =
+      false;
+
+    showFormStatus(
+      error?.message ||
+      "Unable to submit KYC.",
+      "error"
+    );
+
+  } finally {
+
+    setLoader(
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================
+   RESUBMIT
+========================= */
+
+function resetForResubmit() {
+
+  resetCameraUI();
+
+  capturedBlob =
+    null;
+
+  selfieUploaded =
+    false;
+
+  selfieUploading =
+    false;
+
+  if (statusCard) {
+
+    statusCard.classList.remove(
+      "show"
+    );
+
+  }
+
+  if (kycContent) {
+
+    kycContent.style.display =
+      "block";
+
+  }
+
+  if (statusNote) {
+
+    statusNote.style.display =
+      "none";
+
+    statusNote.textContent =
+      "";
+
+  }
+
+  if (resubmitButton) {
+
+    resubmitButton.style.display =
+      "none";
+
+  }
+
+  if (submitKycButton) {
+
+    submitKycButton.disabled =
+      false;
+
+    submitKycButton.textContent =
+      "Submit KYC";
+
+  }
+
+  clearFormStatus();
+
+  fillUserDetails();
+
+  const kyc =
+    window.currentKyc;
+
+  if (kyc) {
+
+    if (dateOfBirthInput) {
+
+      dateOfBirthInput.value =
+        kyc.date_of_birth
+          ? String(
+              kyc.date_of_birth
+            ).slice(
+              0,
+              10
+            )
+          : "";
+
+    }
+
+    if (idTypeInput) {
+
+      idTypeInput.value =
+        kyc.id_type ||
+        "";
+
+    }
+
+    if (idNumberInput) {
+
+      idNumberInput.value =
+        kyc.id_number ||
+        "";
+
+    }
+
+    if (stateInput) {
+
+      stateInput.value =
+        kyc.state ||
+        "";
+
+    }
+
+    if (addressInput) {
+
+      addressInput.value =
+        kyc.address ||
+        "";
+
+    }
+
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+/* =========================
+   EVENT HANDLERS
+========================= */
+
+if (captureSelfieButton) {
+
+  captureSelfieButton.addEventListener(
+    "click",
+    () => {
+
+      if (cameraOpen) {
+
+        captureSelfie();
+
+      } else {
+
+        openCamera();
+
+      }
+
+    }
+  );
+
+}
+
+
+if (retakeSelfieButton) {
+
+  retakeSelfieButton.addEventListener(
+    "click",
+    () => {
+
+      retakeSelfie();
+
+    }
+  );
+
+}
+
+
+/*
+ * ONLY upload function.
+ *
+ * Continue -> uploadKycSelfie()
+ */
+if (continueSelfieButton) {
+
+  continueSelfieButton.addEventListener(
+    "click",
+    uploadKycSelfie
+  );
+
+}
+
+
+if (resubmitButton) {
+
+  resubmitButton.addEventListener(
+    "click",
+    () => {
+
+      resetForResubmit();
+
+    }
+  );
+
+}
+
+
+if (kycForm) {
+
+  kycForm.addEventListener(
+    "submit",
+    event => {
+
+      event.preventDefault();
+
+      submitKyc();
+
+    }
+  );
+
+}
+
+
+[
+  dateOfBirthInput,
+  idTypeInput,
+  idNumberInput,
+  stateInput,
+  addressInput
+]
+  .filter(Boolean)
+  .forEach(
+    field => {
+
+      field.addEventListener(
+        "input",
+        clearFormStatus
+      );
+
+      field.addEventListener(
+        "change",
+        clearFormStatus
+      );
+
+    }
+  );
+/* =========================
+   BACK BUTTON
+========================= */
+
+const backButton =
+  document.getElementById(
+    "backButton"
+  );
+
+if (backButton) {
+
+  backButton.addEventListener(
+    "click",
+    () => {
+
+      stopCamera();
+
+      if (
+        window.history.length >
+        1
+      ) {
+
+        window.history.back();
+
+      } else {
+
+        window.location.href =
+          "dashboard";
+
+      }
+
+    }
+  );
+
+}
+
+
+/* =========================
+   DATE
+========================= */
+
+if (dateOfBirthInput) {
+
+  dateOfBirthInput.max =
+    new Date()
+      .toISOString()
+      .split("T")[0];
+
+}
+
+
+/* =========================
+   PAGE LIFECYCLE
+========================= */
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (
+      document.hidden
+    ) {
+
+      stopCamera();
+
+    }
+
+  }
+);
+
+
+window.addEventListener(
+  "beforeunload",
+  () => {
+
+    stopCamera();
+
+  }
+);
+
+
+window.addEventListener(
+  "pagehide",
+  () => {
+
+    stopCamera();
+
+  }
+);
+
+
+/* =========================
+   INITIALIZATION
+========================= */
+
+function initializeKycPage() {
+
+  if (
+    !getToken()
+  ) {
+
+    logoutUser();
+
+    return;
+
+  }
+
+  fillUserDetails();
+
+  resetCameraUI();
+
+  loadKycStatus();
+
+}
+
+
+/*
+ * Explicit global reference.
+ */
+window.uploadKycSelfie =
+  uploadKycSelfie;
+
+
+if (
+  document.readyState ===
+  "loading"
+) {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeKycPage,
+    {
+      once: true
+    }
+  );
+
+} else {
+
+  initializeKycPage();
+
+}
+</script>
+</body>
+
+</html>

@@ -1,0 +1,6307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub Admin Dashboard
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#050505;
+      --card:#111318;
+      --card-soft:#151922;
+
+      --text:#ffffff;
+      --muted:#aab2bf;
+
+      --border:#28303b;
+
+      --gold:#D4AF37;
+      --gold-soft:#2c2410;
+      --gold-border:#735d17;
+
+      --success:#22c55e;
+      --success-soft:#12351f;
+
+      --danger:#ef4444;
+      --danger-soft:#3a171a;
+
+      --blue:#3b82f6;
+      --blue-soft:#112746;
+
+      --warning:#f59e0b;
+      --warning-soft:#38280a;
+
+      --sidebar:#080808;
+      --sidebar-text:#ffffff;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+    }
+
+
+    *{
+
+      margin:0;
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      min-height:100%;
+
+      width:100%;
+      max-width:100%;
+
+      overflow-x:hidden;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      width:100%;
+      max-width:100%;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      overflow-x:hidden;
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+
+    }
+
+
+    body.sidebar-open{
+
+      overflow:hidden;
+
+    }
+
+
+    button,
+    input,
+    select,
+    textarea{
+
+      font:inherit;
+
+    }
+
+
+    button{
+
+      cursor:pointer;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    .sidebar{
+
+      position:fixed;
+
+      inset:
+        0 auto 0 0;
+
+      width:250px;
+
+      background:
+        var(--sidebar);
+
+      color:
+        var(--sidebar-text);
+
+      z-index:5000;
+
+      padding:
+        20px 15px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      overflow-y:auto;
+
+      transition:
+        transform .25s ease;
+
+    }
+
+
+    .brand{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      padding:
+        8px 10px 25px;
+
+    }
+
+
+    .brand-mark{
+
+      width:46px;
+      height:46px;
+
+      border-radius:14px;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:grid;
+
+      place-items:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .brand-name{
+
+      font-size:20px;
+
+      font-weight:800;
+
+    }
+
+
+    .brand-subtitle{
+
+      color:#bcbcbc;
+
+      font-size:12px;
+
+      margin-top:3px;
+
+    }
+
+
+    .nav{
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:7px;
+
+    }
+
+
+    .nav-btn{
+
+      width:100%;
+
+      min-height:46px;
+
+      border:none;
+
+      border-radius:12px;
+
+      padding:
+        0 14px;
+
+      background:
+        transparent;
+
+      color:
+        var(--sidebar-text);
+
+      text-align:left;
+
+      font-size:14px;
+
+      font-weight:600;
+
+      transition:
+        background .16s ease,
+        transform .16s ease;
+
+    }
+
+
+    .nav-btn:hover{
+
+      background:
+        rgba(255,255,255,.07);
+
+    }
+
+
+    .nav-btn.active{
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+    }
+
+
+    .nav-btn:active{
+
+      transform:
+        scale(.98);
+
+    }
+
+
+    .sidebar-bottom{
+
+      margin-top:auto;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:8px;
+
+      padding-top:20px;
+
+    }
+
+
+    .side-btn{
+
+      width:100%;
+
+      min-height:45px;
+
+      border:
+        1px solid #333333;
+
+      border-radius:12px;
+
+      background:
+        transparent;
+
+      color:#ffffff;
+
+      text-align:left;
+
+      padding:
+        0 14px;
+
+      font-size:14px;
+
+    }
+
+
+    .side-btn:hover{
+
+      border-color:
+        var(--gold);
+
+    }
+
+
+    .side-btn.danger{
+
+      color:#ff8d8d;
+
+    }
+
+
+    .sidebar-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:4900;
+
+      background:
+        rgba(0,0,0,.62);
+
+      display:none;
+
+    }
+
+
+    .sidebar-overlay.show{
+
+      display:block;
+
+    }
+
+
+    .main{
+
+      margin-left:250px;
+
+      min-height:100vh;
+
+      min-width:0;
+
+      padding:
+        18px 20px 40px;
+
+    }
+
+
+    .header{
+
+      min-height:62px;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      margin-bottom:18px;
+
+      min-width:0;
+
+    }
+
+
+    .hamburger{
+
+      display:none;
+
+      width:44px;
+      height:44px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:22px;
+
+    }
+
+
+    .header-title{
+
+      min-width:0;
+
+    }
+
+
+    .header-title h1{
+
+      font-size:25px;
+
+      font-weight:800;
+
+      letter-spacing:-.3px;
+
+    }
+
+
+    .header-title p{
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      margin-top:4px;
+
+    }
+
+
+    .header-user{
+
+      margin-left:auto;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:9px;
+
+      min-width:0;
+
+    }
+
+
+    .admin-mini{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:9px;
+
+      min-width:0;
+
+    }
+
+
+    .admin-info{
+
+      text-align:right;
+
+      min-width:0;
+
+    }
+
+
+    .admin-name{
+
+      font-size:13px;
+
+      font-weight:800;
+
+    }
+
+
+    .admin-role{
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      margin-top:2px;
+
+    }
+
+
+    .admin-avatar{
+
+      width:40px;
+      height:40px;
+
+      border-radius:50%;
+
+      border:
+        1px solid var(--gold);
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      display:grid;
+
+      place-items:center;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .content{
+
+      width:100%;
+
+      max-width:1380px;
+
+      min-width:0;
+
+      margin:
+        0 auto;
+
+    }
+
+
+    .hero{
+
+      margin-bottom:15px;
+
+      min-width:0;
+
+    }
+
+
+    .hero-title{
+
+      font-size:19px;
+
+      font-weight:800;
+
+    }
+
+
+    .hero-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      line-height:1.5;
+
+    }
+
+
+    .stats{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,1fr);
+
+      gap:12px;
+
+      margin-bottom:12px;
+
+      min-width:0;
+
+    }
+
+
+    .card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:17px;
+
+      box-shadow:
+        var(--shadow);
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .stat-card{
+
+      min-height:120px;
+
+      padding:16px;
+
+      position:relative;
+
+      overflow:hidden;
+
+      min-width:0;
+
+    }
+
+
+    .stat-card.highlight{
+
+      border-color:
+        var(--gold);
+
+      background:
+        linear-gradient(
+          135deg,
+          #15130c,
+          #111318
+        );
+
+    }
+
+
+    .stat-card.highlight::after{
+
+      content:"";
+
+      position:absolute;
+
+      right:-55px;
+
+      top:-55px;
+
+      width:170px;
+
+      height:170px;
+
+      border-radius:50%;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(212,175,55,.20),
+          transparent 67%
+        );
+
+      pointer-events:none;
+
+    }
+
+
+    .stat-label{
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      position:relative;
+
+      z-index:1;
+
+    }
+
+
+    .stat-value{
+
+      margin-top:7px;
+
+      font-size:21px;
+
+      font-weight:800;
+
+      letter-spacing:-.3px;
+
+      position:relative;
+
+      z-index:1;
+
+      word-break:break-word;
+
+    }
+
+
+    .stat-value.gold{
+
+      color:
+        var(--gold);
+
+    }
+
+
+    .stat-value.success{
+
+      color:
+        var(--success);
+
+    }
+
+
+    .stat-value.danger{
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .stat-value.blue{
+
+      color:
+        var(--blue);
+
+    }
+
+
+    .stat-extra{
+
+      margin-top:7px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      line-height:1.4;
+
+      position:relative;
+
+      z-index:1;
+
+    }
+
+
+    .profit-change{
+
+      margin-top:7px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+      color:
+        var(--success);
+
+    }
+
+
+    .dashboard-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        minmax(0,1.65fr)
+        minmax(300px,1fr);
+
+      gap:12px;
+
+      margin-bottom:12px;
+
+      min-width:0;
+
+    }
+
+
+    .dashboard-grid > .card{
+
+      width:100%;
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .card-inner{
+
+      padding:16px;
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .card-header-row{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      justify-content:space-between;
+
+      gap:12px;
+
+      min-width:0;
+
+    }
+
+
+    .card-header-row > div:first-child{
+
+      min-width:0;
+
+    }
+
+
+    .card-title{
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .card-subtitle{
+
+      margin-top:4px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+    }
+
+
+    .text-button{
+
+      border:none;
+
+      background:
+        transparent;
+
+      color:
+        var(--gold);
+
+      font-size:11px;
+
+      font-weight:800;
+
+      padding:3px;
+
+      white-space:nowrap;
+
+      flex-shrink:0;
+
+    }
+
+
+    .text-button:hover{
+
+      text-decoration:
+        underline;
+
+    }
+
+
+    .money-flow-scroll{
+
+      width:100%;
+
+      max-width:100%;
+
+      min-width:0;
+
+      overflow-x:auto;
+
+      overflow-y:hidden;
+
+      margin-top:14px;
+
+      padding-bottom:5px;
+
+      -webkit-overflow-scrolling:touch;
+
+      scrollbar-width:thin;
+
+    }
+
+
+    .money-flow-track{
+
+      min-width:760px;
+
+      height:255px;
+
+      position:relative;
+
+    }
+
+
+    .money-flow-canvas{
+
+      display:block;
+
+      width:100%;
+
+      height:100%;
+
+    }
+
+
+    .flow-hint{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      text-align:center;
+
+    }
+
+
+    .status-list{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(2,1fr);
+
+      gap:8px;
+
+      margin-top:14px;
+
+      width:100%;
+
+      min-width:0;
+
+    }
+
+
+    .status-item{
+
+      min-width:0;
+
+      width:100%;
+
+      max-width:100%;
+
+      padding:12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card-soft);
+
+      overflow:hidden;
+
+    }
+
+
+    .status-top{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:7px;
+
+      min-width:0;
+
+    }
+
+
+    .status-dot{
+
+      width:8px;
+      height:8px;
+
+      border-radius:50%;
+
+      background:
+        var(--gold);
+
+      flex-shrink:0;
+
+    }
+
+
+    .status-dot.success{
+
+      background:
+        var(--success);
+
+    }
+
+
+    .status-dot.pending{
+
+      background:
+        var(--gold);
+
+    }
+
+
+    .status-dot.failed{
+
+      background:
+        var(--danger);
+
+    }
+
+
+    .status-dot.reversed{
+
+      background:
+        var(--blue);
+
+    }
+
+
+    .status-name{
+
+      font-size:11px;
+
+      font-weight:700;
+
+      text-transform:
+        capitalize;
+
+      white-space:nowrap;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+      min-width:0;
+
+    }
+    .status-number{
+
+      margin-top:7px;
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .status-amount{
+
+      margin-top:3px;
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      word-break:break-word;
+
+    }
+
+
+    .service-list{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(2,1fr);
+
+      gap:8px;
+
+      margin-top:14px;
+
+      min-width:0;
+
+    }
+
+
+    .service-item{
+
+      padding:12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card-soft);
+
+      min-width:0;
+
+      max-width:100%;
+
+      overflow:hidden;
+
+    }
+
+
+    .service-top{
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:8px;
+
+      min-width:0;
+
+    }
+
+
+    .service-name{
+
+      font-size:11px;
+
+      font-weight:800;
+
+      text-transform:
+        capitalize;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+      white-space:nowrap;
+
+      min-width:0;
+
+    }
+
+
+    .service-count{
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+    }
+
+
+    .service-profit{
+
+      margin-top:7px;
+
+      font-size:15px;
+
+      font-weight:800;
+
+      color:
+        var(--gold);
+
+      word-break:break-word;
+
+    }
+
+
+    .service-arrow{
+
+      color:
+        var(--muted);
+
+      font-size:17px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .history-card{
+
+      margin-bottom:12px;
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .history-wrap{
+
+      width:100%;
+
+      max-width:100%;
+
+      min-width:0;
+
+      overflow-x:auto;
+
+      margin-top:12px;
+
+      -webkit-overflow-scrolling:touch;
+
+    }
+
+
+    .history-table{
+
+      width:100%;
+
+      min-width:650px;
+
+      border-collapse:
+        collapse;
+
+    }
+
+
+    .history-table th{
+
+      color:
+        var(--muted);
+
+      text-align:left;
+
+      font-size:9px;
+
+      font-weight:700;
+
+      padding:
+        9px 8px;
+
+      border-bottom:
+        1px solid var(--border);
+
+      white-space:nowrap;
+
+    }
+
+
+    .history-table td{
+
+      padding:
+        10px 8px;
+
+      border-bottom:
+        1px solid var(--border);
+
+      font-size:10px;
+
+      white-space:nowrap;
+
+    }
+
+
+    .history-table tr:last-child td{
+
+      border-bottom:none;
+
+    }
+
+
+    .history-profit{
+
+      color:
+        var(--gold);
+
+      font-weight:800;
+
+    }
+
+
+    .history-up{
+
+      color:
+        var(--success);
+
+      font-weight:800;
+
+    }
+
+
+    .history-down{
+
+      color:
+        var(--danger);
+
+      font-weight:800;
+
+    }
+
+
+    .history-neutral{
+
+      color:
+        var(--muted);
+
+      font-weight:800;
+
+    }
+
+
+    .empty-state{
+
+      padding:
+        20px 10px;
+
+      color:
+        var(--muted);
+
+      text-align:center;
+
+      font-size:11px;
+
+    }
+
+
+    .refresh-btn{
+
+      border:none;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      border-radius:10px;
+
+      padding:
+        9px 12px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .refresh-btn:disabled{
+
+      opacity:.55;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .page-loading{
+
+      padding:
+        40px 15px;
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+    }
+
+
+    .spinner{
+
+      display:inline-block;
+
+      width:15px;
+
+      height:15px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      animation:
+        spin .7s linear infinite;
+
+      vertical-align:middle;
+
+      margin-right:6px;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+
+        transform:
+          rotate(360deg);
+
+      }
+
+    }
+
+
+    .pin-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:7000;
+
+      display:none;
+
+      align-items:flex-end;
+
+      justify-content:center;
+
+      background:
+        rgba(0,0,0,.70);
+
+    }
+
+
+    .pin-overlay.show{
+
+      display:flex;
+
+    }
+
+
+    .pin-sheet{
+
+      width:100%;
+
+      max-width:700px;
+
+      max-height:92vh;
+
+      overflow-y:auto;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border-radius:
+        24px 24px 0 0;
+
+      padding:
+        18px 16px 24px;
+
+      box-shadow:
+        0 -15px 40px rgba(0,0,0,.30);
+
+      animation:
+        slideUp .22s ease;
+
+    }
+
+
+    @keyframes slideUp{
+
+      from{
+
+        transform:
+          translateY(100%);
+
+        opacity:.4;
+
+      }
+
+      to{
+
+        transform:
+          translateY(0);
+
+        opacity:1;
+
+      }
+
+    }
+
+
+    .pin-top{
+
+      display:flex;
+
+      justify-content:flex-end;
+
+    }
+
+
+    .pin-close{
+
+      width:36px;
+      height:36px;
+
+      border:none;
+
+      border-radius:50%;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      font-size:28px;
+
+    }
+
+
+    .pin-title{
+
+      text-align:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      margin-top:3px;
+
+    }
+
+
+    .pin-brand{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      margin:
+        6px 0 18px;
+
+    }
+
+
+    .pin-boxes{
+
+      display:flex;
+
+      justify-content:center;
+
+      gap:7px;
+
+      margin-bottom:15px;
+
+    }
+
+
+    .pin-box{
+
+      width:43px;
+      height:52px;
+
+      border-radius:12px;
+
+      border:
+        1.7px solid var(--border);
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+    }
+
+
+    .pin-box.filled{
+
+      border-color:
+        var(--gold);
+
+      background:
+        var(--gold-soft);
+
+    }
+
+
+    .pin-message{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      margin-bottom:15px;
+
+      min-height:18px;
+
+    }
+
+
+    .pin-keypad{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(3,1fr);
+
+      gap:9px;
+
+    }
+
+
+    .pin-keypad button{
+
+      height:68px;
+
+      border:none;
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      box-shadow:
+        0 0 0 1px var(--border)
+        inset;
+
+      font-size:26px;
+
+    }
+
+
+    .pin-keypad button:active{
+
+      transform:
+        scale(.98);
+
+    }
+
+
+    .pin-empty{
+
+      visibility:hidden;
+
+      pointer-events:none;
+
+    }
+
+
+    @media(max-width:1100px){
+
+      .stats{
+
+        grid-template-columns:
+          repeat(2,1fr);
+
+      }
+
+
+      .dashboard-grid{
+
+        grid-template-columns:
+          minmax(0,1fr);
+
+      }
+
+    }
+
+
+    @media(max-width:760px){
+
+      html,
+      body{
+
+        width:100%;
+
+        max-width:100%;
+
+        overflow-x:hidden;
+
+      }
+
+
+      .sidebar{
+
+        transform:
+          translateX(-100%);
+
+      }
+
+
+      .sidebar.open{
+
+        transform:
+          translateX(0);
+
+      }
+
+
+      .main{
+
+        margin-left:0;
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+        padding:
+          14px 12px 32px;
+
+      }
+
+
+      .content{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .hamburger{
+
+        display:block;
+
+        flex-shrink:0;
+
+      }
+
+
+      .header{
+
+        margin-bottom:16px;
+
+        width:100%;
+
+        max-width:100%;
+
+      }
+
+
+      .header-title h1{
+
+        font-size:21px;
+
+      }
+
+
+      .header-title p{
+
+        display:none;
+
+      }
+
+
+      .header-user{
+
+        margin-left:auto;
+
+      }
+
+
+      .admin-info{
+
+        display:none;
+
+      }
+
+
+      .admin-avatar{
+
+        width:37px;
+        height:37px;
+
+      }
+
+
+      .hero-title{
+
+        font-size:18px;
+
+      }
+
+
+      .hero-subtitle{
+
+        font-size:11px;
+
+      }
+
+
+      .stats{
+
+        grid-template-columns:
+          1fr 1fr;
+
+        gap:8px;
+
+        width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .stat-card{
+
+        min-height:106px;
+
+        padding:13px;
+
+        border-radius:15px;
+
+        min-width:0;
+
+        max-width:100%;
+
+      }
+
+
+      .stat-label{
+
+        font-size:9px;
+
+      }
+
+
+      .stat-value{
+
+        font-size:17px;
+
+      }
+
+
+      .stat-extra{
+
+        font-size:9px;
+
+      }
+
+
+      .profit-change{
+
+        font-size:9px;
+
+      }
+
+
+      .card{
+
+        border-radius:15px;
+
+        min-width:0;
+
+        max-width:100%;
+
+      }
+
+
+      .card-inner{
+
+        padding:13px;
+
+        min-width:0;
+
+        max-width:100%;
+
+      }
+
+
+      .dashboard-grid{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+        grid-template-columns:
+          minmax(0,1fr);
+
+      }
+
+
+      .dashboard-grid > .card{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .card-title{
+
+        font-size:14px;
+
+      }
+
+
+      .card-subtitle{
+
+        font-size:10px;
+
+      }
+
+
+      .money-flow-scroll{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+        overflow-x:auto;
+
+      }
+
+
+      .money-flow-track{
+
+        min-width:720px;
+
+        height:235px;
+
+      }
+
+
+      .status-list{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+        grid-template-columns:
+          repeat(2,minmax(0,1fr));
+
+      }
+
+
+      .status-item{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .service-list{
+
+        grid-template-columns:
+          1fr;
+
+        min-width:0;
+
+        width:100%;
+
+      }
+
+
+      .service-item{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .history-wrap{
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+      }
+
+
+      .pin-box{
+
+        width:37px;
+
+        height:47px;
+
+      }
+
+    }
+
+
+    @media(max-width:420px){
+
+      .main{
+
+        padding:
+          12px 10px 28px;
+
+      }
+
+
+      .stats{
+
+        gap:7px;
+
+      }
+
+
+      .stat-card{
+
+        min-height:100px;
+
+        padding:11px;
+
+      }
+
+
+      .stat-value{
+
+        font-size:16px;
+
+      }
+
+
+      .status-number{
+
+        font-size:14px;
+
+      }
+
+
+      .service-profit{
+
+        font-size:14px;
+
+      }
+
+
+      .pin-keypad button{
+
+        height:62px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="account-details"
+      >
+        Account Details
+      </button>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <div
+    id="sidebarOverlay"
+    class="sidebar-overlay"
+  ></div>
+
+
+  <main class="main">
+
+    <header class="header">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+        aria-label="Open menu"
+      >
+        ☰
+      </button>
+
+
+      <div class="header-title">
+
+        <h1>
+          Dashboard
+        </h1>
+
+        <p>
+          Platform overview and statistics
+        </p>
+
+      </div>
+
+
+      <div class="header-user">
+
+        <div class="admin-mini">
+
+          <div class="admin-info">
+
+            <div
+              id="adminName"
+              class="admin-name"
+            >
+              Admin
+            </div>
+
+            <div class="admin-role">
+              ADMIN
+            </div>
+
+          </div>
+
+          <div
+            id="adminAvatar"
+            class="admin-avatar"
+          >
+            A
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="content">
+
+      <div class="hero">
+
+        <div class="hero-title">
+          Platform Dashboard
+        </div>
+
+        <div class="hero-subtitle">
+          Monitor earnings, users, transactions and service performance.
+        </div>
+
+      </div>
+
+
+      <section class="stats">
+
+        <div class="card stat-card highlight">
+
+          <div class="stat-label">
+            Today's Earnings
+          </div>
+
+          <div
+            id="todayEarnings"
+            class="stat-value gold"
+          >
+            ₦0.00
+          </div>
+
+          <div
+            id="todayEarningsChange"
+            class="profit-change"
+          >
+            Profit only
+          </div>
+
+          <div class="stat-extra">
+            Service activities only · Funding excluded
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Total Users
+          </div>
+
+          <div
+            id="totalUsers"
+            class="stat-value"
+          >
+            0
+          </div>
+
+          <div class="stat-extra">
+
+            Active:
+            <span
+              id="activeUsers"
+            >
+              0
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Total Money In
+          </div>
+
+          <div
+            id="totalMoneyIn"
+            class="stat-value"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            All time
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Total Money Out
+          </div>
+
+          <div
+            id="totalMoneyOut"
+            class="stat-value"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            All time
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="stats">
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Net Service Flow
+          </div>
+
+          <div
+            id="netServiceFlow"
+            class="stat-value success"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Service activity flow
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Wallet Liability
+          </div>
+
+          <div
+            id="walletLiability"
+            class="stat-value"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Current wallet balances
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Estimated API Profit
+          </div>
+
+          <div
+            id="estimatedProfit"
+            class="stat-value gold"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Provider/service calculation
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Provider Cost
+          </div>
+
+          <div
+            id="providerCost"
+            class="stat-value"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Provider-side cost
+          </div>
+
+        </div>
+
+      </section>
+      <section class="stats">
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Provider Discount
+          </div>
+
+          <div
+            id="providerDiscount"
+            class="stat-value"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Provider discount value
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Pending Transactions
+          </div>
+
+          <div
+            id="pendingTransactions"
+            class="stat-value gold"
+          >
+            0
+          </div>
+
+          <div class="stat-extra">
+            Waiting for processing
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Pending Amount
+          </div>
+
+          <div
+            id="pendingAmount"
+            class="stat-value gold"
+          >
+            ₦0.00
+          </div>
+
+          <div class="stat-extra">
+            Pending transaction value
+          </div>
+
+        </div>
+
+
+        <div class="card stat-card">
+
+          <div class="stat-label">
+            Blocked Users
+          </div>
+
+          <div
+            id="blockedUsers"
+            class="stat-value danger"
+          >
+            0
+          </div>
+
+          <div class="stat-extra">
+            Accounts currently blocked
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <div class="dashboard-grid">
+
+        <section class="card">
+
+          <div class="card-inner">
+
+            <div class="card-header-row">
+
+              <div>
+
+                <div class="card-title">
+                  Money Flow
+                </div>
+
+                <div class="card-subtitle">
+                  Scroll horizontally to view different periods.
+                </div>
+
+              </div>
+
+
+              <button
+                type="button"
+                id="refreshDashboard"
+                class="refresh-btn"
+              >
+                Refresh
+              </button>
+
+            </div>
+
+
+            <div
+              id="moneyFlowScroll"
+              class="money-flow-scroll"
+            >
+
+              <div
+                id="moneyFlowTrack"
+                class="money-flow-track"
+              >
+
+                <canvas
+                  id="moneyChart"
+                  class="money-flow-canvas"
+                ></canvas>
+
+              </div>
+
+            </div>
+
+
+            <div class="flow-hint">
+              Swipe left or right to view the available history.
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <section class="card">
+
+          <div class="card-inner">
+
+            <div class="card-header-row">
+
+              <div>
+
+                <div class="card-title">
+                  Transaction Status
+                </div>
+
+                <div class="card-subtitle">
+                  Current transaction distribution
+                </div>
+
+              </div>
+
+              <button
+                type="button"
+                class="text-button"
+                data-page="transactions"
+              >
+                View all
+              </button>
+
+            </div>
+
+
+            <div
+              id="statusList"
+              class="status-list"
+            >
+
+              <div class="empty-state">
+                Loading...
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+
+      <section class="card history-card">
+
+        <div class="card-inner">
+
+          <div class="card-header-row">
+
+            <div>
+
+              <div class="card-title">
+                Top Profitable Services
+              </div>
+
+              <div class="card-subtitle">
+                Estimated profit generated by service.
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              class="text-button"
+              data-page="transactions"
+            >
+              View all
+            </button>
+
+          </div>
+
+
+          <div
+            id="serviceList"
+            class="service-list"
+          >
+
+            <div class="empty-state">
+              Loading...
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <section class="card history-card">
+
+        <div class="card-inner">
+
+          <div class="card-header-row">
+
+            <div>
+
+              <div class="card-title">
+                Daily Earnings History
+              </div>
+
+              <div class="card-subtitle">
+                Profit generated from service activity.
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              id="viewFullHistory"
+              class="text-button"
+            >
+              View full history
+            </button>
+
+          </div>
+
+
+          <div class="history-wrap">
+
+            <table class="history-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    Date
+                  </th>
+
+                  <th>
+                    Earnings
+                  </th>
+
+                  <th>
+                    Transactions
+                  </th>
+
+                  <th>
+                    Change
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody
+                id="earningsHistoryBody"
+              >
+
+                <tr>
+
+                  <td
+                    colspan="4"
+                    class="empty-state"
+                  >
+                    Loading...
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <div
+        id="dashboardError"
+        class="page-loading"
+        style="display:none;"
+      ></div>
+
+    </section>
+
+  </main>
+
+
+  <div
+    id="pinOverlay"
+    class="pin-overlay"
+  >
+
+    <div class="pin-sheet">
+
+      <div class="pin-top">
+
+        <button
+          type="button"
+          id="pinClose"
+          class="pin-close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="pin-title">
+        Enter Admin PIN
+      </div>
+
+
+      <div class="pin-brand">
+        FunSub Secure Keypad
+      </div>
+
+
+      <div
+        id="pinBoxes"
+        class="pin-boxes"
+      >
+
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+
+      </div>
+
+
+      <input
+        id="pinInput"
+        type="password"
+        maxlength="8"
+        inputmode="numeric"
+        autocomplete="off"
+        style="
+          position:absolute;
+          left:-99999px;
+          opacity:0;
+        "
+      >
+
+
+      <div
+        id="pinMessage"
+        class="pin-message"
+      >
+        Enter your 8-digit Admin PIN.
+      </div>
+
+
+      <div class="pin-keypad">
+
+        <button
+          type="button"
+          data-key="1"
+        >1</button>
+
+        <button
+          type="button"
+          data-key="2"
+        >2</button>
+
+        <button
+          type="button"
+          data-key="3"
+        >3</button>
+
+        <button
+          type="button"
+          data-key="4"
+        >4</button>
+
+        <button
+          type="button"
+          data-key="5"
+        >5</button>
+
+        <button
+          type="button"
+          data-key="6"
+        >6</button>
+
+        <button
+          type="button"
+          data-key="7"
+        >7</button>
+
+        <button
+          type="button"
+          data-key="8"
+        >8</button>
+
+        <button
+          type="button"
+          data-key="9"
+        >9</button>
+
+        <button
+          type="button"
+          class="pin-empty"
+        ></button>
+
+        <button
+          type="button"
+          data-key="0"
+        >0</button>
+
+        <button
+          type="button"
+          id="pinBackspace"
+        >⌫</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script
+    src="admin-session.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+
+    const ADMIN_CHALLENGE_KEY =
+      "funsup_admin_challenge";
+
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    let requestedPage =
+      "dashboard";
+
+
+    let dashboardDataCache =
+      null;
+
+
+    let serviceAnalyticsCache =
+      null;
+
+
+    let moneyFlowData =
+      [];
+
+
+    let dailyEarnings =
+      [];
+
+
+    const pageConfig = {
+
+      dashboard: {
+        url:
+          ""
+      },
+
+      users: {
+        url:
+          "admin-users.html"
+      },
+
+      transactions: {
+        url:
+          "admin-transactions.html"
+      },
+
+      kyc: {
+        url:
+          "admin-kyc.html"
+      },
+
+      communications: {
+        url:
+          "admin-communications.html"
+      },
+
+      security: {
+        url:
+          "admin-security.html"
+      },
+
+      system: {
+        url:
+          "admin-system.html"
+      },
+
+      "account-details": {
+        url:
+          "admin-account-details.html"
+      }
+
+    };
+
+
+    function getAdminToken(){
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function getChallengeToken(){
+
+      return (
+        localStorage.getItem(
+          ADMIN_CHALLENGE_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function decodeJwt(
+      token
+    ){
+
+      try{
+
+        const parts =
+          String(
+            token
+          ).split(".");
+
+        if(
+          parts.length !== 3
+        ){
+
+          return null;
+
+        }
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+        while(
+          base64.length % 4
+        ){
+
+          base64 += "=";
+
+        }
+
+        return JSON.parse(
+          atob(
+            base64
+          )
+        );
+
+      }catch(_){
+
+        return null;
+
+      }
+
+    }
+
+
+    function isTokenExpired(
+      token
+    ){
+
+      if(!token){
+
+        return true;
+
+      }
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+      if(!payload){
+
+        return false;
+
+      }
+
+      if(
+        payload.exp ===
+          undefined ||
+        payload.exp ===
+          null
+      ){
+
+        return false;
+
+      }
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+      if(
+        !Number.isFinite(
+          exp
+        ) ||
+        exp <= 0
+      ){
+
+        return false;
+
+      }
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+
+    }
+
+
+    function logoutAdmin(){
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        ADMIN_CHALLENGE_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }
+
+
+    function setTheme(
+      theme
+    ){
+
+      const dark =
+        theme ===
+        "dark";
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+      if(button){
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+      }
+
+      requestAnimationFrame(
+        drawMoneyChart
+      );
+
+    }
+
+
+    function toggleTheme(){
+
+      const current =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) || "light";
+
+      setTheme(
+        current ===
+        "dark"
+          ? "light"
+          : "dark"
+      );
+
+    }
+
+
+    function openSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function closeSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function openPinOverlay(
+      page
+    ){
+
+      requestedPage =
+        page;
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      const challengeToken =
+        getChallengeToken();
+
+      input.value =
+        "";
+
+      renderPinBoxes();
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        challengeToken
+          ? "Enter your 8-digit Admin PIN."
+          : "Login challenge is missing. Login again.";
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.add(
+        "show"
+      );
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+      setTimeout(
+        () => {
+
+          input.focus();
+
+        },
+        100
+      );
+
+    }
+
+
+    function closePinOverlay(){
+
+      document
+        .getElementById(
+          "pinOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+      renderPinBoxes();
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function renderPinBoxes(){
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      const value =
+        input.value || "";
+
+      document
+        .querySelectorAll(
+          "#pinBoxes .pin-box"
+        )
+        .forEach(
+          (
+            box,
+            index
+          ) => {
+
+            const filled =
+              index <
+              value.length;
+
+            box.textContent =
+              filled
+                ? "•"
+                : "";
+
+            box.classList.toggle(
+              "filled",
+              filled
+            );
+
+          }
+        );
+
+    }
+
+
+    async function verifyPagePin(){
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      const message =
+        document.getElementById(
+          "pinMessage"
+        );
+
+      const pin =
+        String(
+          input.value || ""
+        ).trim();
+
+      if(
+        !/^\d{8}$/.test(
+          pin
+        )
+      ){
+
+        message.textContent =
+          "Admin PIN must be exactly 8 digits.";
+
+        return;
+
+      }
+
+
+      const challengeToken =
+        getChallengeToken();
+
+      if(!challengeToken){
+
+        message.textContent =
+          "Login challenge is missing. Login again.";
+
+        return;
+
+      }
+
+
+      message.textContent =
+        "Verifying...";
+
+
+      try{
+
+        const response =
+          await fetch(
+            `${ADMIN_API_BASE}/verify`,
+            {
+
+              method:
+                "POST",
+
+              headers:{
+
+                "Content-Type":
+                  "application/json",
+
+                Accept:
+                  "application/json"
+
+              },
+
+              body:
+                JSON.stringify({
+
+                  challengeToken,
+
+                  adminPin:
+                    pin
+
+                })
+
+            }
+          );
+
+
+        const data =
+          await response
+            .json()
+            .catch(
+              () => ({})
+            );
+
+
+        if(
+          !response.ok
+        ){
+
+          message.textContent =
+            data?.message ||
+            data?.data?.message ||
+            "Admin PIN verification failed.";
+
+          return;
+
+        }
+
+
+        const adminToken =
+          data?.token ||
+          data?.data?.token ||
+          data?.result?.token ||
+          data?.data?.data?.token;
+
+
+        if(!adminToken){
+
+          throw new Error(
+            "Admin authentication token was not returned."
+          );
+
+        }
+
+
+        localStorage.setItem(
+          ADMIN_TOKEN_KEY,
+          adminToken
+        );
+
+
+        const target =
+          pageConfig[
+            requestedPage
+          ]?.url;
+
+
+        if(!target){
+
+          closePinOverlay();
+
+          return;
+
+        }
+
+
+        message.textContent =
+          "Verification successful. Opening page...";
+
+
+        setTimeout(
+          () => {
+
+            window.location.replace(
+              target
+            );
+
+          },
+          250
+        );
+
+
+      }catch(error){
+
+        message.textContent =
+          error?.message ||
+          "Unable to verify Admin PIN.";
+
+      }
+
+    }
+
+
+    function navigateToPage(
+      page
+    ){
+
+      if(
+        page ===
+        "dashboard"
+      ){
+
+        closeSidebar();
+
+        return;
+
+      }
+
+
+      if(
+        page ===
+        "account-details"
+      ){
+
+        openPinOverlay(
+          page
+        );
+
+        closeSidebar();
+
+        return;
+
+      }
+
+
+      openPinOverlay(
+        page
+      );
+
+      closeSidebar();
+
+    }
+
+
+    function money(
+      value
+    ){
+
+      const n =
+        Number(
+          value
+        );
+
+      if(
+        !Number.isFinite(
+          n
+        )
+      ){
+
+        return "₦0.00";
+
+      }
+
+      return (
+        "₦" +
+        n.toLocaleString(
+          "en-NG",
+          {
+
+            minimumFractionDigits:
+              2,
+
+            maximumFractionDigits:
+              2
+
+          }
+
+        )
+      );
+
+    }
+
+
+    function number(
+      value
+    ){
+
+      const n =
+        Number(
+          value
+        );
+
+      if(
+        !Number.isFinite(
+          n
+        )
+      ){
+
+        return "0";
+
+      }
+
+      return n.toLocaleString(
+        "en-NG"
+      );
+
+    }
+    function escapeHtml(
+      value
+    ){
+
+      return String(
+        value ??
+        ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    function normalizeArray(
+      value
+    ){
+
+      return Array.isArray(
+        value
+      )
+        ? value
+        : [];
+
+    }
+
+
+    function firstNumber(
+      object,
+      keys,
+      fallback = 0
+    ){
+
+      if(
+        !object ||
+        typeof object !==
+          "object"
+      ){
+
+        return fallback;
+
+      }
+
+
+      for(
+        const key of
+        keys
+      ){
+
+        if(
+          object[key] !==
+            undefined &&
+          object[key] !==
+            null &&
+          object[key] !==
+            ""
+        ){
+
+          const n =
+            Number(
+              object[key]
+            );
+
+          if(
+            Number.isFinite(
+              n
+            )
+          ){
+
+            return n;
+
+          }
+
+        }
+
+      }
+
+
+      return fallback;
+
+    }
+
+
+    function firstValue(
+      object,
+      keys,
+      fallback = null
+    ){
+
+      if(
+        !object ||
+        typeof object !==
+          "object"
+      ){
+
+        return fallback;
+
+      }
+
+
+      for(
+        const key of
+        keys
+      ){
+
+        if(
+          object[key] !==
+            undefined &&
+          object[key] !==
+            null
+        ){
+
+          return object[key];
+
+        }
+
+      }
+
+
+      return fallback;
+
+    }
+
+
+    function formatDate(
+      value
+    ){
+
+      if(!value){
+
+        return "-";
+
+      }
+
+
+      const date =
+        new Date(
+          value
+        );
+
+
+      if(
+        Number.isNaN(
+          date.getTime()
+        )
+      ){
+
+        return String(
+          value
+        );
+
+      }
+
+
+      return date.toLocaleDateString(
+        "en-NG",
+        {
+
+          year:
+            "numeric",
+
+          month:
+            "short",
+
+          day:
+            "numeric"
+
+        }
+      );
+
+    }
+
+
+    function formatDateLong(
+      value
+    ){
+
+      if(!value){
+
+        return "-";
+
+      }
+
+
+      const date =
+        new Date(
+          value
+        );
+
+
+      if(
+        Number.isNaN(
+          date.getTime()
+        )
+      ){
+
+        return String(
+          value
+        );
+
+      }
+
+
+      return date.toLocaleDateString(
+        "en-NG",
+        {
+
+          year:
+            "numeric",
+
+          month:
+            "short",
+
+          day:
+            "numeric"
+
+        }
+      );
+
+    }
+
+
+    function normalizeStatus(
+      value
+    ){
+
+      return String(
+        value ||
+        ""
+      )
+        .trim()
+        .toLowerCase()
+        .replace(
+          /\s+/g,
+          "_"
+        );
+
+    }
+
+
+    function displayTransactionStatus(
+      status
+    ){
+
+      const normalized =
+        normalizeStatus(
+          status
+        );
+
+
+      if(
+        normalized ===
+          "cancelled" ||
+        normalized ===
+          "canceled"
+      ){
+
+        return "reversed";
+
+      }
+
+
+      return (
+        normalized ||
+        "pending"
+      );
+
+    }
+
+
+    function statusDotClass(
+      status
+    ){
+
+      const normalized =
+        displayTransactionStatus(
+          status
+        );
+
+
+      if(
+        normalized ===
+        "success"
+      ){
+
+        return "success";
+
+      }
+
+
+      if(
+        normalized ===
+        "failed"
+      ){
+
+        return "failed";
+
+      }
+
+
+      if(
+        normalized ===
+        "reversed"
+      ){
+
+        return "reversed";
+
+      }
+
+
+      return "pending";
+
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ){
+
+      const token =
+        getAdminToken();
+
+
+      if(
+        !token
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          "Admin session required."
+        );
+
+      }
+
+
+      if(
+        isTokenExpired(
+          token
+        )
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          "Admin session expired."
+        );
+
+      }
+
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers ||
+          {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+
+            ...options,
+
+            headers
+
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if(
+        response.status ===
+          401 ||
+        response.status ===
+          403
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+
+      }
+
+
+      if(
+        !response.ok
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.data?.message ||
+          "Admin request failed."
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    async function loadProfile(){
+
+      try{
+
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin ||
+          {};
+
+
+        const name =
+          admin.full_name ||
+          "Admin";
+
+
+        document.getElementById(
+          "adminName"
+        ).textContent =
+          name;
+
+
+        const initials =
+          String(
+            name
+          )
+            .trim()
+            .split(
+              /\s+/
+            )
+            .map(
+              part =>
+                part[0]
+            )
+            .join("")
+            .slice(
+              0,
+              2
+            )
+            .toUpperCase();
+
+
+        document.getElementById(
+          "adminAvatar"
+        ).textContent =
+          initials ||
+          "A";
+
+      }catch(_){}
+
+    }
+
+
+    function extractDashboard(
+      data
+    ){
+
+      return (
+        data?.dashboard ||
+        data?.data?.dashboard ||
+        data?.data?.data?.dashboard ||
+        data?.statistics ||
+        data?.data?.statistics ||
+        data?.data?.data?.statistics ||
+        data?.data ||
+        {}
+      );
+
+    }
+
+
+    function extractStatuses(
+      data
+    ){
+
+      const dashboard =
+        extractDashboard(
+          data
+        );
+
+
+      const candidates = [
+
+        dashboard?.transaction_statuses,
+
+        data?.transaction_statuses,
+
+        data?.data?.transaction_statuses,
+
+        data?.data?.data?.transaction_statuses,
+
+        data?.statuses,
+
+        data?.data?.statuses,
+
+        data?.transactionStatuses,
+
+        data?.data?.transactionStatuses
+
+      ];
+
+
+      for(
+        const candidate of
+        candidates
+      ){
+
+        if(
+          Array.isArray(
+            candidate
+          )
+        ){
+
+          return candidate;
+
+        }
+
+      }
+
+
+      return [];
+
+    }
+
+
+    function extractMoneyFlow(
+      data
+    ){
+
+      const dashboard =
+        extractDashboard(
+          data
+        );
+
+
+      const candidates = [
+
+        dashboard?.money_flow_history,
+
+        dashboard?.moneyFlowHistory,
+
+        dashboard?.money_flow,
+
+        dashboard?.moneyFlow,
+
+        dashboard?.chart,
+
+        dashboard?.chartData,
+
+        data?.money_flow_history,
+
+        data?.data?.money_flow_history,
+
+        data?.data?.data?.money_flow_history,
+
+        data?.moneyFlowHistory,
+
+        data?.data?.moneyFlowHistory,
+
+        data?.data?.data?.moneyFlowHistory,
+
+        data?.money_flow,
+
+        data?.data?.money_flow,
+
+        data?.data?.data?.money_flow,
+
+        data?.moneyFlow,
+
+        data?.data?.moneyFlow,
+
+        data?.data?.data?.moneyFlow,
+
+        data?.chart,
+
+        data?.data?.chart,
+
+        data?.data?.data?.chart,
+
+        data?.chartData,
+
+        data?.data?.chartData,
+
+        data?.data?.data?.chartData
+
+      ];
+
+
+      for(
+        const candidate of
+        candidates
+      ){
+
+        if(
+          Array.isArray(
+            candidate
+          ) &&
+          candidate.length
+        ){
+
+          return candidate;
+
+        }
+
+      }
+
+
+      return [];
+
+    }
+
+
+    /*
+     * FIX:
+     *
+     * Daily earnings can be returned inside:
+     *
+     * data.dashboard.daily_earnings
+     *
+     * or:
+     *
+     * data.data.dashboard.daily_earnings
+     *
+     * or:
+     *
+     * data.data.data.dashboard.daily_earnings
+     *
+     * depending on the respondOk() wrapper.
+     *
+     * The previous frontend only checked
+     * data.data.daily_earnings, which caused
+     * the Daily Earnings History section to
+     * incorrectly display "No daily earnings..."
+     */
+    function extractDailyEarnings(
+      data
+    ){
+
+      const dashboard =
+        extractDashboard(
+          data
+        );
+
+
+      const candidates = [
+
+        /*
+         * PRIMARY / EXPECTED LOCATION
+         */
+        dashboard?.daily_earnings,
+
+        dashboard?.dailyEarnings,
+
+        dashboard?.earnings_history,
+
+        dashboard?.earningsHistory,
+
+
+        /*
+         * DIRECT RESPONSE
+         */
+        data?.daily_earnings,
+
+        data?.dailyEarnings,
+
+        data?.earnings_history,
+
+        data?.earningsHistory,
+
+
+        /*
+         * ONE LEVEL WRAPPER
+         */
+        data?.data?.daily_earnings,
+
+        data?.data?.dailyEarnings,
+
+        data?.data?.earnings_history,
+
+        data?.data?.earningsHistory,
+
+
+        /*
+         * TWO LEVEL WRAPPER
+         */
+        data?.data?.data?.daily_earnings,
+
+        data?.data?.data?.dailyEarnings,
+
+        data?.data?.data?.earnings_history,
+
+        data?.data?.data?.earningsHistory
+
+      ];
+
+
+      for(
+        const candidate of
+        candidates
+      ){
+
+        if(
+          Array.isArray(
+            candidate
+          )
+        ){
+
+          return candidate;
+
+        }
+
+      }
+
+
+      return [];
+
+    }
+    function renderStatuses(
+      statuses
+    ){
+
+      const list =
+        document.getElementById(
+          "statusList"
+        );
+
+
+      if(
+        !statuses.length
+      ){
+
+        list.innerHTML = `
+          <div class="empty-state">
+            No transaction status data available.
+          </div>
+        `;
+
+        return;
+
+      }
+
+
+      list.innerHTML =
+        statuses
+          .map(
+            item => {
+
+              const status =
+                displayTransactionStatus(
+                  firstValue(
+                    item,
+                    [
+                      "status",
+                      "transaction_status"
+                    ],
+                    "pending"
+                  )
+                );
+
+
+              const label =
+                status
+                  .replace(
+                    /_/g,
+                    " "
+                  );
+
+
+              const count =
+                firstNumber(
+                  item,
+                  [
+                    "count",
+                    "total",
+                    "transactions",
+                    "transaction_count"
+                  ]
+                );
+
+
+              const amount =
+                firstNumber(
+                  item,
+                  [
+                    "amount",
+                    "total_amount",
+                    "value"
+                  ]
+                );
+
+
+              return `
+
+                <div class="status-item">
+
+                  <div class="status-top">
+
+                    <span
+                      class="status-dot ${statusDotClass(
+                        status
+                      )}"
+                    ></span>
+
+                    <span class="status-name">
+                      ${escapeHtml(
+                        label
+                      )}
+                    </span>
+
+                  </div>
+
+                  <div class="status-number">
+                    ${number(
+                      count
+                    )}
+                  </div>
+
+                  <div class="status-amount">
+                    ${money(
+                      amount
+                    )}
+                  </div>
+
+                </div>
+
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    function renderServices(
+      services
+    ){
+
+      const list =
+        document.getElementById(
+          "serviceList"
+        );
+
+
+      if(
+        !services.length
+      ){
+
+        list.innerHTML = `
+          <div class="empty-state">
+            No service analytics available.
+          </div>
+        `;
+
+        return;
+
+      }
+
+
+      const sorted =
+        [...services].sort(
+          (
+            a,
+            b
+          ) =>
+            firstNumber(
+              b,
+              [
+                "estimated_profit",
+                "profit",
+                "profit_amount"
+              ]
+            ) -
+            firstNumber(
+              a,
+              [
+                "estimated_profit",
+                "profit",
+                "profit_amount"
+              ]
+            )
+        );
+
+
+      list.innerHTML =
+        sorted
+          .slice(
+            0,
+            8
+          )
+          .map(
+            service => {
+
+              const name =
+                firstValue(
+                  service,
+                  [
+                    "category",
+                    "service_type",
+                    "service",
+                    "name"
+                  ],
+                  "Service"
+                );
+
+
+              const profit =
+                firstNumber(
+                  service,
+                  [
+                    "estimated_profit",
+                    "profit",
+                    "profit_amount"
+                  ]
+                );
+
+
+              const count =
+                firstNumber(
+                  service,
+                  [
+                    "successful_transactions",
+                    "transaction_count",
+                    "count",
+                    "transactions"
+                  ]
+                );
+
+
+              return `
+
+                <div class="service-item">
+
+                  <div class="service-top">
+
+                    <div
+                      class="service-name"
+                    >
+                      ${escapeHtml(
+                        String(
+                          name
+                        )
+                      )}
+                    </div>
+
+                    <div
+                      class="service-arrow"
+                    >
+                      ›
+                    </div>
+
+                  </div>
+
+                  <div
+                    class="service-profit"
+                  >
+                    ${money(
+                      profit
+                    )}
+                  </div>
+
+                  <div
+                    class="service-count"
+                  >
+                    ${number(
+                      count
+                    )}
+                    successful transactions
+                  </div>
+
+                </div>
+
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    function normalizeMoneyFlow(
+      raw
+    ){
+
+      if(
+        !Array.isArray(
+          raw
+        )
+      ){
+
+        return [];
+
+      }
+
+
+      return raw
+        .map(
+          (
+            item,
+            index
+          ) => {
+
+            const label =
+              firstValue(
+                item,
+                [
+                  "label",
+                  "date",
+                  "day",
+                  "period",
+                  "name"
+                ],
+                `Period ${index + 1}`
+              );
+
+
+            const moneyIn =
+              firstNumber(
+                item,
+                [
+                  "money_in",
+                  "moneyIn",
+                  "total_money_in",
+                  "income",
+                  "inflow"
+                ]
+              );
+
+
+            const moneyOut =
+              firstNumber(
+                item,
+                [
+                  "money_out",
+                  "moneyOut",
+                  "total_money_out",
+                  "expense",
+                  "outflow"
+                ]
+              );
+
+
+            return {
+
+              label:
+                String(
+                  label
+                ),
+
+              moneyIn,
+
+              moneyOut
+
+            };
+
+          }
+        );
+
+    }
+
+
+    function drawMoneyChart(){
+
+      const canvas =
+        document.getElementById(
+          "moneyChart"
+        );
+
+
+      const track =
+        document.getElementById(
+          "moneyFlowTrack"
+        );
+
+
+      if(
+        !canvas ||
+        !track
+      ){
+
+        return;
+
+      }
+
+
+      const styles =
+        getComputedStyle(
+          document.body
+        );
+
+
+      const border =
+        styles.getPropertyValue(
+          "--border"
+        );
+
+
+      const text =
+        styles.getPropertyValue(
+          "--text"
+        );
+
+
+      const muted =
+        styles.getPropertyValue(
+          "--muted"
+        );
+
+
+      const gold =
+        styles.getPropertyValue(
+          "--gold"
+        );
+
+
+      const success =
+        styles.getPropertyValue(
+          "--success"
+        );
+
+
+      const danger =
+        styles.getPropertyValue(
+          "--danger"
+        );
+
+
+      const items =
+        moneyFlowData.length
+          ? moneyFlowData
+          : [
+              {
+                label:"Current",
+                moneyIn:
+                  firstNumber(
+                    dashboardDataCache,
+                    [
+                      "total_money_in",
+                      "totalMoneyIn"
+                    ]
+                  ),
+                moneyOut:
+                  firstNumber(
+                    dashboardDataCache,
+                    [
+                      "total_money_out",
+                      "totalMoneyOut"
+                    ]
+                  )
+              }
+            ];
+
+
+      const width =
+        Math.max(
+          760,
+          items.length *
+            125
+        );
+
+
+      const height =
+        255;
+
+
+      track.style.width =
+        `${width}px`;
+
+
+      canvas.width =
+        width *
+        (window.devicePixelRatio || 1);
+
+
+      canvas.height =
+        height *
+        (window.devicePixelRatio || 1);
+
+
+      canvas.style.width =
+        `${width}px`;
+
+
+      canvas.style.height =
+        `${height}px`;
+
+
+      const dpr =
+        window.devicePixelRatio ||
+        1;
+
+
+      const ctx =
+        canvas.getContext(
+          "2d"
+        );
+
+
+      ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+      );
+
+
+      ctx.clearRect(
+        0,
+        0,
+        width,
+        height
+      );
+
+
+      const left =
+        44;
+
+
+      const right =
+        18;
+
+
+      const top =
+        20;
+
+
+      const bottom =
+        43;
+
+
+      const chartWidth =
+        width -
+        left -
+        right;
+
+
+      const chartHeight =
+        height -
+        top -
+        bottom;
+
+
+      const maxValue =
+        Math.max(
+          1,
+          ...items.flatMap(
+            item => [
+              Number(
+                item.moneyIn ||
+                0
+              ),
+              Number(
+                item.moneyOut ||
+                0
+              )
+            ]
+          )
+        );
+
+
+      ctx.font =
+        "10px Arial";
+
+      ctx.textAlign =
+        "right";
+
+
+      for(
+        let i = 0;
+        i <= 4;
+        i++
+      ){
+
+        const y =
+          top +
+          (
+            chartHeight /
+            4
+          ) *
+          i;
+
+
+        ctx.strokeStyle =
+          border;
+
+        ctx.lineWidth =
+          1;
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          left,
+          y
+        );
+
+        ctx.lineTo(
+          width -
+            right,
+          y
+        );
+
+        ctx.stroke();
+
+
+        const value =
+          maxValue -
+          (
+            maxValue /
+            4
+          ) *
+          i;
+
+
+        ctx.fillStyle =
+          muted;
+
+
+        ctx.fillText(
+          value >= 1000000
+            ? `₦${(
+                value /
+                1000000
+              ).toFixed(1)}M`
+            : value >= 1000
+              ? `₦${(
+                  value /
+                  1000
+                ).toFixed(0)}K`
+              : `₦${Math.round(
+                  value
+                )}`,
+          left - 7,
+          y + 3
+        );
+
+      }
+
+
+      const groupWidth =
+        chartWidth /
+        Math.max(
+          items.length,
+          1
+        );
+
+
+      const barWidth =
+        Math.min(
+          24,
+          groupWidth * .22
+        );
+
+
+      items.forEach(
+        (
+          item,
+          index
+        ) => {
+
+          const center =
+            left +
+            groupWidth *
+              index +
+            groupWidth /
+              2;
+
+
+          const inValue =
+            Number(
+              item.moneyIn ||
+              0
+            );
+
+
+          const outValue =
+            Number(
+              item.moneyOut ||
+              0
+            );
+
+
+          const inHeight =
+            (
+              inValue /
+              maxValue
+            ) *
+            chartHeight;
+
+
+          const outHeight =
+            (
+              outValue /
+              maxValue
+            ) *
+            chartHeight;
+
+
+          const inX =
+            center -
+            barWidth -
+            3;
+
+
+          const outX =
+            center +
+            3;
+
+
+          const inY =
+            top +
+            chartHeight -
+            inHeight;
+
+
+          const outY =
+            top +
+            chartHeight -
+            outHeight;
+
+
+          ctx.fillStyle =
+            success;
+
+          ctx.fillRect(
+            inX,
+            inY,
+            barWidth,
+            inHeight
+          );
+
+
+          ctx.fillStyle =
+            danger;
+
+          ctx.fillRect(
+            outX,
+            outY,
+            barWidth,
+            outHeight
+          );
+
+
+          ctx.fillStyle =
+            text;
+
+          ctx.textAlign =
+            "center";
+
+          ctx.font =
+            "10px Arial";
+
+
+          ctx.fillText(
+            String(
+              item.label
+            ).slice(
+              0,
+              12
+            ),
+            center,
+            height -
+              18
+          );
+
+        }
+      );
+
+
+      const legendY =
+        13;
+
+
+      ctx.textAlign =
+        "left";
+
+      ctx.fillStyle =
+        success;
+
+      ctx.fillRect(
+        width - 170,
+        legendY,
+        8,
+        8
+      );
+
+
+      ctx.fillStyle =
+        text;
+
+      ctx.font =
+        "10px Arial";
+
+      ctx.fillText(
+        "Money In",
+        width - 157,
+        legendY + 8
+      );
+
+
+      ctx.fillStyle =
+        danger;
+
+      ctx.fillRect(
+        width - 87,
+        legendY,
+        8,
+        8
+      );
+
+
+      ctx.fillStyle =
+        text;
+
+      ctx.fillText(
+        "Money Out",
+        width - 74,
+        legendY + 8
+      );
+
+    }
+    function renderDailyEarnings(){
+
+      const body =
+        document.getElementById(
+          "earningsHistoryBody"
+        );
+
+
+      if(
+        !dailyEarnings.length
+      ){
+
+        body.innerHTML = `
+          <tr>
+
+            <td
+              colspan="4"
+              class="empty-state"
+            >
+              No daily earnings history was returned by the server.
+            </td>
+
+          </tr>
+        `;
+
+        return;
+
+      }
+
+
+      const rows =
+        dailyEarnings
+          .slice(
+            0,
+            30
+          )
+          .map(
+            (
+              item,
+              index,
+              array
+            ) => {
+
+              const date =
+                firstValue(
+                  item,
+                  [
+                    "date",
+                    "earning_date",
+                    "day",
+                    "created_at"
+                  ],
+                  null
+                );
+
+
+              const profit =
+                firstNumber(
+                  item,
+                  [
+                    "total_profit",
+                    "profit",
+                    "earnings",
+                    "amount"
+                  ]
+                );
+
+
+              const transactions =
+                firstNumber(
+                  item,
+                  [
+                    "transactions",
+                    "transaction_count",
+                    "count"
+                  ]
+                );
+
+
+              const previous =
+                array[index + 1];
+
+
+              const previousProfit =
+                previous
+                  ? firstNumber(
+                      previous,
+                      [
+                        "total_profit",
+                        "profit",
+                        "earnings",
+                        "amount"
+                      ]
+                    )
+                  : 0;
+
+
+              let change =
+                0;
+
+
+              if(
+                previous &&
+                previousProfit !== 0
+              ){
+
+                change =
+                  (
+                    (
+                      profit -
+                      previousProfit
+                    ) /
+                    Math.abs(
+                      previousProfit
+                    )
+                  ) *
+                  100;
+
+              }
+
+
+              let changeClass =
+                "history-neutral";
+
+
+              if(
+                change >
+                0
+              ){
+
+                changeClass =
+                  "history-up";
+
+              }else if(
+                change <
+                0
+              ){
+
+                changeClass =
+                  "history-down";
+
+              }
+
+
+              const changeText =
+                previous
+                  ? `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`
+                  : "—";
+
+
+              return `
+
+                <tr>
+
+                  <td>
+                    ${escapeHtml(
+                      formatDateLong(
+                        date
+                      )
+                    )}
+                  </td>
+
+                  <td
+                    class="history-profit"
+                  >
+                    ${money(
+                      profit
+                    )}
+                  </td>
+
+                  <td>
+                    ${number(
+                      transactions
+                    )}
+                  </td>
+
+                  <td
+                    class="${changeClass}"
+                  >
+                    ${changeText}
+                  </td>
+
+                </tr>
+
+              `;
+
+            }
+          )
+          .join("");
+
+
+      body.innerHTML =
+        rows;
+
+    }
+
+
+    function applyDashboardValues(
+      dashboard
+    ){
+
+      document.getElementById(
+        "todayEarnings"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "today_earnings",
+              "todayEarnings",
+              "today_profit",
+              "todayProfit",
+              "daily_profit",
+              "dailyProfit"
+            ]
+          )
+        );
+
+
+      const todayChange =
+        firstNumber(
+          dashboard,
+          [
+            "today_earnings_change_percent",
+            "todayEarningsChangePercent",
+            "profit_change_percent",
+            "profitChangePercent"
+          ],
+          NaN
+        );
+
+
+      document.getElementById(
+        "todayEarningsChange"
+      ).textContent =
+        Number.isFinite(
+          todayChange
+        )
+          ? `${todayChange >= 0 ? "+" : ""}${todayChange.toFixed(1)}% vs yesterday`
+          : "Profit only · Funding excluded";
+
+
+      document.getElementById(
+        "totalUsers"
+      ).textContent =
+        number(
+          firstNumber(
+            dashboard,
+            [
+              "total_users",
+              "totalUsers"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "activeUsers"
+      ).textContent =
+        number(
+          firstNumber(
+            dashboard,
+            [
+              "active_users",
+              "activeUsers"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "totalMoneyIn"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "total_money_in",
+              "totalMoneyIn"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "totalMoneyOut"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "total_money_out",
+              "totalMoneyOut"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "netServiceFlow"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "net_service_flow",
+              "netServiceFlow"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "walletLiability"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "wallet_liability",
+              "walletLiability"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "estimatedProfit"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "estimated_profit",
+              "estimatedProfit"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "providerCost"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "provider_cost",
+              "providerCost"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "providerDiscount"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "provider_discount",
+              "providerDiscount"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "pendingTransactions"
+      ).textContent =
+        number(
+          firstNumber(
+            dashboard,
+            [
+              "pending_transactions",
+              "pendingTransactions"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "pendingAmount"
+      ).textContent =
+        money(
+          firstNumber(
+            dashboard,
+            [
+              "pending_amount",
+              "pendingAmount"
+            ]
+          )
+        );
+
+
+      document.getElementById(
+        "blockedUsers"
+      ).textContent =
+        number(
+          firstNumber(
+            dashboard,
+            [
+              "blocked_users",
+              "blockedUsers"
+            ]
+          )
+        );
+
+    }
+
+
+    async function loadDashboard(){
+
+      const refresh =
+        document.getElementById(
+          "refreshDashboard"
+        );
+
+
+      const errorElement =
+        document.getElementById(
+          "dashboardError"
+        );
+
+
+      try{
+
+        errorElement.style.display =
+          "none";
+
+
+        if(refresh){
+
+          refresh.disabled =
+            true;
+
+          refresh.textContent =
+            "Loading...";
+
+        }
+
+
+        const [
+          dashboardResponse,
+          analyticsResponse
+        ] =
+          await Promise.all([
+
+            adminFetch(
+              "/dashboard"
+            ),
+
+            adminFetch(
+              "/service-analytics"
+            )
+
+          ]);
+
+
+        dashboardDataCache =
+          extractDashboard(
+            dashboardResponse
+          );
+
+
+        serviceAnalyticsCache =
+          analyticsResponse;
+
+
+        applyDashboardValues(
+          dashboardDataCache
+        );
+
+
+        renderStatuses(
+          extractStatuses(
+            dashboardResponse
+          )
+        );
+
+
+        const services =
+          analyticsResponse?.services ||
+          analyticsResponse?.data?.services ||
+          analyticsResponse?.data?.data ||
+          [];
+
+
+        renderServices(
+          normalizeArray(
+            services
+          )
+        );
+
+
+        moneyFlowData =
+          normalizeMoneyFlow(
+            extractMoneyFlow(
+              dashboardResponse
+            )
+          );
+
+
+        /*
+         * FIXED DAILY EARNINGS EXTRACTION
+         *
+         * This now correctly finds:
+         *
+         * data.data.dashboard.daily_earnings
+         *
+         * as well as the other supported shapes.
+         */
+        dailyEarnings =
+          extractDailyEarnings(
+            dashboardResponse
+          );
+
+
+        renderDailyEarnings();
+
+
+        drawMoneyChart();
+
+
+      }catch(error){
+
+        console.error(
+          "DASHBOARD LOAD ERROR:",
+          error
+        );
+
+
+        errorElement.textContent =
+          error?.message ||
+          "Unable to load dashboard data.";
+
+
+        errorElement.style.display =
+          "block";
+
+
+      }finally{
+
+        if(refresh){
+
+          refresh.disabled =
+            false;
+
+          refresh.textContent =
+            "Refresh";
+
+        }
+
+      }
+
+    }
+    document.addEventListener(
+      "click",
+      event => {
+
+        const navButton =
+          event.target.closest(
+            ".nav-btn"
+          );
+
+
+        if(navButton){
+
+          event.preventDefault();
+
+          navigateToPage(
+            navButton.dataset.page
+          );
+
+          return;
+
+        }
+
+
+        const pageButton =
+          event.target.closest(
+            "[data-page]"
+          );
+
+
+        if(
+          pageButton &&
+          !pageButton.classList.contains(
+            "nav-btn"
+          )
+        ){
+
+          event.preventDefault();
+
+          navigateToPage(
+            pageButton.dataset.page
+          );
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#hamburger"
+          )
+        ){
+
+          event.preventDefault();
+
+          openSidebar();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#sidebarOverlay"
+          )
+        ){
+
+          event.preventDefault();
+
+          closeSidebar();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#themeButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          toggleTheme();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#logoutButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          logoutAdmin();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#refreshDashboard"
+          )
+        ){
+
+          event.preventDefault();
+
+          loadDashboard();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#viewFullHistory"
+          )
+        ){
+
+          event.preventDefault();
+
+          navigateToPage(
+            "transactions"
+          );
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#pinClose"
+          )
+        ){
+
+          event.preventDefault();
+
+          closePinOverlay();
+
+          return;
+
+        }
+
+
+        const keyButton =
+          event.target.closest(
+            "[data-key]"
+          );
+
+
+        if(keyButton){
+
+          event.preventDefault();
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          if(
+            input.value.length <
+            8
+          ){
+
+            input.value +=
+              keyButton.dataset.key;
+
+            renderPinBoxes();
+
+
+            if(
+              input.value.length ===
+              8
+            ){
+
+              verifyPagePin();
+
+            }
+
+          }
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#pinBackspace"
+          )
+        ){
+
+          event.preventDefault();
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+
+          renderPinBoxes();
+
+          return;
+
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "pinInput"
+    ).addEventListener(
+      "input",
+      event => {
+
+        event.target.value =
+          event.target.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              8
+            );
+
+
+        renderPinBoxes();
+
+
+        if(
+          event.target.value.length ===
+          8
+        ){
+
+          verifyPagePin();
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        const overlay =
+          document.getElementById(
+            "pinOverlay"
+          );
+
+
+        if(
+          !overlay.classList.contains(
+            "show"
+          )
+        ){
+
+          return;
+
+        }
+
+
+        if(
+          /^\d$/.test(
+            event.key
+          )
+        ){
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          if(
+            input.value.length <
+            8
+          ){
+
+            input.value +=
+              event.key;
+
+            renderPinBoxes();
+
+
+            if(
+              input.value.length ===
+              8
+            ){
+
+              verifyPagePin();
+
+            }
+
+          }
+
+
+          event.preventDefault();
+
+          return;
+
+        }
+
+
+        if(
+          event.key ===
+          "Backspace"
+        ){
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+
+          renderPinBoxes();
+
+          event.preventDefault();
+
+          return;
+
+        }
+
+
+        if(
+          event.key ===
+          "Escape"
+        ){
+
+          closePinOverlay();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      "resize",
+      () => {
+
+        drawMoneyChart();
+
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      () => {
+
+        if(
+          getAdminToken()
+        ){
+
+          loadProfile();
+
+          loadDashboard();
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if(
+          !document.hidden
+        ){
+
+          const token =
+            getAdminToken();
+
+
+          if(
+            token &&
+            isTokenExpired(
+              token
+            )
+          ){
+
+            logoutAdmin();
+
+          }
+
+        }
+
+      }
+    );
+
+
+    setInterval(
+      () => {
+
+        const token =
+          getAdminToken();
+
+
+        if(
+          token &&
+          isTokenExpired(
+            token
+          )
+        ){
+
+          logoutAdmin();
+
+        }
+
+      },
+      15000
+    );
+
+
+    const savedTheme =
+      localStorage.getItem(
+        ADMIN_THEME_KEY
+      ) ||
+      "dark";
+
+
+    setTheme(
+      savedTheme
+    );
+
+
+    if(
+      !getAdminToken()
+    ){
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }else{
+
+      loadProfile();
+
+      loadDashboard();
+
+    }
+
+  </script>
+
+</body>
+
+</html>

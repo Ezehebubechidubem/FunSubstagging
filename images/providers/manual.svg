@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Manual Funding">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#697788"/><stop offset="1" stop-color="#A7B4C3"/></linearGradient></defs>
+<rect x="25" y="26" width="34" height="44" rx="7" fill="url(#g)"/><path d="M33 38h18M33 47h18M33 56h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="76" y="51" fill="#16243A" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" letter-spacing="-.5">Manual Funding</text>
+<text x="77" y="68" fill="#697788" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">BANK TRANSFER</text>
+</svg>

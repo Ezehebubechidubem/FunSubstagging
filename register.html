@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Register</title>
+
+  <style>
+
+    :root{
+      --bg:#f8fafc;
+      --text:#111827;
+      --muted:#667085;
+      --border:#d6dde7;
+      --field-bg:#ffffff;
+      --blue:#173dad;
+      --blue-dark:#12359a;
+      --link:#a87500;
+      --icon:#64748b;
+      --success:#1fb46c;
+      --danger:#e24d4d;
+    }
+
+    body.dark{
+      --bg:#0b0f16;
+      --text:#f5f7fb;
+      --muted:#aab4c3;
+      --border:rgba(255,255,255,.22);
+      --field-bg:#171d27;
+      --link:#ffd45c;
+      --icon:#a9b6c5;
+    }
+
+
+    html,
+    body{
+      height:100%;
+    }
+
+
+    body{
+
+      margin:0;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    }
+
+
+    .page{
+
+      min-height:100vh;
+
+      max-width:430px;
+
+      margin:0 auto;
+
+      padding:
+        8px 3% 12px;
+
+      display:flex;
+
+      flex-direction:column;
+
+    }
+
+
+    h1{
+
+      margin:10px 0 0;
+
+      font-size:32px;
+
+      line-height:1;
+
+      font-weight:700;
+
+      letter-spacing:-0.03em;
+
+    }
+
+
+    .form{
+
+      margin-top:14px;
+
+    }
+
+
+    .group{
+
+      margin-bottom:9px;
+
+    }
+
+
+    label{
+
+      display:block;
+
+      margin-bottom:6px;
+
+      font-size:15px;
+
+      color:var(--text);
+
+      font-weight:500;
+
+    }
+
+
+    .field{
+
+      height:50px;
+
+      border:
+        2px solid var(--border);
+
+      border-radius:14px;
+
+      background:
+        var(--field-bg);
+
+      display:flex;
+
+      align-items:center;
+
+      padding:
+        0 13px;
+
+      gap:11px;
+
+      position:relative;
+
+      transition:
+        border-color .2s ease,
+        background .2s ease;
+
+    }
+
+
+    .field.referral-field{
+
+      padding-right:112px;
+
+    }
+
+
+    .field.referral-field.verified{
+
+      border-color:
+        var(--success);
+
+      background:
+        rgba(31,180,108,.05);
+
+    }
+
+
+    .icon{
+
+      width:24px;
+
+      height:24px;
+
+      flex:0 0 24px;
+
+      color:
+        var(--icon);
+
+      display:grid;
+
+      place-items:center;
+
+    }
+
+
+    .icon svg{
+
+      width:24px;
+
+      height:24px;
+
+      stroke:
+        currentColor;
+
+      fill:none;
+
+      stroke-width:2;
+
+      stroke-linecap:round;
+
+      stroke-linejoin:round;
+
+    }
+
+
+    input,
+    select{
+
+      flex:1;
+
+      height:100%;
+
+      border:0;
+
+      outline:none;
+
+      background:transparent;
+
+      color:
+        var(--text);
+
+      font-size:18px;
+
+      min-width:0;
+
+    }
+
+
+    input::placeholder{
+
+      color:#7d8797;
+
+      opacity:1;
+
+    }
+
+
+    input[readonly]{
+
+      cursor:default;
+
+    }
+
+
+    select{
+
+      appearance:none;
+
+      -webkit-appearance:none;
+
+      -moz-appearance:none;
+
+      cursor:pointer;
+
+      padding-right:26px;
+
+    }
+
+
+    select option{
+
+      background:var(--field-bg);
+
+      color:var(--text);
+
+    }
+
+
+    .arrow{
+
+      position:absolute;
+
+      right:16px;
+
+      top:50%;
+
+      transform:
+        translateY(-50%);
+
+      color:
+        var(--link);
+
+      font-size:18px;
+
+      font-weight:700;
+
+      pointer-events:none;
+
+    }
+
+
+    .password-wrap{
+
+      padding-right:52px;
+
+    }
+
+
+    .eye-btn{
+
+      border:0;
+
+      background:transparent;
+
+      position:absolute;
+
+      right:14px;
+
+      top:50%;
+
+      transform:
+        translateY(-50%);
+
+      padding:0;
+
+      margin:0;
+
+      width:24px;
+
+      height:24px;
+
+      color:
+        var(--icon);
+
+      display:grid;
+
+      place-items:center;
+
+      cursor:pointer;
+
+    }
+
+
+    .eye-btn svg{
+
+      width:24px;
+
+      height:24px;
+
+      stroke:
+        currentColor;
+
+      fill:none;
+
+      stroke-width:2;
+
+      stroke-linecap:round;
+
+      stroke-linejoin:round;
+
+    }
+
+
+    .eye-hidden{
+
+      display:none;
+
+    }
+
+
+    /*
+     * Referral verification button.
+     */
+    .referral-verify-btn{
+
+      position:absolute;
+
+      right:10px;
+
+      top:50%;
+
+      transform:
+        translateY(-50%);
+
+      height:42px;
+
+      min-width:82px;
+
+      border:none;
+
+      border-radius:10px;
+
+      background:
+        var(--blue);
+
+      color:#ffffff;
+
+      font-size:12px;
+
+      font-weight:700;
+
+      padding:
+        0 11px;
+
+      cursor:pointer;
+
+      z-index:2;
+
+    }
+
+
+    .referral-verify-btn:disabled{
+
+      opacity:.65;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .referral-check{
+
+      position:absolute;
+
+      right:19px;
+
+      top:50%;
+
+      transform:
+        translateY(-50%);
+
+      width:28px;
+
+      height:28px;
+
+      border-radius:50%;
+
+      display:none;
+
+      align-items:center;
+
+      justify-content:center;
+
+      background:
+        rgba(31,180,108,.15);
+
+      color:
+        var(--success);
+
+      font-size:19px;
+
+      font-weight:900;
+
+      z-index:3;
+
+    }
+
+
+    .referral-check.show{
+
+      display:flex;
+
+    }
+
+
+    .referral-verify-btn.hide{
+
+      display:none;
+
+    }
+
+
+    .referral-status{
+
+      margin-top:7px;
+
+      font-size:12px;
+
+      line-height:1.4;
+
+      min-height:16px;
+
+      color:
+        #8e98aa;
+
+    }
+
+
+    .referral-status.success{
+
+      color:
+        var(--success);
+
+    }
+
+
+    .referral-status.error{
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .agreement{
+
+      margin:
+        4px 0 0;
+
+      font-size:15px;
+
+      line-height:1.5;
+
+      color:var(--muted);
+
+    }
+
+
+    .agreement a{
+
+      color:
+        var(--link);
+
+      text-decoration:none;
+
+    }
+
+
+    .spacer{
+
+      flex:1;
+
+      min-height:8px;
+
+    }
+
+
+    .btn{
+
+      width:100%;
+
+      height:54px;
+
+      border:0;
+
+      border-radius:14px;
+
+      background:
+        linear-gradient(
+          180deg,
+          goldenrod,
+          goldenrod
+        );
+
+      color:#fff;
+
+      font-size:22px;
+
+      font-weight:700;
+
+      box-shadow:0 10px 24px rgba(212,160,0,.20);
+
+      cursor:pointer;
+
+      margin-top:12px;
+
+    }
+
+
+    .btn:disabled{
+
+      opacity:.65;
+
+      cursor:not-allowed;
+
+    }
+
+
+    .bottom{
+
+      text-align:center;
+
+      margin-top:12px;
+
+      font-size:16px;
+
+      color:var(--text);
+
+    }
+
+
+    .bottom a{
+
+      color:
+        var(--link);
+
+      text-decoration:none;
+
+      font-weight:500;
+
+      margin-left:5px;
+
+    }
+
+
+    .loader-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      background:
+        rgba(
+          11,
+          15,
+          22,
+          .72
+        );
+
+      display:none;
+
+      align-items:center;
+
+      justify-content:center;
+
+      z-index:9998;
+
+      backdrop-filter:blur(2px);
+
+    }
+
+
+    .loader-overlay.show{
+
+      display:flex;
+
+    }
+
+
+    .spinner{
+
+      width:56px;
+
+      height:56px;
+
+      border-radius:50%;
+
+      border:
+        6px solid
+        rgba(
+          255,
+          255,
+          255,
+          .18
+        );
+
+      border-top-color:#ffffff;
+
+      animation:
+        spin .8s linear infinite;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+        transform:
+          rotate(360deg);
+      }
+
+    }
+
+
+    .toast{
+
+      position:fixed;
+
+      left:50%;
+
+      bottom:28px;
+
+      transform:
+        translateX(-50%)
+        translateY(30px);
+
+      opacity:0;
+
+      visibility:hidden;
+
+      min-width:280px;
+
+      max-width:90vw;
+
+      background:
+        rgba(
+          18,
+          21,
+          32,
+          .96
+        );
+
+      border:
+        1px solid
+        rgba(
+          255,
+          255,
+          255,
+          .12
+        );
+
+      border-radius:18px;
+
+      padding:
+        16px 18px;
+
+      box-shadow:
+        0 18px 40px
+        rgba(0,0,0,.35);
+
+      z-index:10000;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:14px;
+
+      transition:
+        opacity .45s ease,
+        transform .45s ease,
+        visibility .45s ease;
+
+    }
+
+
+    .toast.show{
+
+      opacity:1;
+
+      visibility:visible;
+
+      transform:
+        translateX(-50%)
+        translateY(0);
+
+    }
+
+
+    .toast-icon{
+
+      width:34px;
+
+      height:34px;
+
+      border-radius:50%;
+
+      background:
+        rgba(
+          31,
+          180,
+          108,
+          .16
+        );
+
+      display:grid;
+
+      place-items:center;
+
+      flex:
+        0 0 34px;
+
+    }
+
+
+    .toast-icon svg{
+
+      width:20px;
+
+      height:20px;
+
+      stroke:
+        var(--success);
+
+      fill:none;
+
+      stroke-width:2.5;
+
+      stroke-linecap:round;
+
+      stroke-linejoin:round;
+
+    }
+
+
+    .toast-text{
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:3px;
+
+    }
+
+
+    .toast-text strong{
+
+      font-size:16px;
+
+      color:#fff;
+
+    }
+
+
+    .toast-text span{
+
+      font-size:14px;
+
+      color:#cfd5df;
+
+    }
+
+
+    @media(max-height:760px){
+      .page{padding-top:8px;padding-bottom:12px}
+      h1{margin-top:8px;font-size:29px}
+      .form{margin-top:10px}
+      .group{margin-bottom:8px}
+      label{font-size:15px;margin-bottom:6px}
+      .field{height:47px}
+      .spacer{min-height:4px}
+      .btn{height:52px;margin-top:10px}
+      .bottom{margin-top:9px}
+    }
+
+    @media(max-width:380px){
+
+      h1{
+        font-size:31px;
+      }
+
+      label,
+      .bottom{
+        font-size:15px;
+      }
+
+      input,
+      select{
+        font-size:16px;
+      }
+
+      .btn{
+        font-size:20px;
+      }
+
+      .referral-verify-btn{
+        min-width:74px;
+        font-size:11px;
+      }
+
+      .field.referral-field{
+        padding-right:100px;
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+<body>
+
+  <div
+    class="loader-overlay"
+    id="loader"
+  >
+
+    <div
+      class="spinner"
+      aria-label="Loading"
+    ></div>
+
+  </div>
+
+
+  <div
+    class="toast"
+    id="toast"
+  >
+
+    <div class="toast-icon">
+
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+
+        <path
+          id="toastIconPath"
+          d="M20 6L9 17l-5-5"
+        ></path>
+
+      </svg>
+
+    </div>
+
+    <div class="toast-text">
+
+      <strong
+        id="toastTitle"
+      >
+        Success
+      </strong>
+
+      <span
+        id="toastMessage"
+      >
+        Registration successful
+      </span>
+
+    </div>
+
+  </div>
+
+
+  <main class="page">
+<h1>
+      SignUp
+    </h1>
+
+
+    <form
+      class="form"
+      id="registerForm"
+    >
+
+      <div class="group">
+
+        <label
+          for="fullName"
+        >
+          Full Name
+        </label>
+
+        <div class="field">
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <circle
+                cx="12"
+                cy="7.5"
+                r="3.5"
+              ></circle>
+
+              <path
+                d="M5 20c1.4-4 4.1-6 7-6s5.6 2 7 6"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="fullName"
+            type="text"
+            placeholder="enter your legal full name"
+            required
+          />
+
+        </div>
+
+      </div>
+
+
+      <div class="group">
+
+        <label
+          for="phone"
+        >
+          Phone Number
+        </label>
+
+        <div class="field">
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <path
+                d="M5 4h3l2 5-2 2c1.4 2.7 3.4 4.7 6 6l2-2 5 2v3c0 1.1-.9 2-2 2C10.4 22 2 13.6 2 3c0-1.1.9-2 2-2h1"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="phone"
+            type="tel"
+            placeholder="enter your phone number"
+            required
+          />
+
+        </div>
+
+      </div>
+
+
+      <div class="group">
+
+        <label
+          for="email"
+        >
+          Email
+        </label>
+
+        <div class="field">
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <rect
+                x="3"
+                y="5"
+                width="18"
+                height="14"
+                rx="2"
+              ></rect>
+
+              <path
+                d="M4 7l8 6 8-6"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="email"
+            type="email"
+            placeholder="enter your email"
+            required
+          />
+
+        </div>
+
+      </div>
+      <div class="group">
+
+        <label
+          for="password"
+        >
+          Password
+        </label>
+
+        <div
+          class="field password-wrap"
+        >
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <rect
+                x="5"
+                y="10"
+                width="14"
+                height="10"
+                rx="2"
+              ></rect>
+
+              <path
+                d="M8 10V7a4 4 0 0 1 8 0v3"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="password"
+            type="password"
+            placeholder="create password"
+            required
+          />
+
+
+          <button
+            type="button"
+            class="eye-btn"
+            data-target="password"
+            aria-label="Show password"
+          >
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-open"
+            >
+
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+              ></path>
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              ></circle>
+
+            </svg>
+
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-hidden"
+            >
+
+              <path
+                d="M3 3l18 18"
+              ></path>
+
+              <path
+                d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 3-3"
+              ></path>
+
+              <path
+                d="M6.2 6.2C4.3 7.6 3 9.7 2 12c1.5 3.5 5.2 7 10 7 1.6 0 3.1-.3 4.4-.8"
+              ></path>
+
+              <path
+                d="M9.9 4.2A10.8 10.8 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-4.1 5.3"
+              ></path>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="group">
+
+        <label
+          for="confirmPassword"
+        >
+          Confirm Password
+        </label>
+
+        <div
+          class="field password-wrap"
+        >
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <rect
+                x="5"
+                y="10"
+                width="14"
+                height="10"
+                rx="2"
+              ></rect>
+
+              <path
+                d="M8 10V7a4 4 0 0 1 8 0v3"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="confirmPassword"
+            type="password"
+            placeholder="confirm password"
+            required
+          />
+
+
+          <button
+            type="button"
+            class="eye-btn"
+            data-target="confirmPassword"
+            aria-label="Show confirm password"
+          >
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-open"
+            >
+
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+              ></path>
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              ></circle>
+
+            </svg>
+
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-hidden"
+            >
+
+              <path
+                d="M3 3l18 18"
+              ></path>
+
+              <path
+                d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 3-3"
+              ></path>
+
+              <path
+                d="M6.2 6.2C4.3 7.6 3 9.7 2 12c1.5 3.5 5.2 7 10 7 1.6 0 3.1-.3 4.4-.8"
+              ></path>
+
+              <path
+                d="M9.9 4.2A10.8 10.8 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-4.1 5.3"
+              ></path>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="group">
+
+        <label
+          for="fundPin"
+        >
+          Fund PIN
+        </label>
+
+        <div
+          class="field password-wrap"
+        >
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <rect
+                x="5"
+                y="10"
+                width="14"
+                height="10"
+                rx="2"
+              ></rect>
+
+              <path
+                d="M8 10V7a4 4 0 0 1 8 0v3"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="fundPin"
+            type="password"
+            placeholder="create 4-digit fund PIN"
+            maxlength="4"
+            inputmode="numeric"
+            required
+          />
+
+
+          <button
+            type="button"
+            class="eye-btn"
+            data-target="fundPin"
+            aria-label="Show fund PIN"
+          >
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-open"
+            >
+
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+              ></path>
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              ></circle>
+
+            </svg>
+
+
+            <svg
+              viewBox="0 0 24 24"
+              class="eye-hidden"
+            >
+
+              <path
+                d="M3 3l18 18"
+              ></path>
+
+              <path
+                d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 3-3"
+              ></path>
+
+              <path
+                d="M6.2 6.2C4.3 7.6 3 9.7 2 12c1.5 3.5 5.2 7 10 7 1.6 0 3.1-.3 4.4-.8"
+              ></path>
+
+              <path
+                d="M9.9 4.2A10.8 10.8 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-4.1 5.3"
+              ></path>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- OPTIONAL REFERRAL CODE -->
+
+      <div class="group">
+
+        <label
+          for="referralCode"
+        >
+          Referral Code
+          <span
+            style="
+              color:#7d8797;
+              font-size:13px;
+              margin-left:4px;
+            "
+          >
+            (Optional)
+          </span>
+        </label>
+
+
+        <div
+          id="referralField"
+          class="field referral-field"
+        >
+
+          <span
+            class="icon"
+            aria-hidden="true"
+          >
+
+            <svg viewBox="0 0 24 24">
+
+              <circle
+                cx="9"
+                cy="8"
+                r="3"
+              ></circle>
+
+              <circle
+                cx="17"
+                cy="10"
+                r="2.5"
+              ></circle>
+
+              <path
+                d="M3.5 19c.7-3.3 2.6-5 5.5-5s4.8 1.7 5.5 5"
+              ></path>
+
+              <path
+                d="M14.5 15.5c1.2-.8 2.4-.9 3.4-.5 1.2.5 2 1.5 2.6 3"
+              ></path>
+
+            </svg>
+
+          </span>
+
+
+          <input
+            id="referralCode"
+            type="text"
+            placeholder="enter referral code"
+            maxlength="12"
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+
+
+          <button
+            type="button"
+            id="verifyReferralButton"
+            class="referral-verify-btn"
+          >
+            Verify
+          </button>
+
+
+          <div
+            id="referralCheck"
+            class="referral-check"
+            aria-hidden="true"
+          >
+            ✓
+          </div>
+
+        </div>
+
+
+        <div
+          id="referralStatus"
+          class="referral-status"
+        ></div>
+
+      </div>
+
+
+      <div class="group">
+
+        <label
+          for="state"
+        >
+          State
+        </label>
+
+        <div class="field">
+
+          <select
+            id="state"
+            required
+          >
+
+            <option
+              selected
+              disabled
+              value=""
+            >
+              Select State
+            </option>
+
+            <option>Abia</option>
+            <option>Adamawa</option>
+            <option>Akwa Ibom</option>
+            <option>Anambra</option>
+            <option>Bauchi</option>
+            <option>Bayelsa</option>
+            <option>Benue</option>
+            <option>Borno</option>
+            <option>Cross River</option>
+            <option>Delta</option>
+            <option>Ebonyi</option>
+            <option>Edo</option>
+            <option>Ekiti</option>
+            <option>Enugu</option>
+            <option>FCT</option>
+            <option>Gombe</option>
+            <option>Imo</option>
+            <option>Jigawa</option>
+            <option>Kaduna</option>
+            <option>Kano</option>
+            <option>Katsina</option>
+            <option>Kebbi</option>
+            <option>Kogi</option>
+            <option>Kwara</option>
+            <option>Lagos</option>
+            <option>Nasarawa</option>
+            <option>Niger</option>
+            <option>Ogun</option>
+            <option>Ondo</option>
+            <option>Osun</option>
+            <option>Oyo</option>
+            <option>Plateau</option>
+            <option>Rivers</option>
+            <option>Sokoto</option>
+            <option>Taraba</option>
+            <option>Yobe</option>
+            <option>Zamfara</option>
+
+          </select>
+
+
+          <span class="arrow">
+            ⌄
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <p class="agreement">
+
+        By registering you agree to FunSub
+
+        <a href="#">
+          Privacy Policy
+        </a>
+
+        and
+
+        <a href="#">
+          Terms and conditions
+        </a>
+
+      </p>
+
+
+      <div class="spacer"></div>
+
+
+      <button
+        class="btn"
+        id="registerButton"
+        type="submit"
+      >
+        Continue
+      </button>
+
+
+      <div class="bottom">
+
+        I have an existing account
+
+        <a href="login.html">
+          Login
+        </a>
+
+      </div>
+
+    </form>
+
+  </main>
+  <script>
+
+    "use strict";
+
+
+    const registerForm =
+      document.getElementById(
+        "registerForm"
+      );
+
+
+    const loader =
+      document.getElementById(
+        "loader"
+      );
+
+
+    const toast =
+      document.getElementById(
+        "toast"
+      );
+
+
+    const toastTitle =
+      document.getElementById(
+        "toastTitle"
+      );
+
+
+    const toastMessage =
+      document.getElementById(
+        "toastMessage"
+      );
+
+
+    const toastIconPath =
+      document.getElementById(
+        "toastIconPath"
+      );
+
+
+    const registerButton =
+      document.getElementById(
+        "registerButton"
+      );
+
+
+    const referralCodeInput =
+      document.getElementById(
+        "referralCode"
+      );
+
+
+    const verifyReferralButton =
+      document.getElementById(
+        "verifyReferralButton"
+      );
+
+
+    const referralCheck =
+      document.getElementById(
+        "referralCheck"
+      );
+
+
+    const referralField =
+      document.getElementById(
+        "referralField"
+      );
+
+
+    const referralStatus =
+      document.getElementById(
+        "referralStatus"
+      );
+
+
+    const storageKey =
+      "funsub_user";
+
+
+    const loggedKey =
+      "funsub_logged_in";
+
+
+    const tokenKey =
+      "funsub_token";
+
+
+    const walletKey =
+      "funsub_wallet";
+
+
+    const API_BASE_URL =
+      (window.FUNSUB_API_BASE);
+
+
+    let referralVerified =
+      false;
+
+
+    let verifiedReferralCode =
+      "";
+
+
+    let referralVerificationInProgress =
+      false;
+
+
+    function showLoader(){
+
+      loader.classList.add(
+        "show"
+      );
+
+    }
+
+
+    function hideLoader(){
+
+      loader.classList.remove(
+        "show"
+      );
+
+    }
+
+
+    function showToast(
+      title,
+      message,
+      type = "success"
+    ){
+
+      toastTitle.textContent =
+        title;
+
+
+      toastMessage.textContent =
+        message;
+
+
+      if(
+        type === "error"
+      ){
+
+        toast.style.borderColor =
+          "rgba(226,77,77,.40)";
+
+        toast.querySelector(
+          ".toast-icon"
+        ).style.background =
+          "rgba(226,77,77,.16)";
+
+
+        toastIconPath.setAttribute(
+          "d",
+          "M6 6l12 12M18 6L6 18"
+        );
+
+
+        toastIconPath.style.stroke =
+          "var(--danger)";
+
+      }else{
+
+        toast.style.borderColor =
+          "rgba(31,180,108,.35)";
+
+        toast.querySelector(
+          ".toast-icon"
+        ).style.background =
+          "rgba(31,180,108,.16)";
+
+
+        toastIconPath.setAttribute(
+          "d",
+          "M20 6L9 17l-5-5"
+        );
+
+
+        toastIconPath.style.stroke =
+          "var(--success)";
+
+      }
+
+
+      toast.classList.add(
+        "show"
+      );
+
+
+      clearTimeout(
+        showToast.timer
+      );
+
+
+      showToast.timer =
+        setTimeout(
+          () => {
+
+            hideToast();
+
+          },
+          3200
+        );
+
+    }
+
+
+    function hideToast(){
+
+      toast.classList.remove(
+        "show"
+      );
+
+    }
+
+
+    /*
+     * Password visibility
+     */
+    document
+      .querySelectorAll(
+        ".eye-btn"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              const targetId =
+                button.getAttribute(
+                  "data-target"
+                );
+
+
+              const input =
+                document.getElementById(
+                  targetId
+                );
+
+
+              if(!input){
+                return;
+              }
+
+
+              const isPassword =
+                input.type ===
+                "password";
+
+
+              input.type =
+                isPassword
+                  ? "text"
+                  : "password";
+
+
+              button.setAttribute(
+                "aria-label",
+                isPassword
+                  ? "Hide password"
+                  : "Show password"
+              );
+
+
+              const openEye =
+                button.querySelector(
+                  ".eye-open"
+                );
+
+
+              const hiddenEye =
+                button.querySelector(
+                  ".eye-hidden"
+                );
+
+
+              if(openEye){
+
+                openEye.style.display =
+                  isPassword
+                    ? "none"
+                    : "block";
+
+              }
+
+
+              if(hiddenEye){
+
+                hiddenEye.style.display =
+                  isPassword
+                    ? "block"
+                    : "none";
+
+              }
+
+            }
+          );
+
+        }
+      );
+
+
+    /*
+     * Referral code input is always
+     * normalized to uppercase.
+     */
+    referralCodeInput.addEventListener(
+      "input",
+      () => {
+
+        /*
+         * Once verified, do not allow
+         * the value to be changed.
+         */
+        if(
+          referralVerified
+        ){
+
+          referralCodeInput.value =
+            verifiedReferralCode;
+
+          return;
+
+        }
+
+
+        referralCodeInput.value =
+          referralCodeInput.value
+            .toUpperCase()
+            .replace(
+              /\s+/g,
+              ""
+            )
+            .slice(
+              0,
+              12
+            );
+
+
+        /*
+         * If the user starts changing an
+         * unverified value, keep it editable
+         * and clear previous error text.
+         */
+        referralStatus.textContent =
+          "";
+
+
+        referralStatus.className =
+          "referral-status";
+
+      }
+    );
+
+
+    /*
+     * Verify referral code.
+     */
+    verifyReferralButton.addEventListener(
+      "click",
+      async () => {
+
+        if (!window.FUNSUB_API_CONFIG_LOADED || !API_BASE_URL) {
+          showToast(
+            "Backend not configured",
+            window.FUNSUB_API_CONFIG_ERROR || "The shared backend URL is not configured.",
+            "error"
+          );
+          return;
+        }
+
+        if(
+          referralVerificationInProgress
+        ){
+
+          return;
+
+        }
+
+
+        const code =
+          String(
+            referralCodeInput.value ||
+            ""
+          )
+            .trim()
+            .toUpperCase();
+
+
+        /*
+         * Empty referral code is allowed.
+         */
+        if(!code){
+
+          referralStatus.textContent =
+            "Referral code is optional.";
+
+          referralStatus.className =
+            "referral-status";
+
+
+          showToast(
+            "Referral Code",
+            "You can continue without a referral code."
+          );
+
+
+          return;
+
+        }
+
+
+        /*
+         * Your existing referrer.js
+         * currently uses 12-character
+         * alphanumeric referral codes.
+         */
+        if(
+          !/^[A-Z0-9]{12}$/.test(
+            code
+          )
+        ){
+
+          referralStatus.textContent =
+            "Enter a valid 12-character referral code.";
+
+          referralStatus.className =
+            "referral-status error";
+
+
+          showToast(
+            "Invalid Referral Code",
+            "Referral code must be 12 letters/numbers.",
+            "error"
+          );
+
+
+          return;
+
+        }
+
+
+        referralVerificationInProgress =
+          true;
+
+
+        verifyReferralButton.disabled =
+          true;
+
+
+        verifyReferralButton.textContent =
+          "Checking...";
+
+
+        referralStatus.textContent =
+          "Verifying referral code...";
+
+
+        referralStatus.className =
+          "referral-status";
+
+
+        try{
+
+          const response =
+            await fetch(
+              `${API_BASE_URL}/api/referral/verify`,
+              {
+
+                method:
+                  "POST",
+
+                headers:{
+
+                  "Content-Type":
+                    "application/json",
+
+                  Accept:
+                    "application/json"
+
+                },
+
+                body:
+                  JSON.stringify({
+
+                    referralCode:
+                      code
+
+                  })
+
+              }
+            );
+
+
+          const data =
+            await response
+              .json()
+              .catch(
+                () => ({})
+              );
+
+
+          if(
+            !response.ok
+          ){
+
+            throw new Error(
+              data?.message ||
+              data?.data?.message ||
+              "Referral code does not exist."
+            );
+
+          }
+
+
+          const valid =
+            data?.valid === true ||
+            data?.data?.valid === true ||
+            data?.referral?.valid === true ||
+            data?.data?.referral?.valid === true;
+
+
+          if(!valid){
+
+            throw new Error(
+              data?.message ||
+              data?.data?.message ||
+              "Referral code does not exist."
+            );
+
+          }
+
+
+          /*
+           * Lock the verified code.
+           */
+          referralVerified =
+            true;
+
+
+          verifiedReferralCode =
+            code;
+
+
+          referralCodeInput.value =
+            code;
+
+
+          referralCodeInput.readOnly =
+            true;
+
+
+          referralVerifySuccess();
+
+        }catch(error){
+
+          referralVerified =
+            false;
+
+
+          verifiedReferralCode =
+            "";
+
+
+          referralCodeInput.readOnly =
+            false;
+
+
+          referralStatus.textContent =
+            error?.message ||
+            "Unable to verify referral code.";
+
+
+          referralStatus.className =
+            "referral-status error";
+
+
+          showToast(
+            "Verification Failed",
+            error?.message ||
+            "Unable to verify referral code.",
+            "error"
+          );
+
+        }finally{
+
+          referralVerificationInProgress =
+            false;
+
+
+          if(
+            !referralVerified
+          ){
+
+            verifyReferralButton.disabled =
+              false;
+
+
+            verifyReferralButton.textContent =
+              "Verify";
+
+          }
+
+        }
+
+      }
+    );
+
+
+    function referralVerifySuccess(){
+
+      referralField.classList.add(
+        "verified"
+      );
+
+
+      verifyReferralButton.classList.add(
+        "hide"
+      );
+
+
+      referralCheck.classList.add(
+        "show"
+      );
+
+
+      referralStatus.textContent =
+        "Referral code verified successfully.";
+
+
+      referralStatus.className =
+        "referral-status success";
+
+
+      showToast(
+        "Referral Verified",
+        "The referral code is valid."
+      );
+
+    }
+
+
+    function resetReferralVerification(){
+
+      referralVerified =
+        false;
+
+
+      verifiedReferralCode =
+        "";
+
+
+      referralCodeInput.readOnly =
+        false;
+
+
+      referralField.classList.remove(
+        "verified"
+      );
+
+
+      verifyReferralButton.classList.remove(
+        "hide"
+      );
+
+
+      verifyReferralButton.disabled =
+        false;
+
+
+      verifyReferralButton.textContent =
+        "Verify";
+
+
+      referralCheck.classList.remove(
+        "show"
+      );
+
+
+      referralStatus.textContent =
+        "";
+
+
+      referralStatus.className =
+        "referral-status";
+
+    }
+
+
+    /*
+     * If the user deletes/replaces the
+     * referral code by script or browser
+     * autofill, verification is reset.
+     */
+    referralCodeInput.addEventListener(
+      "change",
+      () => {
+
+        if(
+          referralVerified &&
+          referralCodeInput.value !==
+            verifiedReferralCode
+        ){
+
+          resetReferralVerification();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Registration
+     */
+    registerForm.addEventListener(
+      "submit",
+      async function(e){
+
+        e.preventDefault();
+
+        if (!window.FUNSUB_API_CONFIG_LOADED || !API_BASE_URL) {
+          showToast(
+            "Backend not configured",
+            window.FUNSUB_API_CONFIG_ERROR || "The shared backend URL is not configured.",
+            "error"
+          );
+          return;
+        }
+
+        const fullName =
+          document.getElementById(
+            "fullName"
+          ).value.trim();
+
+
+        const phone =
+          document.getElementById(
+            "phone"
+          ).value.trim();
+
+
+        const email =
+          document.getElementById(
+            "email"
+          ).value.trim();
+
+
+        const password =
+          document.getElementById(
+            "password"
+          ).value;
+
+
+        const confirmPassword =
+          document.getElementById(
+            "confirmPassword"
+          ).value;
+
+
+        const fundPin =
+          document.getElementById(
+            "fundPin"
+          ).value.trim();
+
+
+        const state =
+          document.getElementById(
+            "state"
+          ).value;
+
+
+        /*
+         * Only send a referral code
+         * after it has been verified.
+         */
+        const referralCodeToSend =
+          referralVerified
+            ? verifiedReferralCode
+            : "";
+
+
+        if(
+          !fullName ||
+          !phone ||
+          !email ||
+          !password ||
+          !confirmPassword ||
+          !fundPin ||
+          !state
+        ){
+
+          showToast(
+            "Error",
+            "Please fill in all required fields.",
+            "error"
+          );
+
+          return;
+
+        }
+
+
+        if(
+          password.length < 6
+        ){
+
+          showToast(
+            "Error",
+            "Password must be at least 6 characters.",
+            "error"
+          );
+
+          return;
+
+        }
+
+
+        if(
+          password !==
+          confirmPassword
+        ){
+
+          showToast(
+            "Error",
+            "Passwords do not match.",
+            "error"
+          );
+
+          return;
+
+        }
+
+
+        if(
+          !/^\d{4}$/.test(
+            fundPin
+          )
+        ){
+
+          showToast(
+            "Error",
+            "Fund PIN must be exactly 4 digits.",
+            "error"
+          );
+
+          return;
+
+        }
+
+
+        /*
+         * A typed but unverified referral
+         * code is not silently accepted.
+         */
+        const typedReferralCode =
+          String(
+            referralCodeInput.value ||
+            ""
+          )
+            .trim()
+            .toUpperCase();
+
+
+        if(
+          typedReferralCode &&
+          !referralVerified
+        ){
+
+          showToast(
+            "Verify Referral Code",
+            "Please verify the referral code before registering.",
+            "error"
+          );
+
+
+          referralStatus.textContent =
+            "Please verify this referral code first.";
+
+
+          referralStatus.className =
+            "referral-status error";
+
+
+          referralCodeInput.focus();
+
+
+          return;
+
+        }
+
+
+        registerButton.disabled =
+          true;
+
+
+        showLoader();
+
+
+        try{
+
+          const response =
+            await fetch(
+              `${API_BASE_URL}/api/auth/register`,
+              {
+
+                method:"POST",
+
+                headers:{
+
+                  "Content-Type":
+                    "application/json",
+
+                  Accept:
+                    "application/json"
+
+                },
+
+                body:
+                  JSON.stringify({
+
+                    fullName,
+
+                    phone,
+
+                    email,
+
+                    password,
+
+                    confirmPassword,
+
+                    fundPin,
+
+                    state,
+
+                    referralCode:
+                      referralCodeToSend
+
+                  })
+
+              }
+            );
+
+
+          const data =
+            await response
+              .json()
+              .catch(
+                () => null
+              );
+
+
+          if(
+            !response.ok
+          ){
+
+            throw new Error(
+              data?.message ||
+              data?.data?.message ||
+              "Registration failed."
+            );
+
+          }
+          /*
+           * Save exactly what the
+           * backend returns.
+           */
+          localStorage.setItem(
+            loggedKey,
+            "false"
+          );
+
+
+          localStorage.setItem(
+            tokenKey,
+            data?.token ||
+            data?.data?.token ||
+            ""
+          );
+
+
+          localStorage.setItem(
+            storageKey,
+            JSON.stringify(
+              data?.user ||
+              data?.data?.user ||
+              {}
+            )
+          );
+
+
+          localStorage.setItem(
+            walletKey,
+            JSON.stringify(
+              data?.wallet ||
+              data?.data?.wallet ||
+              {}
+            )
+          );
+
+
+          hideLoader();
+
+
+          showToast(
+            "Success",
+            data?.message ||
+            data?.data?.message ||
+            "Registration successful."
+          );
+
+
+          setTimeout(
+            () => {
+
+              hideToast();
+
+              window.location.href =
+                "login";
+
+            },
+            1800
+          );
+
+
+        }catch(error){
+
+          hideLoader();
+
+
+          showToast(
+            "Error",
+            error?.message ||
+            "Unable to reach the server.",
+            "error"
+          );
+
+
+        }finally{
+
+          /*
+           * Don't re-enable if we are
+           * already redirecting.
+           */
+          if(
+            document.visibilityState !==
+            "hidden"
+          ){
+
+            registerButton.disabled =
+              false;
+
+          }
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Only digits are allowed in
+     * the Fund PIN.
+     */
+    document.getElementById(
+      "fundPin"
+    ).addEventListener(
+      "input",
+      event => {
+
+        event.target.value =
+          event.target.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              4
+            );
+
+      }
+    );
+
+
+    /*
+     * Prevent accidental spaces in
+     * referral code.
+     */
+    referralCodeInput.addEventListener(
+      "keydown",
+      event => {
+
+        if(
+          event.key ===
+          " "
+        ){
+
+          event.preventDefault();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * If the user presses Enter while
+     * inside referral code, verify it
+     * instead of submitting registration.
+     */
+    referralCodeInput.addEventListener(
+      "keydown",
+      event => {
+
+        if(
+          event.key ===
+          "Enter"
+        ){
+
+          event.preventDefault();
+
+          if(
+            !referralVerified
+          ){
+
+            verifyReferralButton.click();
+
+          }
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Before leaving the page, don't
+     * keep any camera/session logic here.
+     */
+    window.addEventListener(
+      "pageshow",
+      () => {
+
+        hideLoader();
+
+      }
+    );
+
+  </script>
+
+<script src="theme.js" defer></script>
+</body>
+
+</html>

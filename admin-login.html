@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>FunSub Admin Login</title>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --border: #dddddd;
+      --input-bg: #ffffff;
+      --gold: #d4af37;
+      --gold-soft: #fff9e6;
+      --danger: #b42318;
+      --danger-bg: #fee4e2;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .admin-login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .admin-brand-mark {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      background: var(--gold);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .admin-brand-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .admin-brand-subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .admin-login-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .admin-login-header h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .admin-login-header p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .field-group input[type="email"],
+    .field-group input[type="password"] {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .field-group input:focus {
+      border-color: var(--gold);
+    }
+
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .login-pin-box {
+      width: 38px;
+      height: 48px;
+      border-radius: 11px;
+      border: 1.6px solid var(--border);
+      background: var(--input-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .login-pin-box.filled {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .pin-hidden-input {
+      position: absolute;
+      left: -99999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pin-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .admin-login-button {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 15px;
+      background: var(--gold);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .admin-login-button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .admin-login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .admin-login-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 420px) {
+      .admin-login-page {
+        padding: 10px;
+      }
+
+      .admin-login-card {
+        padding: 21px 15px;
+      }
+
+      .login-pin-box {
+        width: 35px;
+        height: 45px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="admin-login-page">
+
+    <section class="admin-login-card">
+
+      <div class="admin-brand">
+
+        <div class="admin-brand-mark">
+          F
+        </div>
+
+        <div class="admin-brand-name">
+          FunSub
+        </div>
+
+        <div class="admin-brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+   
+
+      <form id="adminLoginForm">
+
+        <div class="field-group">
+
+          <label for="adminEmail">
+            Admin Email
+          </label>
+
+          <input
+            id="adminEmail"
+            type="email"
+            autocomplete="username"
+            placeholder="Enter admin email"
+            required
+          >
+
+        </div>
+
+        <div class="field-group">
+
+          <label for="adminPassword">
+            Password
+          </label>
+
+          <input
+            id="adminPassword"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter admin password"
+            required
+          >
+
+        </div>
+
+        <div class="field-group">
+
+          <label>
+            Admin PIN
+          </label>
+
+          <div class="pin-boxes login-pin-boxes">
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox0"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox1"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox2"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox3"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox4"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox5"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox6"
+            ></div>
+
+            <div
+              class="login-pin-box"
+              id="loginPinBox7"
+            ></div>
+
+          </div>
+
+          <input
+            id="adminPin"
+            class="pin-hidden-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            autocomplete="off"
+            aria-label="8 digit admin PIN"
+            required
+          >
+
+          <p class="pin-hint">
+            Enter your 8-digit Admin PIN.
+          </p>
+
+        </div>
+
+        <div
+          id="adminLoginError"
+          class="admin-login-error"
+          hidden
+        ></div>
+
+        <button
+          id="adminLoginButton"
+          class="admin-login-button"
+          type="submit"
+        >
+          Login
+        </button>
+
+      </form>
+
+      <div class="admin-login-footer">
+        Protected administration area
+      </div>
+
+    </section>
+
+  </main>
+  <script>
+
+  const ADMIN_API_BASE =
+    (window.FUNSUB_API_BASE + '/api/admin');
+
+  const ADMIN_TOKEN_KEY =
+    "funsup_admin_token";
+
+  const ADMIN_CHALLENGE_KEY =
+    "funsup_admin_challenge";
+
+  const ADMIN_PIN_KEY =
+    "funsup_admin_pin";
+
+  const ADMIN_LOGIN_EMAIL_KEY =
+    "funsup_admin_email";
+
+
+  const adminLoginForm =
+    document.getElementById(
+      "adminLoginForm"
+    );
+
+  const adminEmail =
+    document.getElementById(
+      "adminEmail"
+    );
+
+  const adminPassword =
+    document.getElementById(
+      "adminPassword"
+    );
+
+  const adminPin =
+    document.getElementById(
+      "adminPin"
+    );
+
+  const adminLoginButton =
+    document.getElementById(
+      "adminLoginButton"
+    );
+
+  const adminLoginError =
+    document.getElementById(
+      "adminLoginError"
+    );
+
+
+  function showAdminLoginError(
+    message
+  ) {
+
+    adminLoginError.textContent =
+      message ||
+      "Unable to login.";
+
+    adminLoginError.hidden =
+      false;
+  }
+
+
+  function clearAdminLoginError() {
+
+    adminLoginError.textContent =
+      "";
+
+    adminLoginError.hidden =
+      true;
+  }
+
+
+  function renderAdminPin() {
+
+    const value =
+      String(
+        adminPin.value ||
+        ""
+      );
+
+    for (
+      let i = 0;
+      i < 8;
+      i++
+    ) {
+
+      const box =
+        document.getElementById(
+          `loginPinBox${i}`
+        );
+
+      if (!box) {
+        continue;
+      }
+
+      const filled =
+        i < value.length;
+
+      box.textContent =
+        filled
+          ? "•"
+          : "";
+
+      box.classList.toggle(
+        "filled",
+        filled
+      );
+    }
+  }
+
+
+  function decodeJwt(
+    token
+  ) {
+
+    try {
+
+      const parts =
+        String(
+          token
+        ).split(
+          "."
+        );
+
+      if (
+        parts.length !==
+        3
+      ) {
+        return null;
+      }
+
+      let base64 =
+        parts[1]
+          .replace(
+            /-/g,
+            "+"
+          )
+          .replace(
+            /_/g,
+            "/"
+          );
+
+      while (
+        base64.length %
+        4
+      ) {
+        base64 += "=";
+      }
+
+      return JSON.parse(
+        atob(base64)
+      );
+
+    } catch (_) {
+
+      return null;
+    }
+  }
+
+
+  function saveChallengeToken(
+    challengeToken
+  ) {
+
+    if (!challengeToken) {
+      return false;
+    }
+
+    localStorage.setItem(
+      ADMIN_CHALLENGE_KEY,
+      challengeToken
+    );
+
+    const savedToken =
+      localStorage.getItem(
+        ADMIN_CHALLENGE_KEY
+      );
+
+    return Boolean(
+      savedToken
+    );
+  }
+
+
+  function clearOldAdminSession() {
+
+    localStorage.removeItem(
+      ADMIN_TOKEN_KEY
+    );
+
+    localStorage.removeItem(
+      ADMIN_CHALLENGE_KEY
+    );
+
+    localStorage.removeItem(
+      ADMIN_PIN_KEY
+    );
+
+    localStorage.removeItem(
+      ADMIN_LOGIN_EMAIL_KEY
+    );
+  }
+
+
+  async function adminLogin() {
+
+    clearAdminLoginError();
+
+    if (!window.FUNSUB_API_CONFIG_LOADED || !window.FUNSUB_API_BASE) {
+      showAdminLoginError(
+        window.FUNSUB_API_CONFIG_ERROR ||
+        "The shared backend URL is not configured for this frontend."
+      );
+      return;
+    }
+
+    const email =
+      String(
+        adminEmail.value ||
+        ""
+      ).trim();
+
+    const password =
+      String(
+        adminPassword.value ||
+        ""
+      );
+
+    const pin =
+      String(
+        adminPin.value ||
+        ""
+      ).trim();
+
+
+    if (!email) {
+
+      showAdminLoginError(
+        "Admin email is required."
+      );
+
+      return;
+    }
+
+
+    if (!password) {
+
+      showAdminLoginError(
+        "Admin password is required."
+      );
+
+      return;
+    }
+
+
+    if (
+      !/^\d{8}$/.test(
+        pin
+      )
+    ) {
+
+      showAdminLoginError(
+        "Admin PIN must be exactly 8 digits."
+      );
+
+      return;
+    }
+
+
+    adminLoginButton.disabled =
+      true;
+
+    adminLoginButton.textContent =
+      "Verifying...";
+
+
+    try {
+
+      /*
+       * Start with a clean admin
+       * session from the previous login.
+       */
+      clearOldAdminSession();
+
+
+      /*
+       * STEP 1
+       *
+       * Verify admin email + password.
+       *
+       * The backend returns:
+       * - challengeToken
+       * - pinConfigured
+       */
+      const loginResponse =
+        await fetch(
+          `${ADMIN_API_BASE}/login`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              Accept:
+                "application/json"
+            },
+
+            body:
+              JSON.stringify({
+                identifier:
+                  email,
+
+                password:
+                  password
+              })
+          }
+        );
+
+
+      const loginData =
+        await loginResponse
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if (
+        !loginResponse.ok ||
+        loginData?.success === false
+      ) {
+
+        throw new Error(
+          loginData?.message ||
+          loginData?.data?.message ||
+          "Admin login failed."
+        );
+      }
+
+
+      /*
+       * Support both:
+       *
+       * {
+       *   challengeToken,
+       *   pinConfigured
+       * }
+       *
+       * and:
+       *
+       * {
+       *   data: {
+       *     challengeToken,
+       *     pinConfigured
+       *   }
+       * }
+       */
+      const loginPayload =
+        loginData?.data ||
+        loginData;
+
+
+      const challengeToken =
+        loginPayload?.challengeToken ||
+        loginData?.challengeToken ||
+        loginData?.data?.challengeToken;
+
+
+      const pinConfigured =
+        loginPayload?.pinConfigured ??
+        loginData?.pinConfigured ??
+        loginData?.data?.pinConfigured ??
+        false;
+
+
+      if (!challengeToken) {
+
+        throw new Error(
+          "Admin challenge token was not returned."
+        );
+      }
+
+
+      /*
+       * Save the challenge immediately.
+       *
+       * This is important because the
+       * dashboard/protected pages use it.
+       */
+      const challengeSaved =
+        saveChallengeToken(
+          challengeToken
+        );
+
+
+      if (!challengeSaved) {
+
+        throw new Error(
+          "Admin challenge token could not be saved."
+        );
+      }
+
+
+      /*
+       * Check the challenge itself before
+       * continuing.
+       */
+      const challengePayload =
+        decodeJwt(
+          challengeToken
+        );
+
+
+      if (
+        challengePayload?.exp
+      ) {
+
+        const challengeExpiry =
+          Number(
+            challengePayload.exp
+          ) * 1000;
+
+
+        if (
+          Number.isFinite(
+            challengeExpiry
+          ) &&
+          Date.now() >=
+            challengeExpiry
+        ) {
+
+          throw new Error(
+            "Admin challenge token has already expired. Please login again."
+          );
+        }
+      }
+
+
+      /*
+       * ==================================================
+       * FRESH DATABASE / INITIAL PIN SETUP
+       * ==================================================
+       *
+       * If pinConfigured is false, there is no
+       * admin_security.pin_hash yet.
+       *
+       * The 8-digit PIN supplied on this login
+       * becomes the initial Admin PIN.
+       *
+       * The backend hashes it with bcrypt.
+       */
+      if (
+        pinConfigured === false
+      ) {
+
+        const setupResponse =
+          await fetch(
+            `${ADMIN_API_BASE}/pin/initial-setup`,
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+
+                Accept:
+                  "application/json"
+              },
+
+              body:
+                JSON.stringify({
+                  challengeToken:
+                    challengeToken,
+
+                  newPin:
+                    pin
+                })
+            }
+          );
+
+
+        const setupData =
+          await setupResponse
+            .json()
+            .catch(
+              () => ({})
+            );
+
+
+        if (
+          !setupResponse.ok ||
+          setupData?.success === false
+        ) {
+
+          throw new Error(
+            setupData?.message ||
+            setupData?.data?.message ||
+            "Unable to configure the initial Admin PIN."
+          );
+        }
+      }
+
+
+      /*
+       * ==================================================
+       * EXISTING PIN
+       * ==================================================
+       *
+       * If pinConfigured is true, the above setup
+       * is skipped and the entered PIN is simply
+       * verified normally.
+       */
+
+      /*
+       * STEP 2
+       *
+       * Verify the 8-digit Admin PIN.
+       *
+       * This returns the real authenticated
+       * Admin JWT.
+       */
+      const verifyResponse =
+        await fetch(
+          `${ADMIN_API_BASE}/verify`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              Accept:
+                "application/json"
+            },
+
+            body:
+              JSON.stringify({
+                challengeToken:
+                  challengeToken,
+
+                adminPin:
+                  pin
+              })
+          }
+        );
+
+
+      const verifyData =
+        await verifyResponse
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if (
+        !verifyResponse.ok ||
+        verifyData?.success === false
+      ) {
+
+        throw new Error(
+          verifyData?.message ||
+          verifyData?.data?.message ||
+          "Admin PIN verification failed."
+        );
+      }
+
+
+      const token =
+        verifyData?.token ||
+        verifyData?.data?.token ||
+        verifyData?.result?.token ||
+        verifyData?.data?.data?.token;
+
+
+      if (!token) {
+
+        throw new Error(
+          "Admin authentication token was not returned."
+        );
+      }
+
+
+      const tokenPayload =
+        decodeJwt(
+          token
+        );
+
+
+      if (
+        tokenPayload?.exp
+      ) {
+
+        const expiry =
+          Number(
+            tokenPayload.exp
+          ) * 1000;
+
+
+        if (
+          Number.isFinite(
+            expiry
+          ) &&
+          Date.now() >=
+            expiry
+        ) {
+
+          throw new Error(
+            "Server returned an already-expired Admin JWT."
+          );
+        }
+      }
+
+
+      /*
+       * Save the authenticated admin session.
+       */
+      localStorage.setItem(
+        ADMIN_TOKEN_KEY,
+        token
+      );
+
+
+      localStorage.setItem(
+        ADMIN_PIN_KEY,
+        pin
+      );
+
+
+      localStorage.setItem(
+        ADMIN_LOGIN_EMAIL_KEY,
+        email
+      );
+
+
+      /*
+       * Challenge token remains saved.
+       *
+       * It is removed only when the admin
+       * logs out.
+       */
+      if (
+        !localStorage.getItem(
+          ADMIN_CHALLENGE_KEY
+        )
+      ) {
+
+        throw new Error(
+          "Admin challenge token was lost after verification."
+        );
+      }
+
+
+      /*
+       * Final destination.
+       */
+      window.location.replace(
+        "admin-dashboard.html"
+      );
+
+
+    } catch (error) {
+
+      console.error(
+        "ADMIN LOGIN ERROR:",
+        error
+      );
+
+      showAdminLoginError(
+        error?.message ||
+        "Unable to login."
+      );
+
+
+    } finally {
+
+      adminLoginButton.disabled =
+        false;
+
+      adminLoginButton.textContent =
+        "Login";
+    }
+  }
+  adminPin.addEventListener(
+    "input",
+    () => {
+
+      adminPin.value =
+        adminPin.value
+          .replace(
+            /\D/g,
+            ""
+          )
+          .slice(
+            0,
+            8
+          );
+
+      renderAdminPin();
+    }
+  );
+
+
+  document
+    .querySelectorAll(
+      ".login-pin-box"
+    )
+    .forEach(
+      box => {
+
+        box.addEventListener(
+          "click",
+          () => {
+
+            adminPin.focus();
+
+          }
+        );
+
+      }
+    );
+
+
+  adminLoginForm.addEventListener(
+    "submit",
+    event => {
+
+      event.preventDefault();
+
+      adminLogin();
+
+    }
+  );
+
+
+  renderAdminPin();
+
+</script>
+</body>
+</html>

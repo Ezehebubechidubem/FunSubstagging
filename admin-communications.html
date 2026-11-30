@@ -1,0 +1,4217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>FunSub Admin - Communications</title>
+
+  <style>
+
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --border: #dddddd;
+      --input-bg: #ffffff;
+      --gold: #D4AF37;
+      --gold-soft: #FFF9E6;
+      --danger: #B42318;
+      --danger-bg: #FEE4E2;
+      --success: #087443;
+      --success-bg: #ECFDF3;
+      --warning: #8A6D00;
+      --sidebar: #111111;
+      --sidebar-text: #ffffff;
+      --shadow: 0 15px 40px rgba(0,0,0,.12);
+    }
+
+    body.dark {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --text: #ffffff;
+      --muted: #b8c0cc;
+      --border: #2b2f38;
+      --input-bg: #232833;
+      --gold: #D4AF37;
+      --gold-soft: #2c2410;
+      --danger: #ff7b7b;
+      --danger-bg: #381b1b;
+      --success: #69d39a;
+      --success-bg: #123222;
+      --warning: #e4c75f;
+      --sidebar: #080808;
+      --sidebar-text: #ffffff;
+      --shadow: 0 15px 40px rgba(0,0,0,.30);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition:
+        background .2s ease,
+        color .2s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 250px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      z-index: 3000;
+      padding: 20px 15px;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 25px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-subtitle {
+      color: #bcbcbc;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      background: transparent;
+      color: var(--sidebar-text);
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 15px;
+    }
+
+    .side-btn {
+      width: 100%;
+      min-height: 45px;
+      border: 1px solid #333333;
+      border-radius: 12px;
+      background: transparent;
+      color: #ffffff;
+      text-align: left;
+      padding: 0 14px;
+    }
+
+    .side-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .side-btn.danger {
+      color: #ff8d8d;
+    }
+
+    .main {
+      margin-left: 250px;
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .header {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hamburger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 22px;
+    }
+
+    .header-title h1 {
+      font-size: 25px;
+    }
+
+    .header-title p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .header-user {
+      margin-left: auto;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-inner {
+      padding: 18px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .input,
+    .select {
+      height: 48px;
+      padding: 0 13px;
+    }
+
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      padding: 12px;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .button {
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      padding: 0 15px;
+      font-weight: 700;
+    }
+
+    .gold-button {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .secondary-button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .danger-button {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .success-button {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .summary-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .summary-value {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .announcement-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .announcement-card {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .announcement-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .announcement-title {
+      font-size: 17px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .announcement-type {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      text-transform: capitalize;
+    }
+
+    .announcement-message {
+      margin-top: 11px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: capitalize;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-active {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-inactive {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .announcement-image {
+      width: 100%;
+      max-width: 360px;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 13px;
+      margin-top: 13px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .announcement-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .announcement-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--muted);
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--muted);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .pagination-info {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pagination-buttons button {
+      min-width: 80px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(0,0,0,.65);
+      display: none;
+      padding: 15px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100vh - 30px);
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 2;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 27px;
+    }
+
+    .form-group {
+      margin-top: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .checkbox-text {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .image-preview {
+      display: none;
+      width: 100%;
+      max-width: 360px;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 13px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .image-preview.show {
+      display: block;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .confirm-text {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 7000;
+      background: rgba(0,0,0,.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .pin-overlay.show {
+      display: flex;
+    }
+
+    .pin-sheet {
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 24px;
+      animation: slideUp .22s ease;
+      box-shadow: 0 -15px 40px rgba(0,0,0,.25);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: .4;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .pin-top {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .pin-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 28px;
+    }
+
+    .pin-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .pin-brand {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 18px;
+    }
+
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .pin-box {
+      width: 43px;
+      height: 52px;
+      border-radius: 12px;
+      border: 1.7px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .pin-box.filled {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .pin-keypad button {
+      height: 68px;
+      border: none;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--border) inset;
+      font-size: 26px;
+    }
+
+    .pin-empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 120px);
+      z-index: 9000;
+      max-width: calc(100% - 30px);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      transition: transform .25s ease;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    .toast.success {
+      border-color: var(--success);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    @media (max-width:1100px) {
+
+      .top-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .announcement-meta {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width:760px) {
+
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 14px;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      .header-user {
+        display: none;
+      }
+
+      .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2900;
+        background: rgba(0,0,0,.45);
+        display: none;
+      }
+
+      .sidebar-overlay.show {
+        display: block;
+      }
+
+      .announcement-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width:600px) {
+
+      .top-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid,
+      .form-grid,
+      .announcement-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width:450px) {
+
+      .pin-box {
+        width: 37px;
+        height: 47px;
+      }
+
+      .modal {
+        padding: 16px;
+        border-radius: 18px;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <div
+    id="sidebarOverlay"
+    class="sidebar-overlay"
+  ></div>
+
+
+  <main class="main">
+
+    <header class="header">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+      >
+        ☰
+      </button>
+
+      <div class="header-title">
+
+        <h1>
+          Communications
+        </h1>
+
+        <p>
+          Manage quick alerts and promotional announcements
+        </p>
+
+      </div>
+
+      <div
+        id="adminName"
+        class="header-user"
+      >
+        Admin
+      </div>
+
+    </header>
+
+
+    <section class="card">
+
+      <div class="card-inner">
+
+        <div class="summary-grid">
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Total
+            </div>
+
+            <div
+              id="totalAnnouncements"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Active
+            </div>
+
+            <div
+              id="activeAnnouncements"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Quick Alerts
+            </div>
+
+            <div
+              id="quickAlertCount"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Promos
+            </div>
+
+            <div
+              id="promoCount"
+              class="summary-value gold"
+            >
+              0
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="top-actions">
+
+          <input
+            id="searchInput"
+            class="input"
+            type="search"
+            placeholder="Search title or message"
+          >
+
+
+          <select
+            id="typeFilter"
+            class="select"
+          >
+
+            <option value="">
+              All types
+            </option>
+
+            <option value="quick_alert">
+              Quick Alerts
+            </option>
+
+            <option value="promo">
+              Promos
+            </option>
+
+          </select>
+
+
+          <select
+            id="statusFilter"
+            class="select"
+          >
+
+            <option value="">
+              All statuses
+            </option>
+
+            <option value="active">
+              Active
+            </option>
+
+            <option value="inactive">
+              Inactive
+            </option>
+
+          </select>
+
+
+          <button
+            type="button"
+            id="refreshAnnouncements"
+            class="button secondary-button"
+          >
+            Refresh
+          </button>
+
+
+          <button
+            type="button"
+            id="createAnnouncement"
+            class="button gold-button"
+          >
+            Add Announcement
+          </button>
+
+        </div>
+
+
+        <div
+          id="announcementList"
+          class="announcement-list"
+        >
+
+          <div class="loading-state">
+            Loading announcements...
+          </div>
+
+        </div>
+
+
+        <div class="pagination">
+
+          <div
+            id="paginationInfo"
+            class="pagination-info"
+          >
+            Loading...
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button
+              type="button"
+              id="previousPage"
+              disabled
+            >
+              Previous
+            </button>
+
+            <button
+              type="button"
+              id="nextPage"
+              disabled
+            >
+              Next
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+    <div
+      id="announcementModal"
+      class="modal-overlay"
+    >
+
+      <div class="modal">
+
+        <div class="modal-header">
+
+          <div>
+
+            <div
+              id="announcementModalTitle"
+              class="modal-title"
+            >
+              Add Announcement
+            </div>
+
+            <div
+              class="muted"
+              style="margin-top:5px;"
+            >
+              Create or update a user-facing announcement.
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="announcementModal"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="announcementType">
+              Type
+            </label>
+
+            <select
+              id="announcementType"
+              class="select"
+            >
+
+              <option value="quick_alert">
+                Quick Alert
+              </option>
+
+              <option value="promo">
+                Promo
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="announcementStatus">
+              Status
+            </label>
+
+            <select
+              id="announcementStatus"
+              class="select"
+            >
+
+              <option value="active">
+                Active
+              </option>
+
+              <option value="inactive">
+                Inactive
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="announcementTitle">
+            Title
+          </label>
+
+          <input
+            id="announcementTitle"
+            class="input"
+            type="text"
+            maxlength="150"
+            placeholder="Enter announcement title"
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="announcementMessage">
+            Message
+          </label>
+
+          <textarea
+            id="announcementMessage"
+            class="textarea"
+            maxlength="2000"
+            placeholder="Enter announcement message"
+          ></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="announcementImage">
+            Image URL
+          </label>
+
+          <input
+            id="announcementImage"
+            class="input"
+            type="url"
+            placeholder="https://i.postimg.cc/..."
+          >
+
+          <img
+            id="imagePreview"
+            class="image-preview"
+            src=""
+            alt="Announcement preview"
+          >
+
+        </div>
+
+        <div class="form-group">
+          <label for="announcementVideo">Video URL (optional; use instead of an image)</label>
+          <input
+            id="announcementVideo"
+            class="input"
+            type="url"
+            placeholder="https://example.com/promo-video.mp4"
+          >
+        </div>
+
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="buttonText">
+              Button Text
+            </label>
+
+            <input
+              id="buttonText"
+              class="input"
+              type="text"
+              maxlength="80"
+              placeholder="View Data Plans"
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="buttonUrl">
+              Button URL
+            </label>
+
+            <input
+              id="buttonUrl"
+              class="input"
+              type="text"
+              maxlength="500"
+              placeholder="/data"
+            >
+
+          </div>
+
+        </div>
+
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="startsAt">
+              Starts At
+            </label>
+
+            <input
+              id="startsAt"
+              class="input"
+              type="datetime-local"
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="endsAt">
+              Ends At
+            </label>
+
+            <input
+              id="endsAt"
+              class="input"
+              type="datetime-local"
+            >
+
+          </div>
+
+        </div>
+
+
+        <div class="confirm-text">
+          Promo media is referenced by URL. Use either an image URL or a video URL for each promo.
+        </div>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="button secondary-button"
+            data-close-modal="announcementModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="saveAnnouncement"
+            class="button gold-button"
+          >
+            Save Announcement
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="deleteModal"
+      class="modal-overlay"
+    >
+
+      <div class="modal">
+
+        <div class="modal-header">
+
+          <div>
+
+            <div class="modal-title">
+              Delete Announcement
+            </div>
+
+            <div
+              id="deleteInfo"
+              class="muted"
+              style="margin-top:5px;"
+            >
+              -
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="deleteModal"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="confirm-text">
+          This will permanently remove the announcement from the admin list and prevent it from being returned by the announcements route.
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="deleteReason">
+            Reason
+          </label>
+
+          <textarea
+            id="deleteReason"
+            class="textarea"
+            placeholder="Enter a reason for deleting this announcement"
+          ></textarea>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="button secondary-button"
+            data-close-modal="deleteModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="confirmDelete"
+            class="button danger-button"
+          >
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="pinOverlay"
+      class="pin-overlay"
+    >
+
+      <div class="pin-sheet">
+
+        <div class="pin-top">
+
+          <button
+            type="button"
+            id="pinClose"
+            class="pin-close"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="pin-title">
+          Enter Admin PIN
+        </div>
+
+        <div class="pin-brand">
+          FunSub Secure Keypad
+        </div>
+
+
+        <div
+          id="pinBoxes"
+          class="pin-boxes"
+        >
+
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+
+        </div>
+
+
+        <input
+          id="pinInput"
+          type="password"
+          maxlength="8"
+          inputmode="numeric"
+          autocomplete="off"
+          style="
+            position:absolute;
+            left:-99999px;
+            opacity:0;
+          "
+        >
+
+
+        <div
+          id="pinMessage"
+          class="muted"
+          style="
+            text-align:center;
+            margin-bottom:15px;
+          "
+        >
+          Enter your 8-digit Admin PIN.
+        </div>
+
+
+        <div class="pin-keypad">
+
+          <button
+            type="button"
+            data-key="1"
+          >1</button>
+
+          <button
+            type="button"
+            data-key="2"
+          >2</button>
+
+          <button
+            type="button"
+            data-key="3"
+          >3</button>
+
+          <button
+            type="button"
+            data-key="4"
+          >4</button>
+
+          <button
+            type="button"
+            data-key="5"
+          >5</button>
+
+          <button
+            type="button"
+            data-key="6"
+          >6</button>
+
+          <button
+            type="button"
+            data-key="7"
+          >7</button>
+
+          <button
+            type="button"
+            data-key="8"
+          >8</button>
+
+          <button
+            type="button"
+            data-key="9"
+          >9</button>
+
+          <button
+            type="button"
+            class="pin-empty"
+          ></button>
+
+          <button
+            type="button"
+            data-key="0"
+          >0</button>
+
+          <button
+            type="button"
+            id="pinBackspace"
+          >⌫</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="toast"
+      class="toast"
+    ></div>
+
+  </main>
+<script src="admin-session.js"></script>
+  <script>
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    /*
+     * Existing announcements endpoint.
+     */
+    const ANNOUNCEMENTS_PATH =
+      "/announcements";
+
+
+    let announcements = [];
+
+    let currentPage =
+      0;
+
+    const PAGE_SIZE =
+      20;
+
+    let currentAnnouncement =
+      null;
+
+    let announcementMode =
+      "create";
+
+    let pendingAction =
+      null;
+
+    let searchTimer =
+      null;
+
+    let requestInProgress =
+      false;
+
+
+    function getToken() {
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+    }
+
+
+    function decodeJwt(
+      token
+    ) {
+
+      try {
+
+        const parts =
+          String(
+            token
+          ).split(
+            "."
+          );
+
+        if (
+          parts.length !==
+          3
+        ) {
+          return null;
+        }
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+        while (
+          base64.length % 4
+        ) {
+          base64 += "=";
+        }
+
+        return JSON.parse(
+          atob(base64)
+        );
+
+      } catch (_) {
+
+        return null;
+      }
+    }
+
+
+    function tokenExpired(
+      token
+    ) {
+
+      if (!token) {
+        return true;
+      }
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+      if (!payload) {
+        return false;
+      }
+
+      if (
+        payload.exp ===
+          undefined ||
+        payload.exp === null
+      ) {
+        return false;
+      }
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+      if (
+        !Number.isFinite(exp) ||
+        exp <= 0
+      ) {
+        return false;
+      }
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+    }
+
+
+    function logoutAdmin() {
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_challenge"
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+    }
+
+
+    function checkSession() {
+
+      const token =
+        getToken();
+
+      if (
+        !token ||
+        tokenExpired(
+          token
+        )
+      ) {
+
+        logoutAdmin();
+
+        return false;
+      }
+
+      return true;
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ) {
+
+      if (
+        !checkSession()
+      ) {
+
+        throw new Error(
+          "Admin session expired."
+        );
+      }
+
+      const token =
+        getToken();
+
+      const headers = {
+        Accept:
+          "application/json",
+
+        ...(options.headers || {}),
+
+        Authorization:
+          `Bearer ${token}`
+      };
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+            ...options,
+            headers
+          }
+        );
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+      }
+
+      if (!response.ok) {
+
+        throw new Error(
+          data?.message ||
+          "Admin request failed."
+        );
+      }
+
+      return data;
+    }
+
+
+    function money(
+      value
+    ) {
+
+      const n =
+        Number(
+          value
+        );
+
+      if (
+        !Number.isFinite(n)
+      ) {
+        return "₦0.00";
+      }
+
+      return (
+        "₦" +
+        n.toLocaleString(
+          "en-NG",
+          {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }
+        )
+      );
+    }
+
+
+    function number(
+      value
+    ) {
+
+      const n =
+        Number(
+          value
+        );
+
+      if (
+        !Number.isFinite(n)
+      ) {
+        return "0";
+      }
+
+      return n.toLocaleString(
+        "en-NG"
+      );
+    }
+
+
+    function escapeHtml(
+      value
+    ) {
+
+      return String(
+        value ?? ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+    }
+
+
+    function showToast(
+      message,
+      type = ""
+    ) {
+
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent =
+        message || "";
+
+      toast.className =
+        `toast show ${type}`;
+
+      clearTimeout(
+        showToast.timer
+      );
+
+      showToast.timer =
+        setTimeout(
+          () => {
+
+            toast.classList.remove(
+              "show"
+            );
+
+          },
+          3500
+        );
+    }
+
+
+    function setTheme(
+      theme
+    ) {
+
+      const dark =
+        theme ===
+        "dark";
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+      if (button) {
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+      }
+    }
+
+
+    function toggleTheme() {
+
+      const dark =
+        document.body.classList.contains(
+          "dark"
+        );
+
+      setTheme(
+        dark
+          ? "light"
+          : "dark"
+      );
+    }
+
+
+    function openSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+    }
+
+
+    function closeSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+    }
+
+
+    function lockBody() {
+
+      document.body.classList.add(
+        "modal-open"
+      );
+    }
+
+
+    function unlockBodyIfNeeded() {
+
+      const normalModal =
+        document.querySelector(
+          ".modal-overlay.show"
+        );
+
+      const pinOpen =
+        document.getElementById(
+          "pinOverlay"
+        ).classList.contains(
+          "show"
+        );
+
+      if (
+        !normalModal &&
+        !pinOpen
+      ) {
+
+        document.body.classList.remove(
+          "modal-open"
+        );
+      }
+    }
+
+
+    function openModal(
+      id
+    ) {
+
+      const element =
+        document.getElementById(
+          id
+        );
+
+      if (!element) {
+        return;
+      }
+
+      element.classList.add(
+        "show"
+      );
+
+      lockBody();
+    }
+
+
+    function closeModal(
+      id
+    ) {
+
+      const element =
+        document.getElementById(
+          id
+        );
+
+      if (!element) {
+        return;
+      }
+
+      element.classList.remove(
+        "show"
+      );
+
+      unlockBodyIfNeeded();
+    }
+
+
+    function formatType(
+      type
+    ) {
+
+      if (
+        type ===
+        "quick_alert"
+      ) {
+
+        return "Quick Alert";
+      }
+
+      if (
+        type ===
+        "promo"
+      ) {
+
+        return "Promo";
+      }
+
+      return type || "";
+    }
+
+
+    function formatDate(
+      value
+    ) {
+
+      if (!value) {
+        return "-";
+      }
+
+      const date =
+        new Date(
+          value
+        );
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+
+        return String(
+          value
+        );
+      }
+
+      return date.toLocaleString(
+        "en-NG"
+      );
+    }
+
+
+    function isActiveAnnouncement(
+      item
+    ) {
+
+      return (
+        item?.is_active === true
+      );
+    }
+    function renderSummary(
+      items
+    ) {
+
+      const total =
+        items.length;
+
+      const active =
+        items.filter(
+          isActiveAnnouncement
+        ).length;
+
+      const quickAlerts =
+        items.filter(
+          item =>
+            item.type ===
+            "quick_alert"
+        ).length;
+
+      const promos =
+        items.filter(
+          item =>
+            item.type ===
+            "promo"
+        ).length;
+
+      document.getElementById(
+        "totalAnnouncements"
+      ).textContent =
+        number(
+          total
+        );
+
+      document.getElementById(
+        "activeAnnouncements"
+      ).textContent =
+        number(
+          active
+        );
+
+      document.getElementById(
+        "quickAlertCount"
+      ).textContent =
+        number(
+          quickAlerts
+        );
+
+      document.getElementById(
+        "promoCount"
+      ).textContent =
+        number(
+          promos
+        );
+    }
+
+
+    function renderAnnouncements() {
+
+      const list =
+        document.getElementById(
+          "announcementList"
+        );
+
+      list.innerHTML =
+        "";
+
+      if (
+        !announcements.length
+      ) {
+
+        list.innerHTML = `
+          <div class="empty-state">
+            No announcements found.
+          </div>
+        `;
+
+        updatePagination();
+
+        return;
+      }
+
+      announcements.forEach(
+        item => {
+
+          const card =
+            document.createElement(
+              "div"
+            );
+
+          card.className =
+            "announcement-card";
+
+          const status =
+            isActiveAnnouncement(
+              item
+            )
+              ? "active"
+              : "inactive";
+
+          const image = item.image_url
+            ? `
+                <img class="announcement-image" src="${escapeHtml(item.image_url)}" alt="" loading="lazy" onerror="this.style.display='none';">
+              `
+            : item.video_url
+              ? `<video class="announcement-image" src="${escapeHtml(item.video_url)}" controls muted playsinline preload="metadata"></video>`
+              : "";
+
+          const buttonInfo =
+            item.button_text ||
+            item.button_url
+              ? `
+                <div class="meta-box">
+
+                  <div class="meta-label">
+                    Button
+                  </div>
+
+                  <div class="meta-value">
+                    ${escapeHtml(
+                      item.button_text ||
+                      "View"
+                    )}
+                  </div>
+
+                </div>
+              `
+              : `
+                <div class="meta-box">
+
+                  <div class="meta-label">
+                    Button
+                  </div>
+
+                  <div class="meta-value">
+                    None
+                  </div>
+
+                </div>
+              `;
+
+          card.innerHTML = `
+
+            <div class="announcement-top">
+
+              <div>
+
+                <div class="announcement-title">
+                  ${escapeHtml(
+                    item.title ||
+                    ""
+                  )}
+                </div>
+
+                <div class="announcement-type">
+                  ${escapeHtml(
+                    formatType(
+                      item.type
+                    )
+                  )}
+                </div>
+
+              </div>
+
+              <span
+                class="status-badge ${
+                  status ===
+                  "active"
+                    ? "status-active"
+                    : "status-inactive"
+                }"
+              >
+                ${status}
+              </span>
+
+            </div>
+
+
+            <div class="announcement-message">
+              ${escapeHtml(
+                item.message ||
+                ""
+              )}
+            </div>
+
+
+            ${image}
+
+
+            <div class="announcement-meta">
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  Starts
+                </div>
+
+                <div class="meta-value">
+                  ${escapeHtml(
+                    formatDate(
+                      item.starts_at
+                    )
+                  )}
+                </div>
+
+              </div>
+
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  Ends
+                </div>
+
+                <div class="meta-value">
+                  ${escapeHtml(
+                    formatDate(
+                      item.ends_at
+                    )
+                  )}
+                </div>
+
+              </div>
+
+
+              ${buttonInfo}
+
+            </div>
+
+
+            <div
+              class="muted"
+              style="margin-top:10px;"
+            >
+              Created:
+              ${escapeHtml(
+                formatDate(
+                  item.created_at
+                )
+              )}
+            </div>
+
+
+            <div class="announcement-actions">
+
+              <button
+                type="button"
+                class="button gold-button"
+                data-action="edit"
+                data-announcement-id="${escapeHtml(
+                  item.id
+                )}"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="button secondary-button"
+                data-action="toggle"
+                data-announcement-id="${escapeHtml(
+                  item.id
+                )}"
+              >
+                ${
+                  isActiveAnnouncement(
+                    item
+                  )
+                    ? "Deactivate"
+                    : "Activate"
+                }
+              </button>
+
+              <button
+                type="button"
+                class="button danger-button"
+                data-action="delete"
+                data-announcement-id="${escapeHtml(
+                  item.id
+                )}"
+              >
+                Delete
+              </button>
+
+            </div>
+
+          `;
+
+          list.appendChild(
+            card
+          );
+        }
+      );
+
+      renderSummary(
+        announcements
+      );
+
+      updatePagination();
+    }
+
+
+    function updatePagination() {
+
+      const offset =
+        currentPage *
+        PAGE_SIZE;
+
+      const count =
+        announcements.length;
+
+      document.getElementById(
+        "paginationInfo"
+      ).textContent =
+        count
+          ? `Showing ${offset + 1} - ${offset + count}`
+          : "No announcements";
+
+      document.getElementById(
+        "previousPage"
+      ).disabled =
+        currentPage === 0;
+
+      document.getElementById(
+        "nextPage"
+      ).disabled =
+        count <
+        PAGE_SIZE;
+    }
+
+
+    async function loadProfile() {
+
+      try {
+
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin;
+
+        if (admin) {
+
+          document.getElementById(
+            "adminName"
+          ).textContent =
+            admin.full_name ||
+            "Admin";
+        }
+
+      } catch (_) {}
+    }
+
+
+    async function loadAnnouncements() {
+
+      if (
+        requestInProgress
+      ) {
+        return;
+      }
+
+      requestInProgress =
+        true;
+
+      const list =
+        document.getElementById(
+          "announcementList"
+        );
+
+      const refresh =
+        document.getElementById(
+          "refreshAnnouncements"
+        );
+
+      try {
+
+        if (refresh) {
+
+          refresh.disabled =
+            true;
+
+          refresh.textContent =
+            "Loading...";
+        }
+
+        const search =
+          document.getElementById(
+            "searchInput"
+          ).value.trim();
+
+        const type =
+          document.getElementById(
+            "typeFilter"
+          ).value;
+
+        const status =
+          document.getElementById(
+            "statusFilter"
+          ).value;
+
+        const params =
+          new URLSearchParams();
+
+        if (search) {
+
+          params.set(
+            "search",
+            search
+          );
+        }
+
+        if (type) {
+
+          params.set(
+            "type",
+            type
+          );
+        }
+
+        if (status) {
+
+          params.set(
+            "status",
+            status
+          );
+        }
+
+        params.set(
+          "limit",
+          String(
+            PAGE_SIZE
+          )
+        );
+
+        params.set(
+          "offset",
+          String(
+            currentPage *
+            PAGE_SIZE
+          )
+        );
+
+        list.innerHTML = `
+          <div class="loading-state">
+            Loading announcements...
+          </div>
+        `;
+
+        const data =
+          await adminFetch(
+            `${ANNOUNCEMENTS_PATH}?${params.toString()}`
+          );
+
+        announcements =
+          data?.announcements ||
+          data?.data?.announcements ||
+          [];
+
+        renderAnnouncements();
+
+      } catch (error) {
+
+        announcements =
+          [];
+
+        list.innerHTML = `
+          <div class="empty-state">
+            ${escapeHtml(
+              error.message
+            )}
+          </div>
+        `;
+
+        renderSummary(
+          []
+        );
+
+        updatePagination();
+
+      } finally {
+
+        requestInProgress =
+          false;
+
+        if (refresh) {
+
+          refresh.disabled =
+            false;
+
+          refresh.textContent =
+            "Refresh";
+        }
+      }
+    }
+
+
+    function resetAnnouncementForm() {
+
+      currentAnnouncement =
+        null;
+
+      announcementMode =
+        "create";
+
+      document.getElementById(
+        "announcementModalTitle"
+      ).textContent =
+        "Add Announcement";
+
+      document.getElementById(
+        "announcementType"
+      ).value =
+        "quick_alert";
+
+      document.getElementById(
+        "announcementStatus"
+      ).value =
+        "active";
+
+      document.getElementById(
+        "announcementTitle"
+      ).value =
+        "";
+
+      document.getElementById(
+        "announcementMessage"
+      ).value =
+        "";
+
+      document.getElementById(
+        "announcementImage"
+      ).value =
+        "";
+
+      document.getElementById("announcementVideo").value = "";
+
+      document.getElementById(
+        "buttonText"
+      ).value =
+        "";
+
+      document.getElementById(
+        "buttonUrl"
+      ).value =
+        "";
+
+      document.getElementById(
+        "startsAt"
+      ).value =
+        "";
+
+      document.getElementById(
+        "endsAt"
+      ).value =
+        "";
+
+      hideImagePreview();
+    }
+
+
+    function fillAnnouncementForm(
+      item
+    ) {
+
+      currentAnnouncement =
+        item;
+
+      announcementMode =
+        "edit";
+
+      document.getElementById(
+        "announcementModalTitle"
+      ).textContent =
+        "Edit Announcement";
+
+      document.getElementById(
+        "announcementType"
+      ).value =
+        item.type ||
+        "quick_alert";
+
+      document.getElementById(
+        "announcementStatus"
+      ).value =
+        item.is_active
+          ? "active"
+          : "inactive";
+
+      document.getElementById(
+        "announcementTitle"
+      ).value =
+        item.title ||
+        "";
+
+      document.getElementById(
+        "announcementMessage"
+      ).value =
+        item.message ||
+        "";
+
+      document.getElementById(
+        "announcementImage"
+      ).value =
+        item.image_url ||
+        "";
+
+      document.getElementById("announcementVideo").value = item.video_url || "";
+
+      document.getElementById(
+        "buttonText"
+      ).value =
+        item.button_text ||
+        "";
+
+      document.getElementById(
+        "buttonUrl"
+      ).value =
+        item.button_url ||
+        "";
+
+      document.getElementById(
+        "startsAt"
+      ).value =
+        toDatetimeLocal(
+          item.starts_at
+        );
+
+      document.getElementById(
+        "endsAt"
+      ).value =
+        toDatetimeLocal(
+          item.ends_at
+        );
+
+      updateImagePreview();
+    }
+
+
+    function toDatetimeLocal(
+      value
+    ) {
+
+      if (!value) {
+        return "";
+      }
+
+      const date =
+        new Date(
+          value
+        );
+
+      if (
+        Number.isNaN(
+          date.getTime()
+        )
+      ) {
+        return "";
+      }
+
+      const year =
+        date.getFullYear();
+
+      const month =
+        String(
+          date.getMonth() + 1
+        ).padStart(
+          2,
+          "0"
+        );
+
+      const day =
+        String(
+          date.getDate()
+        ).padStart(
+          2,
+          "0"
+        );
+
+      const hours =
+        String(
+          date.getHours()
+        ).padStart(
+          2,
+          "0"
+        );
+
+      const minutes =
+        String(
+          date.getMinutes()
+        ).padStart(
+          2,
+          "0"
+        );
+
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+
+    function hideImagePreview() {
+
+      const preview =
+        document.getElementById(
+          "imagePreview"
+        );
+
+      preview.src =
+        "";
+
+      preview.classList.remove(
+        "show"
+      );
+    }
+
+
+    function updateImagePreview() {
+
+      const input =
+        document.getElementById(
+          "announcementImage"
+        );
+
+      const preview =
+        document.getElementById(
+          "imagePreview"
+        );
+
+      const url =
+        input.value.trim();
+
+      if (!url) {
+
+        hideImagePreview();
+
+        return;
+      }
+
+      preview.src =
+        url;
+
+      preview.classList.add(
+        "show"
+      );
+    }
+    async function saveAnnouncement(
+      pin
+    ) {
+
+      const type =
+        document.getElementById(
+          "announcementType"
+        ).value;
+
+      const status =
+        document.getElementById(
+          "announcementStatus"
+        ).value;
+
+      const title =
+        document.getElementById(
+          "announcementTitle"
+        ).value.trim();
+
+      const message =
+        document.getElementById(
+          "announcementMessage"
+        ).value.trim();
+
+      const imageUrl =
+        document.getElementById(
+          "announcementImage"
+        ).value.trim();
+
+      const videoUrl = document.getElementById("announcementVideo").value.trim();
+
+      const buttonText =
+        document.getElementById(
+          "buttonText"
+        ).value.trim();
+
+      const buttonUrl =
+        document.getElementById(
+          "buttonUrl"
+        ).value.trim();
+
+      const startsAt =
+        document.getElementById(
+          "startsAt"
+        ).value;
+
+      const endsAt =
+        document.getElementById(
+          "endsAt"
+        ).value;
+
+      if (!title) {
+
+        throw new Error(
+          "Announcement title is required."
+        );
+      }
+
+      if (!message) {
+
+        throw new Error(
+          "Announcement message is required."
+        );
+      }
+
+      if (type === "promo" && !imageUrl && !videoUrl) {
+        throw new Error("A promo should have an image URL or a video URL.");
+      }
+
+      if (type === "promo" && imageUrl && videoUrl) {
+        throw new Error("Use either an image URL or a video URL, not both.");
+      }
+
+      if (type === "quick_alert" && (imageUrl || videoUrl)) {
+        throw new Error("Quick alerts cannot contain promotional media.");
+      }
+
+      if (
+        startsAt &&
+        endsAt &&
+        new Date(startsAt) >=
+          new Date(endsAt)
+      ) {
+
+        throw new Error(
+          "Ends At must be later than Starts At."
+        );
+      }
+
+      const payload = {
+
+        type,
+
+        title,
+
+        message,
+
+        image_url:
+          imageUrl ||
+          null,
+
+        video_url:
+          videoUrl ||
+          null,
+
+        button_text:
+          buttonText ||
+          null,
+
+        button_url:
+          buttonUrl ||
+          null,
+
+        is_active:
+          status ===
+          "active",
+
+        starts_at:
+          startsAt
+            ? new Date(
+                startsAt
+              ).toISOString()
+            : null,
+
+        ends_at:
+          endsAt
+            ? new Date(
+                endsAt
+              ).toISOString()
+            : null,
+
+        adminPin:
+          pin
+      };
+
+
+      const isEdit =
+        announcementMode ===
+        "edit" &&
+        currentAnnouncement?.id;
+
+
+      const url =
+        isEdit
+          ? `${ANNOUNCEMENTS_PATH}/${encodeURIComponent(
+              currentAnnouncement.id
+            )}`
+          : ANNOUNCEMENTS_PATH;
+
+
+      const method =
+        isEdit
+          ? "PATCH"
+          : "POST";
+
+
+      const response =
+        await adminFetch(
+          url,
+          {
+            method,
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify(
+                payload
+              )
+          }
+        );
+
+
+      closeModal(
+        "announcementModal"
+      );
+
+      showToast(
+        response?.message ||
+        (
+          isEdit
+            ? "Announcement updated successfully."
+            : "Announcement created successfully."
+        ),
+        "success"
+      );
+
+      await loadAnnouncements();
+    }
+
+
+    async function deleteAnnouncement(
+      pin
+    ) {
+
+      if (
+        !currentAnnouncement?.id
+      ) {
+
+        throw new Error(
+          "No announcement selected."
+        );
+      }
+
+      const reason =
+        document.getElementById(
+          "deleteReason"
+        ).value.trim();
+
+      if (!reason) {
+
+        throw new Error(
+          "A deletion reason is required."
+        );
+      }
+
+
+      const response =
+        await adminFetch(
+          `${ANNOUNCEMENTS_PATH}/${encodeURIComponent(
+            currentAnnouncement.id
+          )}`,
+          {
+            method:
+              "DELETE",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify({
+                reason,
+
+                adminPin:
+                  pin
+              })
+          }
+        );
+
+
+      closeModal(
+        "deleteModal"
+      );
+
+      showToast(
+        response?.message ||
+        "Announcement deleted successfully.",
+        "success"
+      );
+
+      currentAnnouncement =
+        null;
+
+      await loadAnnouncements();
+    }
+
+
+    async function toggleAnnouncement(
+      item,
+      pin
+    ) {
+
+      if (!item?.id) {
+
+        throw new Error(
+          "Announcement ID is missing."
+        );
+      }
+
+
+      const newActive =
+        !isActiveAnnouncement(
+          item
+        );
+
+
+      const response =
+        await adminFetch(
+          `${ANNOUNCEMENTS_PATH}/${encodeURIComponent(
+            item.id
+          )}`,
+          {
+            method:
+              "PATCH",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify({
+                is_active:
+                  newActive,
+
+                adminPin:
+                  pin
+              })
+          }
+        );
+
+
+      showToast(
+        response?.message ||
+        (
+          newActive
+            ? "Announcement activated."
+            : "Announcement deactivated."
+        ),
+        "success"
+      );
+
+      await loadAnnouncements();
+    }
+
+
+    function openPinOverlay(
+      action
+    ) {
+
+      pendingAction =
+        action;
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+      renderPinBoxes();
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "Enter your 8-digit Admin PIN.";
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.add(
+        "show"
+      );
+
+      lockBody();
+
+      setTimeout(
+        () => {
+
+          document.getElementById(
+            "pinInput"
+          ).focus();
+
+        },
+        100
+      );
+    }
+
+
+    function closePinOverlay() {
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.remove(
+        "show"
+      );
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "Enter your 8-digit Admin PIN.";
+
+      pendingAction =
+        null;
+
+      renderPinBoxes();
+
+      unlockBodyIfNeeded();
+    }
+
+
+    function renderPinBoxes() {
+
+      const value =
+        document.getElementById(
+          "pinInput"
+        ).value ||
+        "";
+
+      document
+        .querySelectorAll(
+          "#pinBoxes .pin-box"
+        )
+        .forEach(
+          (
+            box,
+            index
+          ) => {
+
+            const filled =
+              index <
+              value.length;
+
+            box.textContent =
+              filled
+                ? "•"
+                : "";
+
+            box.classList.toggle(
+              "filled",
+              filled
+            );
+
+          }
+        );
+    }
+
+
+    async function verifyActionPin() {
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      const message =
+        document.getElementById(
+          "pinMessage"
+        );
+
+      const pin =
+        String(
+          input.value ||
+          ""
+        ).trim();
+
+      if (
+        !/^\d{8}$/.test(
+          pin
+        )
+      ) {
+
+        message.textContent =
+          "Admin PIN must be exactly 8 digits.";
+
+        return;
+      }
+
+      if (
+        !pendingAction
+      ) {
+
+        closePinOverlay();
+
+        return;
+      }
+
+      const action =
+        pendingAction;
+
+      pendingAction =
+        null;
+
+      message.textContent =
+        "Processing...";
+
+      try {
+
+        await action(
+          pin
+        );
+
+        closePinOverlay();
+
+      } catch (error) {
+
+        pendingAction =
+          action;
+
+        message.textContent =
+          error.message ||
+          "Unable to complete action.";
+      }
+    }
+
+
+    function navigatePage(
+      page
+    ) {
+
+      const urls = {
+
+        dashboard:
+          "admin-dashboard.html",
+
+        users:
+          "admin-users.html",
+
+        transactions:
+          "admin-transactions.html",
+
+        kyc:
+          "admin-kyc.html",
+
+        communications:
+          "admin-communications.html",
+
+        security:
+          "admin-security.html",
+
+        system:
+          "admin-system.html"
+
+      };
+
+      const target =
+        urls[page];
+
+      if (!target) {
+        return;
+      }
+
+      if (
+        page ===
+        "communications"
+      ) {
+
+        closeSidebar();
+
+        return;
+      }
+
+      window.location.replace(
+        target
+      );
+    }
+
+
+    document.addEventListener(
+      "click",
+      event => {
+
+        const navButton =
+          event.target.closest(
+            ".nav-btn"
+          );
+
+        if (navButton) {
+
+          event.preventDefault();
+
+          navigatePage(
+            navButton.dataset.page
+          );
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#hamburger"
+          )
+        ) {
+
+          openSidebar();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#sidebarOverlay"
+          )
+        ) {
+
+          closeSidebar();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#themeButton"
+          )
+        ) {
+
+          toggleTheme();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#logoutButton"
+          )
+        ) {
+
+          logoutAdmin();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#createAnnouncement"
+          )
+        ) {
+
+          resetAnnouncementForm();
+
+          openModal(
+            "announcementModal"
+          );
+
+          return;
+        }
+
+
+        const actionButton =
+          event.target.closest(
+            "[data-action]"
+          );
+
+        if (actionButton) {
+
+          const id =
+            actionButton.dataset
+              .announcementId;
+
+          const action =
+            actionButton.dataset
+              .action;
+
+          const item =
+            announcements.find(
+              announcement =>
+                String(
+                  announcement.id
+                ) ===
+                String(
+                  id
+                )
+            );
+
+          if (!item) {
+
+            showToast(
+              "Announcement not found.",
+              "error"
+            );
+
+            return;
+          }
+
+
+          if (
+            action ===
+            "edit"
+          ) {
+
+            fillAnnouncementForm(
+              item
+            );
+
+            openModal(
+              "announcementModal"
+            );
+
+            return;
+          }
+
+
+          if (
+            action ===
+            "toggle"
+          ) {
+
+            currentAnnouncement =
+              item;
+
+            openPinOverlay(
+              pin =>
+                toggleAnnouncement(
+                  item,
+                  pin
+                )
+            );
+
+            return;
+          }
+
+
+          if (
+            action ===
+            "delete"
+          ) {
+
+            currentAnnouncement =
+              item;
+
+            document.getElementById(
+              "deleteInfo"
+            ).textContent =
+              `${item.title || ""} · ${formatType(item.type)}`;
+
+            document.getElementById(
+              "deleteReason"
+            ).value =
+              "";
+
+            openModal(
+              "deleteModal"
+            );
+
+            return;
+          }
+        }
+
+
+        const closeButton =
+          event.target.closest(
+            "[data-close-modal]"
+          );
+
+        if (closeButton) {
+
+          closeModal(
+            closeButton.dataset
+              .closeModal
+          );
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#saveAnnouncement"
+          )
+        ) {
+
+          closeModal(
+            "announcementModal"
+          );
+
+          openPinOverlay(
+            saveAnnouncement
+          );
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#confirmDelete"
+          )
+        ) {
+
+          closeModal(
+            "deleteModal"
+          );
+
+          openPinOverlay(
+            deleteAnnouncement
+          );
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#pinClose"
+          )
+        ) {
+
+          closePinOverlay();
+
+          return;
+        }
+
+
+        const keyButton =
+          event.target.closest(
+            "[data-key]"
+          );
+
+        if (keyButton) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          if (
+            input.value.length <
+            8
+          ) {
+
+            input.value +=
+              keyButton.dataset.key;
+
+            renderPinBoxes();
+
+            if (
+              input.value.length ===
+              8
+            ) {
+
+              verifyActionPin();
+            }
+          }
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#pinBackspace"
+          )
+        ) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+          renderPinBoxes();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#refreshAnnouncements"
+          )
+        ) {
+
+          currentPage =
+            0;
+
+          loadAnnouncements();
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#previousPage"
+          )
+        ) {
+
+          if (
+            currentPage >
+            0
+          ) {
+
+            currentPage--;
+
+            loadAnnouncements();
+          }
+
+          return;
+        }
+
+
+        if (
+          event.target.closest(
+            "#nextPage"
+          )
+        ) {
+
+          if (
+            announcements.length ===
+            PAGE_SIZE
+          ) {
+
+            currentPage++;
+
+            loadAnnouncements();
+          }
+
+          return;
+        }
+
+
+        if (
+          event.target.classList.contains(
+            "modal-overlay"
+          )
+        ) {
+
+          closeModal(
+            event.target.id
+          );
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "searchInput"
+    ).addEventListener(
+      "input",
+      () => {
+
+        clearTimeout(
+          searchTimer
+        );
+
+        searchTimer =
+          setTimeout(
+            () => {
+
+              currentPage =
+                0;
+
+              loadAnnouncements();
+
+            },
+            350
+          );
+      }
+    );
+
+
+    document.getElementById(
+      "typeFilter"
+    ).addEventListener(
+      "change",
+      () => {
+
+        currentPage =
+          0;
+
+        loadAnnouncements();
+      }
+    );
+
+
+    document.getElementById(
+      "statusFilter"
+    ).addEventListener(
+      "change",
+      () => {
+
+        currentPage =
+          0;
+
+        loadAnnouncements();
+      }
+    );
+
+
+    document.getElementById(
+      "announcementImage"
+    ).addEventListener(
+      "input",
+      updateImagePreview
+    );
+
+
+    document.getElementById(
+      "pinInput"
+    ).addEventListener(
+      "input",
+      event => {
+
+        event.target.value =
+          event.target.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              8
+            );
+
+        renderPinBoxes();
+
+        if (
+          event.target.value.length ===
+          8
+        ) {
+
+          verifyActionPin();
+        }
+      }
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        const overlay =
+          document.getElementById(
+            "pinOverlay"
+          );
+
+        if (
+          !overlay.classList.contains(
+            "show"
+          )
+        ) {
+          return;
+        }
+
+        if (
+          /^\d$/.test(
+            event.key
+          )
+        ) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          if (
+            input.value.length <
+            8
+          ) {
+
+            input.value +=
+              event.key;
+
+            renderPinBoxes();
+
+            if (
+              input.value.length ===
+              8
+            ) {
+
+              verifyActionPin();
+            }
+          }
+
+          event.preventDefault();
+
+          return;
+        }
+
+
+        if (
+          event.key ===
+          "Backspace"
+        ) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+          renderPinBoxes();
+
+          event.preventDefault();
+
+          return;
+        }
+
+
+        if (
+          event.key ===
+          "Escape"
+        ) {
+
+          closePinOverlay();
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if (
+          !document.hidden
+        ) {
+
+          checkSession();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      () => {
+
+        checkSession();
+
+        loadProfile();
+
+        loadAnnouncements();
+
+      }
+    );
+
+
+    setInterval(
+      checkSession,
+      15000
+    );
+
+
+    function initializeCommunicationsPage() {
+
+      const savedTheme =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) ||
+        "light";
+
+      setTheme(
+        savedTheme
+      );
+
+      if (
+        !checkSession()
+      ) {
+        return;
+      }
+
+      loadProfile();
+
+      loadAnnouncements();
+    }
+
+
+    if (
+      document.readyState ===
+      "loading"
+    ) {
+
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeCommunicationsPage,
+        {
+          once: true
+        }
+      );
+
+    } else {
+
+      initializeCommunicationsPage();
+
+    }
+
+  </script>
+
+</body>
+</html>

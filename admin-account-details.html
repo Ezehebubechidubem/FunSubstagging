@@ -1,0 +1,7451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub Admin - Account Details
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#050505"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#050505;
+      --card:#111318;
+      --card-soft:#151922;
+
+      --text:#ffffff;
+      --muted:#aab2bf;
+
+      --border:#28303b;
+
+      --gold:#D4AF37;
+      --gold-soft:#2c2410;
+      --gold-border:#735d17;
+
+      --success:#22c55e;
+      --success-soft:#12351f;
+
+      --danger:#ef4444;
+      --danger-soft:#3a171a;
+
+      --blue:#3b82f6;
+      --warning:#f59e0b;
+
+      --sidebar:#080808;
+      --sidebar-text:#ffffff;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+    }
+
+
+    body:not(.dark){
+
+      --bg:#f5f6f8;
+      --card:#ffffff;
+      --card-soft:#f1f3f7;
+
+      --text:#12151b;
+      --muted:#687180;
+
+      --border:#dce1e8;
+
+      --sidebar:#ffffff;
+      --sidebar-text:#15181e;
+
+      --shadow:
+        0 10px 30px rgba(0,0,0,.08);
+
+    }
+
+
+    *{
+
+      margin:0;
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      min-height:100%;
+
+      width:100%;
+      max-width:100%;
+
+      overflow-x:hidden;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      width:100%;
+      max-width:100%;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      overflow-x:hidden;
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+
+    }
+
+
+    body.sidebar-open{
+
+      overflow:hidden;
+
+    }
+
+
+    button,
+    input,
+    select,
+    textarea{
+
+      font:inherit;
+
+    }
+
+
+    button{
+
+      cursor:pointer;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    input,
+    select{
+
+      width:100%;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:11px;
+
+      background:
+        var(--card-soft);
+
+      color:
+        var(--text);
+
+      outline:none;
+
+      padding:
+        12px 13px;
+
+      font-size:13px;
+
+    }
+
+
+    input:focus,
+    select:focus{
+
+      border-color:
+        var(--gold);
+
+      box-shadow:
+        0 0 0 3px
+        rgba(212,175,55,.10);
+
+    }
+
+
+    .sidebar{
+
+      position:fixed;
+
+      inset:
+        0 auto 0 0;
+
+      width:250px;
+
+      background:
+        var(--sidebar);
+
+      color:
+        var(--sidebar-text);
+
+      z-index:5000;
+
+      padding:
+        20px 15px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      overflow-y:auto;
+
+      border-right:
+        1px solid var(--border);
+
+      transition:
+        transform .25s ease;
+
+    }
+
+
+    .brand{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      padding:
+        8px 10px 25px;
+
+    }
+
+
+    .brand-mark{
+
+      width:46px;
+      height:46px;
+
+      border-radius:14px;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:grid;
+
+      place-items:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .brand-name{
+
+      font-size:20px;
+
+      font-weight:800;
+
+    }
+
+
+    .brand-subtitle{
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      margin-top:3px;
+
+    }
+
+
+    .nav{
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:7px;
+
+    }
+
+
+    .nav-btn{
+
+      width:100%;
+
+      min-height:46px;
+
+      border:none;
+
+      border-radius:12px;
+
+      padding:
+        0 14px;
+
+      background:
+        transparent;
+
+      color:
+        var(--sidebar-text);
+
+      text-align:left;
+
+      font-size:14px;
+
+      font-weight:600;
+
+      transition:
+        background .16s ease,
+        transform .16s ease;
+
+    }
+
+
+    .nav-btn:hover{
+
+      background:
+        rgba(127,127,127,.10);
+
+    }
+
+
+    .nav-btn.active{
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+    }
+
+
+    .nav-btn:active{
+
+      transform:
+        scale(.98);
+
+    }
+
+
+    .sidebar-bottom{
+
+      margin-top:auto;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:8px;
+
+      padding-top:20px;
+
+    }
+
+
+    .side-btn{
+
+      width:100%;
+
+      min-height:45px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      text-align:left;
+
+      padding:
+        0 14px;
+
+      font-size:14px;
+
+    }
+
+
+    .side-btn:hover{
+
+      border-color:
+        var(--gold);
+
+    }
+
+
+    .side-btn.danger{
+
+      color:
+        #ff7070;
+
+    }
+
+
+    .sidebar-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:4900;
+
+      background:
+        rgba(0,0,0,.62);
+
+      display:none;
+
+    }
+
+
+    .sidebar-overlay.show{
+
+      display:block;
+
+    }
+
+
+    .main{
+
+      margin-left:250px;
+
+      min-height:100vh;
+
+      min-width:0;
+
+      padding:
+        18px 20px 40px;
+
+    }
+
+
+    .header{
+
+      min-height:62px;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+      margin-bottom:18px;
+
+      min-width:0;
+
+      border-bottom:
+        1px solid transparent;
+
+    }
+
+
+    .hamburger{
+
+      display:none;
+
+      width:44px;
+      height:44px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:22px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .header-title{
+
+      min-width:0;
+
+    }
+
+
+    .header-title h1{
+
+      font-size:25px;
+
+      font-weight:800;
+
+      letter-spacing:-.3px;
+
+    }
+
+
+    .header-title p{
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      margin-top:4px;
+
+    }
+
+
+    .header-user{
+
+      margin-left:auto;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:9px;
+
+      min-width:0;
+
+    }
+
+
+    .admin-mini{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:9px;
+
+      min-width:0;
+
+    }
+
+
+    .admin-info{
+
+      text-align:right;
+
+      min-width:0;
+
+    }
+
+
+    .admin-name{
+
+      font-size:13px;
+
+      font-weight:800;
+
+    }
+
+
+    .admin-role{
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      margin-top:2px;
+
+    }
+
+
+    .admin-avatar{
+
+      width:40px;
+      height:40px;
+
+      border-radius:50%;
+
+      border:
+        1px solid var(--gold);
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      display:grid;
+
+      place-items:center;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .content{
+
+      width:100%;
+
+      max-width:1380px;
+
+      min-width:0;
+
+      margin:
+        0 auto;
+
+    }
+
+
+    .breadcrumb{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:7px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      margin-bottom:16px;
+
+    }
+
+
+    .breadcrumb span:last-child{
+
+      color:
+        var(--gold);
+
+      font-weight:700;
+
+    }
+
+
+    .card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:17px;
+
+      box-shadow:
+        var(--shadow);
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .card-inner{
+
+      padding:18px;
+
+      min-width:0;
+
+      max-width:100%;
+
+    }
+
+
+    .card-header-row{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      justify-content:space-between;
+
+      gap:12px;
+
+      min-width:0;
+
+    }
+
+
+    .card-title{
+
+      font-size:17px;
+
+      font-weight:800;
+
+    }
+
+
+    .card-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.4;
+
+    }
+
+
+    .gold-btn{
+
+      border:none;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      border-radius:10px;
+
+      padding:
+        10px 14px;
+
+      font-size:11px;
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+      flex-shrink:0;
+
+    }
+
+
+    .gold-btn:hover{
+
+      filter:brightness(1.06);
+
+    }
+
+
+    .outline-btn{
+
+      border:
+        1px solid var(--gold);
+
+      background:
+        transparent;
+
+      color:
+        var(--gold);
+
+      border-radius:9px;
+
+      padding:
+        8px 11px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+
+
+    .danger-btn{
+
+      border:
+        1px solid var(--danger);
+
+      background:
+        transparent;
+
+      color:
+        var(--danger);
+
+      border-radius:9px;
+
+      padding:
+        8px 11px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+    .payment-summary{
+
+      margin-top:14px;
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,minmax(0,1fr));
+
+      gap:10px;
+
+      min-width:0;
+
+    }
+
+
+    .payment-summary-item{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+      min-width:0;
+
+      padding:
+        12px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card-soft);
+
+    }
+
+
+    .summary-logo{
+
+      width:38px;
+      height:38px;
+
+      border-radius:10px;
+
+      object-fit:contain;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid var(--border);
+
+      padding:5px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .summary-name{
+
+      font-size:12px;
+
+      font-weight:800;
+
+      overflow:hidden;
+
+      white-space:nowrap;
+
+      text-overflow:ellipsis;
+
+    }
+
+
+    .summary-status{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:5px;
+
+      margin-top:4px;
+
+      color:
+        var(--success);
+
+      font-size:9px;
+
+      font-weight:700;
+
+    }
+
+
+    .status-dot{
+
+      width:7px;
+      height:7px;
+
+      border-radius:50%;
+
+      background:
+        var(--success);
+
+      flex-shrink:0;
+
+    }
+
+
+    .status-dot.inactive{
+
+      background:
+        var(--muted);
+
+    }
+
+
+    .table-card{
+
+      margin-top:14px;
+
+    }
+
+
+    .table-wrap{
+
+      margin-top:14px;
+
+      width:100%;
+
+      max-width:100%;
+
+      overflow-x:auto;
+
+      -webkit-overflow-scrolling:touch;
+
+    }
+
+
+    .account-table{
+
+      width:100%;
+
+      min-width:760px;
+
+      border-collapse:
+        collapse;
+
+    }
+
+
+    .account-table th{
+
+      text-align:left;
+
+      padding:
+        11px 9px;
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      font-weight:700;
+
+      border-bottom:
+        1px solid var(--border);
+
+      white-space:nowrap;
+
+    }
+
+
+    .account-table td{
+
+      padding:
+        11px 9px;
+
+      font-size:10px;
+
+      border-bottom:
+        1px solid var(--border);
+
+      vertical-align:middle;
+
+      white-space:nowrap;
+
+    }
+
+
+    .account-table tr:last-child td{
+
+      border-bottom:none;
+
+    }
+
+
+    .table-logo{
+
+      width:32px;
+      height:32px;
+
+      border-radius:8px;
+
+      object-fit:contain;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid var(--border);
+
+      padding:4px;
+
+    }
+
+
+    .account-name-cell{
+
+      font-weight:800;
+
+    }
+
+
+    .account-number-cell{
+
+      font-family:
+        "Courier New",
+        monospace;
+
+      font-size:10px;
+
+    }
+
+
+    .bank-cell{
+
+      font-weight:700;
+
+    }
+
+
+    .status-badge{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      gap:5px;
+
+      border-radius:7px;
+
+      padding:
+        5px 8px;
+
+      background:
+        var(--success-soft);
+
+      color:
+        var(--success);
+
+      font-size:9px;
+
+      font-weight:800;
+
+    }
+
+
+    .status-badge.inactive{
+
+      background:
+        rgba(127,127,127,.12);
+
+      color:
+        var(--muted);
+
+    }
+
+
+    .actions{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:7px;
+
+    }
+
+
+    .action-btn{
+
+      min-width:55px;
+
+      border-radius:8px;
+
+      padding:
+        7px 9px;
+
+      font-size:9px;
+
+      font-weight:800;
+
+      background:
+        transparent;
+
+    }
+
+
+    .action-edit{
+
+      border:
+        1px solid var(--gold);
+
+      color:
+        var(--gold);
+
+    }
+
+
+    .action-delete{
+
+      border:
+        1px solid var(--danger);
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .empty-state{
+
+      padding:
+        28px 12px;
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+    }
+
+
+    .lower-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        minmax(0,1fr)
+        minmax(0,1fr);
+
+      gap:14px;
+
+      margin-top:14px;
+
+      min-width:0;
+
+    }
+
+
+    .contact-list{
+
+      margin-top:14px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:8px;
+
+      min-width:0;
+
+    }
+
+
+    .contact-item{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+      padding:
+        11px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card-soft);
+
+      min-width:0;
+
+    }
+
+
+    .contact-icon{
+
+      width:40px;
+      height:40px;
+
+      border-radius:10px;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid var(--border);
+
+      font-size:19px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .contact-main{
+
+      flex:1;
+
+      min-width:0;
+
+    }
+
+
+    .contact-label{
+
+      font-size:12px;
+
+      font-weight:800;
+
+    }
+
+
+    .contact-url{
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      margin-top:4px;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+      white-space:nowrap;
+
+    }
+
+
+    .contact-actions{
+
+      display:flex;
+
+      gap:6px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .notice{
+
+      margin-top:14px;
+
+      padding:
+        14px;
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:12px;
+
+      background:
+        var(--gold-soft);
+
+      display:flex;
+
+      gap:10px;
+
+    }
+
+
+    .notice-icon{
+
+      width:27px;
+      height:27px;
+
+      border-radius:50%;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:grid;
+
+      place-items:center;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .notice-title{
+
+      color:
+        var(--gold);
+
+      font-size:12px;
+
+      font-weight:800;
+
+    }
+
+
+    .notice-text{
+
+      margin-top:5px;
+
+      color:
+        var(--text);
+
+      font-size:10px;
+
+      line-height:1.5;
+
+    }
+
+
+    .loader{
+
+      display:inline-block;
+
+      width:14px;
+      height:14px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      animation:
+        spin .7s linear infinite;
+
+      vertical-align:middle;
+
+      margin-right:6px;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+
+        transform:
+          rotate(360deg);
+
+      }
+
+    }
+
+
+    .toast-container{
+
+      position:fixed;
+
+      right:18px;
+
+      bottom:18px;
+
+      z-index:9000;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:8px;
+
+      width:
+        min(350px,calc(100vw - 30px));
+
+    }
+
+
+    .toast{
+
+      padding:
+        12px 14px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      box-shadow:
+        var(--shadow);
+
+      font-size:11px;
+
+      line-height:1.4;
+
+      animation:
+        toastIn .2s ease;
+
+    }
+
+
+    .toast.success{
+
+      border-color:
+        var(--success);
+
+    }
+
+
+    .toast.error{
+
+      border-color:
+        var(--danger);
+
+    }
+
+
+    @keyframes toastIn{
+
+      from{
+
+        opacity:0;
+
+        transform:
+          translateY(8px);
+
+      }
+
+      to{
+
+        opacity:1;
+
+        transform:
+          translateY(0);
+
+      }
+
+    }
+
+
+    .modal-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:8000;
+
+      display:none;
+
+      align-items:center;
+
+      justify-content:center;
+
+      padding:18px;
+
+      background:
+        rgba(0,0,0,.70);
+
+    }
+
+
+    .modal-overlay.show{
+
+      display:flex;
+
+    }
+
+
+    .modal{
+
+      width:100%;
+
+      max-width:560px;
+
+      max-height:
+        92vh;
+
+      overflow-y:auto;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:18px;
+
+      box-shadow:
+        0 25px 70px rgba(0,0,0,.45);
+
+    }
+
+
+    .modal-header{
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:12px;
+
+      padding:
+        16px 18px;
+
+      border-bottom:
+        1px solid var(--border);
+
+    }
+
+
+    .modal-title{
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .modal-close{
+
+      width:34px;
+      height:34px;
+
+      border:none;
+
+      border-radius:50%;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      font-size:25px;
+
+    }
+
+
+    .modal-body{
+
+      padding:
+        18px;
+
+    }
+
+
+    .form-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+      gap:12px;
+
+    }
+
+
+    .form-group{
+
+      min-width:0;
+
+    }
+
+
+    .form-group.full{
+
+      grid-column:
+        1 / -1;
+
+    }
+
+
+    .form-label{
+
+      display:block;
+
+      margin-bottom:6px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      font-weight:700;
+
+    }
+
+
+    .checkbox-row{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:8px;
+
+      padding-top:8px;
+
+    }
+
+
+    .checkbox-row input{
+
+      width:16px;
+      height:16px;
+
+      accent-color:
+        var(--gold);
+
+      padding:0;
+
+    }
+
+
+    .checkbox-row label{
+
+      font-size:11px;
+
+      color:
+        var(--text);
+
+    }
+
+
+    .logo-preview-wrap{
+
+      margin-top:12px;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+      padding:
+        10px;
+
+      border:
+        1px dashed var(--border);
+
+      border-radius:11px;
+
+      background:
+        var(--card-soft);
+
+    }
+
+
+    .logo-preview{
+
+      width:50px;
+      height:50px;
+
+      object-fit:contain;
+
+      border-radius:10px;
+
+      background:
+        var(--bg);
+
+      border:
+        1px solid var(--border);
+
+      padding:5px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .preview-text{
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      line-height:1.4;
+
+    }
+
+
+    .modal-footer{
+
+      display:flex;
+
+      justify-content:flex-end;
+
+      gap:8px;
+
+      padding:
+        14px 18px;
+
+      border-top:
+        1px solid var(--border);
+
+    }
+
+
+    .cancel-btn{
+
+      border:
+        1px solid var(--border);
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      border-radius:9px;
+
+      padding:
+        9px 13px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+
+
+    .submit-btn{
+
+      border:none;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      border-radius:9px;
+
+      padding:
+        9px 13px;
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+
+
+    .confirm-text{
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+      line-height:1.5;
+
+    }
+
+
+    .confirm-target{
+
+      margin-top:10px;
+
+      padding:
+        11px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:10px;
+
+      background:
+        var(--card-soft);
+
+      font-size:11px;
+
+      font-weight:800;
+
+    }
+    /*
+     * ADMIN PIN
+     */
+
+    .pin-overlay{
+
+      position:fixed;
+
+      inset:0;
+
+      z-index:10000;
+
+      display:none;
+
+      align-items:flex-end;
+
+      justify-content:center;
+
+      background:
+        rgba(0,0,0,.75);
+
+    }
+
+
+    .pin-overlay.show{
+
+      display:flex;
+
+    }
+
+
+    .pin-sheet{
+
+      width:100%;
+
+      max-width:700px;
+
+      max-height:92vh;
+
+      overflow-y:auto;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border-radius:
+        24px 24px 0 0;
+
+      padding:
+        18px 16px 24px;
+
+      box-shadow:
+        0 -15px 40px rgba(0,0,0,.30);
+
+      animation:
+        slideUp .22s ease;
+
+    }
+
+
+    @keyframes slideUp{
+
+      from{
+
+        transform:
+          translateY(100%);
+
+        opacity:.4;
+
+      }
+
+      to{
+
+        transform:
+          translateY(0);
+
+        opacity:1;
+
+      }
+
+    }
+
+
+    .pin-top{
+
+      display:flex;
+
+      justify-content:flex-end;
+
+    }
+
+
+    .pin-close{
+
+      width:36px;
+      height:36px;
+
+      border:none;
+
+      border-radius:50%;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      font-size:28px;
+
+    }
+
+
+    .pin-title{
+
+      text-align:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+      margin-top:3px;
+
+    }
+
+
+    .pin-brand{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      margin:
+        6px 0 18px;
+
+    }
+
+
+    .pin-boxes{
+
+      display:flex;
+
+      justify-content:center;
+
+      gap:7px;
+
+      margin-bottom:15px;
+
+    }
+
+
+    .pin-box{
+
+      width:43px;
+      height:52px;
+
+      border-radius:12px;
+
+      border:
+        1.7px solid var(--border);
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      font-size:22px;
+
+      font-weight:800;
+
+    }
+
+
+    .pin-box.filled{
+
+      border-color:
+        var(--gold);
+
+      background:
+        var(--gold-soft);
+
+    }
+
+
+    .pin-message{
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      margin-bottom:15px;
+
+      min-height:18px;
+
+    }
+
+
+    .pin-keypad{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(3,1fr);
+
+      gap:9px;
+
+    }
+
+
+    .pin-keypad button{
+
+      height:68px;
+
+      border:none;
+
+      border-radius:12px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      box-shadow:
+        0 0 0 1px var(--border)
+        inset;
+
+      font-size:26px;
+
+    }
+
+
+    .pin-keypad button:active{
+
+      transform:
+        scale(.98);
+
+    }
+
+
+    .pin-empty{
+
+      visibility:hidden;
+
+      pointer-events:none;
+
+    }
+
+
+    @media(max-width:1100px){
+
+      .payment-summary{
+
+        grid-template-columns:
+          repeat(2,minmax(0,1fr));
+
+      }
+
+    }
+
+
+    @media(max-width:760px){
+
+      .sidebar{
+
+        transform:
+          translateX(-100%);
+
+      }
+
+
+      .sidebar.open{
+
+        transform:
+          translateX(0);
+
+      }
+
+
+      .main{
+
+        margin-left:0;
+
+        width:100%;
+
+        max-width:100%;
+
+        min-width:0;
+
+        padding:
+          14px 12px 32px;
+
+      }
+
+
+      .hamburger{
+
+        display:block;
+
+      }
+
+
+      .header{
+
+        min-height:52px;
+
+        margin-bottom:15px;
+
+      }
+
+
+      .header-title h1{
+
+        font-size:20px;
+
+      }
+
+
+      .header-title p{
+
+        display:none;
+
+      }
+
+
+      .admin-info{
+
+        display:none;
+
+      }
+
+
+      .admin-avatar{
+
+        width:37px;
+        height:37px;
+
+      }
+
+
+      .content{
+
+        width:100%;
+
+        max-width:100%;
+
+      }
+
+
+      .breadcrumb{
+
+        margin-bottom:12px;
+
+      }
+
+
+      .card{
+
+        border-radius:15px;
+
+      }
+
+
+      .card-inner{
+
+        padding:13px;
+
+      }
+
+
+      .card-title{
+
+        font-size:14px;
+
+      }
+
+
+      .card-subtitle{
+
+        font-size:10px;
+
+      }
+
+
+      .gold-btn{
+
+        padding:
+          9px 10px;
+
+        font-size:9px;
+
+      }
+
+
+      .payment-summary{
+
+        grid-template-columns:
+          repeat(2,minmax(0,1fr));
+
+        gap:7px;
+
+      }
+
+
+      .payment-summary-item{
+
+        padding:9px;
+
+        gap:7px;
+
+      }
+
+
+      .summary-logo{
+
+        width:33px;
+        height:33px;
+
+      }
+
+
+      .summary-name{
+
+        font-size:10px;
+
+      }
+
+
+      .summary-status{
+
+        font-size:8px;
+
+      }
+
+
+      .table-card{
+
+        margin-top:10px;
+
+      }
+
+
+      /*
+       * On mobile the wide desktop table is
+       * replaced by mobile cards.
+       */
+      .account-table{
+
+        display:none;
+
+      }
+
+
+      .mobile-account-list{
+
+        display:flex;
+
+        flex-direction:column;
+
+        gap:8px;
+
+        margin-top:12px;
+
+      }
+
+
+      .mobile-account-item{
+
+        padding:
+          10px;
+
+        border:
+          1px solid var(--border);
+
+        border-radius:12px;
+
+        background:
+          var(--card-soft);
+
+        min-width:0;
+
+      }
+
+
+      .mobile-account-top{
+
+        display:flex;
+
+        align-items:center;
+
+        gap:9px;
+
+        min-width:0;
+
+      }
+
+
+      .mobile-account-logo{
+
+        width:42px;
+        height:42px;
+
+        border-radius:10px;
+
+        object-fit:contain;
+
+        padding:5px;
+
+        background:
+          var(--bg);
+
+        border:
+          1px solid var(--border);
+
+        flex-shrink:0;
+
+      }
+
+
+      .mobile-account-main{
+
+        flex:1;
+
+        min-width:0;
+
+      }
+
+
+      .mobile-account-name{
+
+        font-size:11px;
+
+        font-weight:800;
+
+        overflow:hidden;
+
+        text-overflow:ellipsis;
+
+        white-space:nowrap;
+
+      }
+
+
+      .mobile-account-bank{
+
+        color:
+          var(--muted);
+
+        font-size:9px;
+
+        margin-top:3px;
+
+      }
+
+
+      .mobile-account-actions{
+
+        display:flex;
+
+        gap:5px;
+
+        flex-shrink:0;
+
+      }
+
+
+      .mobile-action{
+
+        width:35px;
+        height:34px;
+
+        border-radius:8px;
+
+        background:
+          transparent;
+
+        display:grid;
+
+        place-items:center;
+
+        font-size:13px;
+
+      }
+
+
+      .mobile-action.edit{
+
+        border:
+          1px solid var(--gold);
+
+        color:
+          var(--gold);
+
+      }
+
+
+      .mobile-action.delete{
+
+        border:
+          1px solid var(--danger);
+
+        color:
+          var(--danger);
+
+      }
+
+
+      .mobile-account-details{
+
+        margin-top:8px;
+
+        display:grid;
+
+        grid-template-columns:
+          1fr auto;
+
+        gap:7px;
+
+        align-items:end;
+
+      }
+
+
+      .mobile-account-number{
+
+        font-family:
+          "Courier New",
+          monospace;
+
+        font-size:10px;
+
+        word-break:break-all;
+
+      }
+
+
+      .mobile-account-status{
+
+        display:inline-flex;
+
+        align-items:center;
+
+        gap:4px;
+
+        padding:
+          4px 7px;
+
+        border-radius:7px;
+
+        background:
+          var(--success-soft);
+
+        color:
+          var(--success);
+
+        font-size:8px;
+
+        font-weight:800;
+
+      }
+
+
+      .mobile-account-status.inactive{
+
+        background:
+          rgba(127,127,127,.12);
+
+        color:
+          var(--muted);
+
+      }
+
+
+      .mobile-toggle{
+
+        margin-top:8px;
+
+        display:flex;
+
+        align-items:center;
+
+        justify-content:space-between;
+
+        border-top:
+          1px solid var(--border);
+
+        padding-top:8px;
+
+      }
+
+
+      .mobile-toggle-text{
+
+        color:
+          var(--muted);
+
+        font-size:9px;
+
+      }
+
+
+      .switch{
+
+        position:relative;
+
+        width:42px;
+        height:23px;
+
+        flex-shrink:0;
+
+      }
+
+
+      .switch input{
+
+        opacity:0;
+
+        width:0;
+        height:0;
+
+      }
+
+
+      .slider{
+
+        position:absolute;
+
+        inset:0;
+
+        cursor:pointer;
+
+        background:
+          #50545c;
+
+        border-radius:30px;
+
+        transition:.2s;
+
+      }
+
+
+      .slider:before{
+
+        content:"";
+
+        position:absolute;
+
+        width:17px;
+        height:17px;
+
+        left:3px;
+        top:3px;
+
+        background:#ffffff;
+
+        border-radius:50%;
+
+        transition:.2s;
+
+      }
+
+
+      .switch input:checked + .slider{
+
+        background:
+          var(--gold);
+
+      }
+
+
+      .switch input:checked + .slider:before{
+
+        transform:
+          translateX(19px);
+
+      }
+
+
+      .lower-grid{
+
+        grid-template-columns:
+          1fr;
+
+        gap:10px;
+
+        margin-top:10px;
+
+      }
+
+
+      .contact-item{
+
+        padding:9px;
+
+      }
+
+
+      .contact-icon{
+
+        width:36px;
+        height:36px;
+
+        font-size:17px;
+
+      }
+
+
+      .contact-label{
+
+        font-size:10px;
+
+      }
+
+
+      .contact-url{
+
+        font-size:8px;
+
+      }
+
+
+      .contact-actions{
+
+        flex-shrink:0;
+
+      }
+
+
+      .outline-btn,
+      .danger-btn{
+
+        padding:
+          7px 8px;
+
+        font-size:8px;
+
+      }
+
+
+      .notice{
+
+        padding:11px;
+
+      }
+
+
+      .notice-text{
+
+        font-size:9px;
+
+      }
+
+
+      .form-grid{
+
+        grid-template-columns:
+          1fr;
+
+      }
+
+
+      .form-group.full{
+
+        grid-column:
+          auto;
+
+      }
+
+
+      .modal{
+
+        max-height:
+          94vh;
+
+        border-radius:
+          17px;
+
+      }
+
+
+      .pin-box{
+
+        width:37px;
+
+        height:47px;
+
+      }
+
+    }
+
+
+    @media(max-width:420px){
+
+      .main{
+
+        padding:
+          12px 10px 28px;
+
+      }
+
+
+      .payment-summary{
+
+        gap:6px;
+
+      }
+
+
+      .payment-summary-item{
+
+        padding:8px;
+
+      }
+
+
+      .summary-logo{
+
+        width:30px;
+        height:30px;
+
+      }
+
+
+      .summary-name{
+
+        font-size:9px;
+
+      }
+
+
+      .mobile-account-item{
+
+        padding:9px;
+
+      }
+
+
+      .mobile-account-logo{
+
+        width:38px;
+        height:38px;
+
+      }
+
+    }
+
+
+    @media(min-width:761px){
+
+      .mobile-account-list{
+
+        display:none;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="account-details"
+      >
+        Account Details
+      </button>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <div
+    id="sidebarOverlay"
+    class="sidebar-overlay"
+  ></div>
+
+
+  <main class="main">
+
+    <header class="header">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+        aria-label="Open menu"
+      >
+        ☰
+      </button>
+
+
+      <div class="header-title">
+
+        <h1>
+          Account Details
+        </h1>
+
+        <p>
+          Manage payment accounts and contact links
+        </p>
+
+      </div>
+
+
+      <div class="header-user">
+
+        <div class="admin-mini">
+
+          <div class="admin-info">
+
+            <div
+              id="adminName"
+              class="admin-name"
+            >
+              Admin
+            </div>
+
+            <div class="admin-role">
+              ADMIN
+            </div>
+
+          </div>
+
+
+          <div
+            id="adminAvatar"
+            class="admin-avatar"
+          >
+            A
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="content">
+
+      <div class="breadcrumb">
+
+        <span>
+          Home
+        </span>
+
+        <span>
+          •
+        </span>
+
+        <span>
+          Account Details
+        </span>
+
+      </div>
+
+
+      <!-- PAYMENT ACCOUNTS -->
+
+      <section class="card">
+
+        <div class="card-inner">
+
+          <div class="card-header-row">
+
+            <div>
+
+              <div class="card-title">
+                Payment Accounts
+              </div>
+
+              <div class="card-subtitle">
+                Manage bank and mobile money accounts for manual funding.
+              </div>
+
+            </div>
+
+
+            <button
+              type="button"
+              id="addAccountButton"
+              class="gold-btn"
+            >
+              ＋ Add New Account
+            </button>
+
+          </div>
+
+
+          <div
+            id="paymentSummary"
+            class="payment-summary"
+          >
+
+            <div class="empty-state">
+              Loading accounts...
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CONFIGURED ACCOUNTS -->
+
+      <section class="card table-card">
+
+        <div class="card-inner">
+
+          <div class="card-header-row">
+
+            <div>
+
+              <div class="card-title">
+                Configured Payment Accounts
+              </div>
+
+              <div class="card-subtitle">
+                These are the accounts that can be displayed to users.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="table-wrap">
+
+            <table class="account-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    #
+                  </th>
+
+                  <th>
+                    Logo
+                  </th>
+
+                  <th>
+                    Account Name
+                  </th>
+
+                  <th>
+                    Account Number
+                  </th>
+
+                  <th>
+                    Bank / Wallet
+                  </th>
+
+                  <th>
+                    Status
+                  </th>
+
+                  <th>
+                    Actions
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody
+                id="accountTableBody"
+              >
+
+                <tr>
+
+                  <td
+                    colspan="7"
+                    class="empty-state"
+                  >
+                    Loading accounts...
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+          <div
+            id="mobileAccountList"
+            class="mobile-account-list"
+          >
+
+            <div class="empty-state">
+              Loading accounts...
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CONTACTS + NOTICE -->
+
+      <div class="lower-grid">
+
+
+        <section class="card">
+
+          <div class="card-inner">
+
+            <div class="card-header-row">
+
+              <div>
+
+                <div class="card-title">
+                  Contact Links
+                </div>
+
+                <div class="card-subtitle">
+                  Manage admin contact links shown to users.
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div
+              id="contactList"
+              class="contact-list"
+            >
+
+              <div class="empty-state">
+                Loading contacts...
+              </div>
+
+            </div>
+
+
+            <button
+              type="button"
+              id="addContactButton"
+              class="gold-btn"
+              style="margin-top:12px;"
+            >
+              ＋ Add Contact Link
+            </button>
+
+          </div>
+
+        </section>
+
+
+        <section class="card">
+
+          <div class="card-inner">
+
+            <div class="card-title">
+              Important Notice
+            </div>
+
+
+            <div class="notice">
+
+              <div class="notice-icon">
+                i
+              </div>
+
+
+              <div>
+
+                <div class="notice-title">
+                  Manual Funding Information
+                </div>
+
+                <div class="notice-text">
+                  Ensure every payment account number, bank/wallet name and logo is correct before activating the account. Users will transfer funds using the information configured here.
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+
+      <div
+        id="pageLoading"
+        class="empty-state"
+        style="display:none;"
+      >
+        <span class="loader"></span>
+        Loading...
+      </div>
+
+
+      <div
+        id="pageError"
+        class="empty-state"
+        style="display:none;"
+      ></div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ACCOUNT MODAL -->
+
+  <div
+    id="accountModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div
+          id="accountModalTitle"
+          class="modal-title"
+        >
+          Add New Account
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal="accountModal"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <form
+        id="accountForm"
+      >
+
+        <div class="modal-body">
+
+          <div class="form-grid">
+
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="accountNameInput"
+              >
+                Account Name
+              </label>
+
+              <input
+                id="accountNameInput"
+                name="account_name"
+                type="text"
+                placeholder="FunSub Services"
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="bankNameInput"
+              >
+                Bank / Wallet
+              </label>
+
+              <input
+                id="bankNameInput"
+                name="bank_name"
+                type="text"
+                placeholder="OPay"
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label
+                class="form-label"
+                for="accountNumberInput"
+              >
+                Account Number
+              </label>
+
+              <input
+                id="accountNumberInput"
+                name="account_number"
+                type="text"
+                inputmode="numeric"
+                placeholder="81234567890"
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label
+                class="form-label"
+                for="logoUrlInput"
+              >
+                Logo Image URL
+              </label>
+
+              <input
+                id="logoUrlInput"
+                name="logo_url"
+                type="url"
+                placeholder="https://..."
+                autocomplete="off"
+              >
+
+
+              <div class="logo-preview-wrap">
+
+                <img
+                  id="logoPreview"
+                  class="logo-preview"
+                  alt="Logo preview"
+                  src=""
+                  style="display:none;"
+                >
+
+                <div
+                  id="logoPreviewText"
+                  class="preview-text"
+                >
+                  Paste your iPost image URL to preview the bank/wallet logo here.
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <div class="checkbox-row">
+
+                <input
+                  id="accountActiveInput"
+                  type="checkbox"
+                  checked
+                >
+
+                <label
+                  for="accountActiveInput"
+                >
+                  Account is active and visible to users
+                </label>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            data-close-modal="accountModal"
+          >
+            Cancel
+          </button>
+
+
+          <button
+            id="accountSubmitButton"
+            type="submit"
+            class="submit-btn"
+          >
+            Save Account
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- CONTACT MODAL -->
+
+  <div
+    id="contactModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div
+          id="contactModalTitle"
+          class="modal-title"
+        >
+          Add Contact Link
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal="contactModal"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <form
+        id="contactForm"
+      >
+
+        <div class="modal-body">
+
+          <div class="form-grid">
+
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="contactTypeInput"
+              >
+                Contact Type
+              </label>
+
+              <input
+                id="contactTypeInput"
+                name="type"
+                type="text"
+                placeholder="whatsapp"
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label
+                class="form-label"
+                for="contactLabelInput"
+              >
+                Display Label
+              </label>
+
+              <input
+                id="contactLabelInput"
+                name="label"
+                type="text"
+                placeholder="WhatsApp"
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label
+                class="form-label"
+                for="contactUrlInput"
+              >
+                Contact URL
+              </label>
+
+              <input
+                id="contactUrlInput"
+                name="url"
+                type="url"
+                placeholder="https://wa.me/..."
+                autocomplete="off"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <div class="checkbox-row">
+
+                <input
+                  id="contactActiveInput"
+                  type="checkbox"
+                  checked
+                >
+
+                <label
+                  for="contactActiveInput"
+                >
+                  Contact link is active and visible to users
+                </label>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            data-close-modal="contactModal"
+          >
+            Cancel
+          </button>
+
+
+          <button
+            id="contactSubmitButton"
+            type="submit"
+            class="submit-btn"
+          >
+            Save Contact
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+  <!-- CONFIRM DELETE MODAL -->
+
+  <div
+    id="confirmModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div class="modal-title">
+          Confirm Delete
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal="confirmModal"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <div class="confirm-text">
+          This action cannot be undone. The selected item will be permanently removed.
+        </div>
+
+
+        <div
+          id="confirmTarget"
+          class="confirm-target"
+        >
+          —
+        </div>
+
+      </div>
+
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          data-close-modal="confirmModal"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          type="button"
+          id="confirmDeleteButton"
+          class="danger-btn"
+        >
+          Delete
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- PIN OVERLAY -->
+
+  <div
+    id="pinOverlay"
+    class="pin-overlay"
+  >
+
+    <div class="pin-sheet">
+
+      <div class="pin-top">
+
+        <button
+          type="button"
+          id="pinClose"
+          class="pin-close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="pin-title">
+        Enter Admin PIN
+      </div>
+
+
+      <div class="pin-brand">
+        FunSub Secure Keypad
+      </div>
+
+
+      <div
+        id="pinBoxes"
+        class="pin-boxes"
+      >
+
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+        <div class="pin-box"></div>
+
+      </div>
+
+
+      <input
+        id="pinInput"
+        type="password"
+        maxlength="8"
+        inputmode="numeric"
+        autocomplete="off"
+        style="
+          position:absolute;
+          left:-99999px;
+          opacity:0;
+        "
+      >
+
+
+      <div
+        id="pinMessage"
+        class="pin-message"
+      >
+        Enter your 8-digit Admin PIN.
+      </div>
+
+
+      <div class="pin-keypad">
+
+        <button
+          type="button"
+          data-key="1"
+        >1</button>
+
+        <button
+          type="button"
+          data-key="2"
+        >2</button>
+
+        <button
+          type="button"
+          data-key="3"
+        >3</button>
+
+        <button
+          type="button"
+          data-key="4"
+        >4</button>
+
+        <button
+          type="button"
+          data-key="5"
+        >5</button>
+
+        <button
+          type="button"
+          data-key="6"
+        >6</button>
+
+        <button
+          type="button"
+          data-key="7"
+        >7</button>
+
+        <button
+          type="button"
+          data-key="8"
+        >8</button>
+
+        <button
+          type="button"
+          data-key="9"
+        >9</button>
+
+        <button
+          type="button"
+          class="pin-empty"
+        ></button>
+
+        <button
+          type="button"
+          data-key="0"
+        >0</button>
+
+        <button
+          type="button"
+          id="pinBackspace"
+        >⌫</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div
+    id="toastContainer"
+    class="toast-container"
+  ></div>
+
+
+  <script
+    src="admin-session.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+
+    const ADMIN_CHALLENGE_KEY =
+      "funsup_admin_challenge";
+
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+
+    let accounts =
+      [];
+
+
+    let contacts =
+      [];
+
+
+    let editingAccountId =
+      null;
+
+
+    let editingContactId =
+      null;
+
+
+    let pendingDeleteType =
+      null;
+
+
+    let pendingDeleteId =
+      null;
+
+
+    let requestedPage =
+      null;
+
+
+    let pinFromNavigation =
+      false;
+
+
+    const pageConfig = {
+
+      dashboard:
+        "admin-dashboard.html",
+
+      users:
+        "admin-users.html",
+
+      transactions:
+        "admin-transactions.html",
+
+      kyc:
+        "admin-kyc.html",
+
+      communications:
+        "admin-communications.html",
+
+      security:
+        "admin-security.html",
+
+      system:
+        "admin-system.html",
+
+      "account-details":
+        "admin-account-details.html"
+
+    };
+
+
+    function getAdminToken(){
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function getChallengeToken(){
+
+      return (
+        localStorage.getItem(
+          ADMIN_CHALLENGE_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function decodeJwt(
+      token
+    ){
+
+      try{
+
+        const parts =
+          String(
+            token
+          ).split(".");
+
+
+        if(
+          parts.length !== 3
+        ){
+
+          return null;
+
+        }
+
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+
+        while(
+          base64.length % 4
+        ){
+
+          base64 += "=";
+
+        }
+
+
+        return JSON.parse(
+          atob(
+            base64
+          )
+        );
+
+      }catch(_){
+
+        return null;
+
+      }
+
+    }
+
+
+    function isTokenExpired(
+      token
+    ){
+
+      if(!token){
+
+        return true;
+
+      }
+
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+
+      if(!payload){
+
+        return false;
+
+      }
+
+
+      if(
+        payload.exp ===
+          undefined ||
+        payload.exp ===
+          null
+      ){
+
+        return false;
+
+      }
+
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+
+      if(
+        !Number.isFinite(
+          exp
+        ) ||
+        exp <= 0
+      ){
+
+        return false;
+
+      }
+
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+
+    }
+
+
+    function logoutAdmin(){
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        ADMIN_CHALLENGE_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }
+
+
+    function setTheme(
+      theme
+    ){
+
+      const dark =
+        theme === "dark";
+
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+
+      if(button){
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+
+      }
+
+    }
+
+
+    function toggleTheme(){
+
+      const current =
+        localStorage.getItem(
+          ADMIN_THEME_KEY
+        ) || "dark";
+
+
+      setTheme(
+        current === "dark"
+          ? "light"
+          : "dark"
+      );
+
+    }
+    function showToast(
+      message,
+      type = "success"
+    ){
+
+      const container =
+        document.getElementById(
+          "toastContainer"
+        );
+
+
+      const toast =
+        document.createElement(
+          "div"
+        );
+
+
+      toast.className =
+        `toast ${type}`;
+
+
+      toast.textContent =
+        message;
+
+
+      container.appendChild(
+        toast
+      );
+
+
+      setTimeout(
+        () => {
+
+          toast.remove();
+
+        },
+        3500
+      );
+
+    }
+
+
+    function openModal(
+      id
+    ){
+
+      document
+        .getElementById(
+          id
+        )
+        .classList.add(
+          "show"
+        );
+
+    }
+
+
+    function closeModal(
+      id
+    ){
+
+      document
+        .getElementById(
+          id
+        )
+        .classList.remove(
+          "show"
+        );
+
+    }
+
+
+    function openSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function closeSidebar(){
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function escapeHtml(
+      value
+    ){
+
+      return String(
+        value ??
+        ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    function normalizeArray(
+      value
+    ){
+
+      return Array.isArray(
+        value
+      )
+        ? value
+        : [];
+
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ){
+
+      const token =
+        getAdminToken();
+
+
+      if(!token){
+
+        logoutAdmin();
+
+        throw new Error(
+          "Admin session required."
+        );
+
+      }
+
+
+      if(
+        isTokenExpired(
+          token
+        )
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          "Admin session expired."
+        );
+
+      }
+
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers ||
+          {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+
+            ...options,
+
+            headers
+
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if(
+        response.status === 401 ||
+        response.status === 403
+      ){
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+
+      }
+
+
+      if(
+        !response.ok
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.data?.message ||
+          "Admin request failed."
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    async function loadProfile(){
+
+      try{
+
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin ||
+          {};
+
+
+        const name =
+          admin.full_name ||
+          "Admin";
+
+
+        document.getElementById(
+          "adminName"
+        ).textContent =
+          name;
+
+
+        const initials =
+          String(
+            name
+          )
+            .trim()
+            .split(
+              /\s+/
+            )
+            .map(
+              part =>
+                part[0]
+            )
+            .join("")
+            .slice(
+              0,
+              2
+            )
+            .toUpperCase();
+
+
+        document.getElementById(
+          "adminAvatar"
+        ).textContent =
+          initials ||
+          "A";
+
+      }catch(_){}
+
+    }
+
+
+    function unwrapData(
+      data
+    ){
+
+      return (
+        data?.data?.data ||
+        data?.data ||
+        data ||
+        {}
+      );
+
+    }
+
+
+    function extractAccounts(
+      data
+    ){
+
+      const root =
+        unwrapData(
+          data
+        );
+
+
+      return normalizeArray(
+        root?.accounts ||
+        root?.payment_accounts ||
+        data?.accounts ||
+        data?.data?.accounts
+      );
+
+    }
+
+
+    function extractContacts(
+      data
+    ){
+
+      const root =
+        unwrapData(
+          data
+        );
+
+
+      return normalizeArray(
+        root?.contacts ||
+        root?.contact_links ||
+        data?.contacts ||
+        data?.data?.contacts
+      );
+
+    }
+
+
+    async function loadAccounts(){
+
+      try{
+
+        const data =
+          await adminFetch(
+            "/account-details/accounts"
+          );
+
+
+        accounts =
+          extractAccounts(
+            data
+          );
+
+
+        renderAccounts();
+
+      }catch(error){
+
+        accounts = [];
+
+        renderAccounts();
+
+
+        showToast(
+          error?.message ||
+          "Unable to load payment accounts.",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    async function loadContacts(){
+
+      try{
+
+        const data =
+          await adminFetch(
+            "/account-details/contacts"
+          );
+
+
+        contacts =
+          extractContacts(
+            data
+          );
+
+
+        renderContacts();
+
+      }catch(error){
+
+        contacts = [];
+
+        renderContacts();
+
+
+        showToast(
+          error?.message ||
+          "Unable to load contact links.",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    async function loadPage(){
+
+      const loading =
+        document.getElementById(
+          "pageLoading"
+        );
+
+
+      const error =
+        document.getElementById(
+          "pageError"
+        );
+
+
+      try{
+
+        loading.style.display =
+          "block";
+
+
+        error.style.display =
+          "none";
+
+
+        await Promise.all([
+          loadAccounts(),
+          loadContacts()
+        ]);
+
+      }catch(err){
+
+        error.textContent =
+          err?.message ||
+          "Unable to load Account Details.";
+
+
+        error.style.display =
+          "block";
+
+      }finally{
+
+        loading.style.display =
+          "none";
+
+      }
+
+    }
+
+
+    function getLogoUrl(
+      account
+    ){
+
+      return (
+        account?.logo_url ||
+        ""
+      );
+
+    }
+
+
+    function getAccountName(
+      account
+    ){
+
+      return (
+        account?.account_name ||
+        "Unnamed Account"
+      );
+
+    }
+
+
+    function getBankName(
+      account
+    ){
+
+      return (
+        account?.bank_name ||
+        "Unknown Bank"
+      );
+
+    }
+
+
+    function isActive(
+      item
+    ){
+
+      return (
+        item?.is_active !== false
+      );
+
+    }
+
+
+    function renderAccounts(){
+
+      const tableBody =
+        document.getElementById(
+          "accountTableBody"
+        );
+
+
+      const mobileList =
+        document.getElementById(
+          "mobileAccountList"
+        );
+
+
+      const summary =
+        document.getElementById(
+          "paymentSummary"
+        );
+
+
+      if(!accounts.length){
+
+        tableBody.innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="7"
+              class="empty-state"
+            >
+              No payment accounts configured yet.
+            </td>
+
+          </tr>
+
+        `;
+
+
+        mobileList.innerHTML = `
+
+          <div class="empty-state">
+            No payment accounts configured yet.
+          </div>
+
+        `;
+
+
+        summary.innerHTML = `
+
+          <div class="empty-state">
+            No payment accounts configured yet.
+          </div>
+
+        `;
+
+
+        return;
+
+      }
+
+
+      summary.innerHTML =
+        accounts
+          .map(
+            account => {
+
+              const logo =
+                getLogoUrl(
+                  account
+                );
+
+
+              const name =
+                getBankName(
+                  account
+                );
+
+
+              const active =
+                isActive(
+                  account
+                );
+
+
+              return `
+
+                <div
+                  class="payment-summary-item"
+                >
+
+                  ${
+                    logo
+
+                    ? `
+
+                      <img
+                        class="summary-logo"
+                        src="${escapeHtml(
+                          logo
+                        )}"
+                        alt="${escapeHtml(
+                          name
+                        )}"
+                        onerror="this.style.display='none';"
+                      >
+
+                    `
+
+                    : `
+
+                      <div
+                        class="summary-logo"
+                        style="
+                          display:grid;
+                          place-items:center;
+                          color:var(--gold);
+                          font-weight:800;
+                        "
+                      >
+                        ${escapeHtml(
+                          name
+                            .slice(
+                              0,
+                              1
+                            )
+                            .toUpperCase()
+                        )}
+                      </div>
+
+                    `
+
+                  }
+
+
+                  <div
+                    style="
+                      min-width:0;
+                    "
+                  >
+
+                    <div
+                      class="summary-name"
+                    >
+                      ${escapeHtml(
+                        name
+                      )}
+                    </div>
+
+                    <div
+                      class="summary-status"
+                      style="
+                        color:
+                        ${active
+                          ? "var(--success)"
+                          : "var(--muted)"};
+                      "
+                    >
+
+                      <span
+                        class="status-dot ${
+                          active
+                            ? ""
+                            : "inactive"
+                        }"
+                      ></span>
+
+                      ${
+                        active
+                          ? "Active"
+                          : "Inactive"
+                      }
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              `;
+
+            }
+          )
+          .join("");
+
+
+      tableBody.innerHTML =
+        accounts
+          .map(
+            (
+              account,
+              index
+            ) => {
+
+              const logo =
+                getLogoUrl(
+                  account
+                );
+
+
+              const active =
+                isActive(
+                  account
+                );
+
+
+              return `
+
+                <tr>
+
+                  <td>
+                    ${
+                      index + 1
+                    }
+                  </td>
+
+                  <td>
+
+                    ${
+                      logo
+
+                      ? `
+
+                        <img
+                          class="table-logo"
+                          src="${escapeHtml(
+                            logo
+                          )}"
+                          alt="Logo"
+                          onerror="this.style.display='none';"
+                        >
+
+                      `
+
+                      : "—"
+
+                    }
+
+                  </td>
+
+                  <td
+                    class="account-name-cell"
+                  >
+                    ${escapeHtml(
+                      getAccountName(
+                        account
+                      )
+                    )}
+                  </td>
+
+                  <td
+                    class="account-number-cell"
+                  >
+                    ${escapeHtml(
+                      account.account_number ||
+                      "—"
+                    )}
+                  </td>
+
+                  <td
+                    class="bank-cell"
+                  >
+                    ${escapeHtml(
+                      getBankName(
+                        account
+                      )
+                    )}
+                  </td>
+
+                  <td>
+
+                    <span
+                      class="status-badge ${
+                        active
+                          ? ""
+                          : "inactive"
+                      }"
+                    >
+
+                      <span
+                        class="status-dot ${
+                          active
+                            ? ""
+                            : "inactive"
+                        }"
+                      ></span>
+
+                      ${
+                        active
+                          ? "Active"
+                          : "Inactive"
+                      }
+
+                    </span>
+
+                  </td>
+
+                  <td>
+
+                    <div class="actions">
+
+                      <button
+                        type="button"
+                        class="action-btn action-edit"
+                        data-edit-account="${escapeHtml(
+                          account.id
+                        )}"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-btn action-delete"
+                        data-delete-account="${escapeHtml(
+                          account.id
+                        )}"
+                      >
+                        Delete
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              `;
+
+            }
+          )
+          .join("");
+
+
+      mobileList.innerHTML =
+        accounts
+          .map(
+            account => {
+
+              const logo =
+                getLogoUrl(
+                  account
+                );
+
+
+              const active =
+                isActive(
+                  account
+                );
+
+
+              return `
+
+                <div
+                  class="mobile-account-item"
+                >
+
+                  <div
+                    class="mobile-account-top"
+                  >
+
+                    ${
+                      logo
+
+                      ? `
+
+                        <img
+                          class="mobile-account-logo"
+                          src="${escapeHtml(
+                            logo
+                          )}"
+                          alt="Logo"
+                          onerror="this.style.display='none';"
+                        >
+
+                      `
+
+                      : `
+
+                        <div
+                          class="mobile-account-logo"
+                          style="
+                            display:grid;
+                            place-items:center;
+                            color:var(--gold);
+                            font-weight:800;
+                          "
+                        >
+                          ${escapeHtml(
+                            getBankName(
+                              account
+                            )
+                              .slice(
+                                0,
+                                1
+                              )
+                              .toUpperCase()
+                          )}
+                        </div>
+
+                      `
+
+                    }
+
+
+                    <div
+                      class="mobile-account-main"
+                    >
+
+                      <div
+                        class="mobile-account-name"
+                      >
+                        ${escapeHtml(
+                          getAccountName(
+                            account
+                          )
+                        )}
+                      </div>
+
+                      <div
+                        class="mobile-account-bank"
+                      >
+                        ${escapeHtml(
+                          getBankName(
+                            account
+                          )
+                        )}
+                      </div>
+
+                    </div>
+
+
+                    <div
+                      class="mobile-account-actions"
+                    >
+
+                      <button
+                        type="button"
+                        class="mobile-action edit"
+                        data-edit-account="${escapeHtml(
+                          account.id
+                        )}"
+                        aria-label="Edit account"
+                      >
+                        ✎
+                      </button>
+
+                      <button
+                        type="button"
+                        class="mobile-action delete"
+                        data-delete-account="${escapeHtml(
+                          account.id
+                        )}"
+                        aria-label="Delete account"
+                      >
+                        🗑
+                      </button>
+
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    class="mobile-account-details"
+                  >
+
+                    <div
+                      class="mobile-account-number"
+                    >
+                      ${escapeHtml(
+                        account.account_number ||
+                        "No account number"
+                      )}
+                    </div>
+
+
+                    <div
+                      class="mobile-account-status ${
+                        active
+                          ? ""
+                          : "inactive"
+                      }"
+                    >
+
+                      <span
+                        class="status-dot ${
+                          active
+                            ? ""
+                            : "inactive"
+                        }"
+                      ></span>
+
+                      ${
+                        active
+                          ? "Active"
+                          : "Inactive"
+                      }
+
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    class="mobile-toggle"
+                  >
+
+                    <div
+                      class="mobile-toggle-text"
+                    >
+                      Show account to users
+                    </div>
+
+                    <label class="switch">
+
+                      <input
+                        type="checkbox"
+                        ${
+                          active
+                            ? "checked"
+                            : ""
+                        }
+                        data-account-status="${escapeHtml(
+                          account.id
+                        )}"
+                      >
+
+                      <span
+                        class="slider"
+                      ></span>
+
+                    </label>
+
+                  </div>
+
+                </div>
+
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+    function contactIcon(
+      type
+    ){
+
+      const normalized =
+        String(
+          type || ""
+        )
+          .toLowerCase()
+          .trim();
+
+
+      if(
+        normalized ===
+        "whatsapp"
+      ){
+
+        return "◉";
+
+      }
+
+
+      if(
+        normalized ===
+        "telegram"
+      ){
+
+        return "➤";
+
+      }
+
+
+      if(
+        normalized ===
+        "instagram"
+      ){
+
+        return "◎";
+
+      }
+
+
+      if(
+        normalized ===
+        "facebook"
+      ){
+
+        return "f";
+
+      }
+
+
+      return "↗";
+
+    }
+
+
+    function renderContacts(){
+
+      const list =
+        document.getElementById(
+          "contactList"
+        );
+
+
+      if(!contacts.length){
+
+        list.innerHTML = `
+
+          <div class="empty-state">
+            No contact links configured yet.
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      list.innerHTML =
+        contacts
+          .map(
+            contact => {
+
+              const active =
+                isActive(
+                  contact
+                );
+
+
+              return `
+
+                <div class="contact-item">
+
+                  <div
+                    class="contact-icon"
+                  >
+                    ${escapeHtml(
+                      contactIcon(
+                        contact.type
+                      )
+                    )}
+                  </div>
+
+
+                  <div
+                    class="contact-main"
+                  >
+
+                    <div
+                      class="contact-label"
+                    >
+                      ${escapeHtml(
+                        contact.label ||
+                        contact.type ||
+                        "Contact"
+                      )}
+                    </div>
+
+                    <div
+                      class="contact-url"
+                    >
+                      ${escapeHtml(
+                        contact.url ||
+                        "—"
+                      )}
+                    </div>
+
+                  </div>
+
+
+                  <div
+                    class="contact-actions"
+                  >
+
+                    <button
+                      type="button"
+                      class="outline-btn"
+                      data-edit-contact="${escapeHtml(
+                        contact.id
+                      )}"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      class="danger-btn"
+                      data-delete-contact="${escapeHtml(
+                        contact.id
+                      )}"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
+                </div>
+
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    function resetAccountForm(){
+
+      editingAccountId =
+        null;
+
+
+      document.getElementById(
+        "accountModalTitle"
+      ).textContent =
+        "Add New Account";
+
+
+      document.getElementById(
+        "accountSubmitButton"
+      ).textContent =
+        "Save Account";
+
+
+      document.getElementById(
+        "accountNameInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "accountNumberInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "bankNameInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "logoUrlInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "accountActiveInput"
+      ).checked =
+        true;
+
+
+      updateLogoPreview();
+
+    }
+
+
+    function openAddAccount(){
+
+      resetAccountForm();
+
+      openModal(
+        "accountModal"
+      );
+
+    }
+
+
+    function openEditAccount(
+      id
+    ){
+
+      const account =
+        accounts.find(
+          item =>
+            String(
+              item.id
+            ) ===
+            String(
+              id
+            )
+        );
+
+
+      if(!account){
+
+        showToast(
+          "Payment account not found.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      editingAccountId =
+        account.id;
+
+
+      document.getElementById(
+        "accountModalTitle"
+      ).textContent =
+        "Edit Payment Account";
+
+
+      document.getElementById(
+        "accountSubmitButton"
+      ).textContent =
+        "Update Account";
+
+
+      document.getElementById(
+        "accountNameInput"
+      ).value =
+        account.account_name ||
+        "";
+
+
+      document.getElementById(
+        "accountNumberInput"
+      ).value =
+        account.account_number ||
+        "";
+
+
+      document.getElementById(
+        "bankNameInput"
+      ).value =
+        account.bank_name ||
+        "";
+
+
+      document.getElementById(
+        "logoUrlInput"
+      ).value =
+        account.logo_url ||
+        "";
+
+
+      document.getElementById(
+        "accountActiveInput"
+      ).checked =
+        isActive(
+          account
+        );
+
+
+      updateLogoPreview();
+
+
+      openModal(
+        "accountModal"
+      );
+
+    }
+
+
+    function updateLogoPreview(){
+
+      const url =
+        document.getElementById(
+          "logoUrlInput"
+        ).value.trim();
+
+
+      const image =
+        document.getElementById(
+          "logoPreview"
+        );
+
+
+      const text =
+        document.getElementById(
+          "logoPreviewText"
+        );
+
+
+      if(!url){
+
+        image.style.display =
+          "none";
+
+
+        image.src =
+          "";
+
+
+        text.textContent =
+          "Paste your iPost image URL to preview the bank/wallet logo here.";
+
+        return;
+
+      }
+
+
+      image.onload =
+        () => {
+
+          image.style.display =
+            "block";
+
+
+          text.textContent =
+            "Logo preview loaded.";
+
+        };
+
+
+      image.onerror =
+        () => {
+
+          image.style.display =
+            "none";
+
+
+          text.textContent =
+            "The image URL could not be loaded. Check the link.";
+
+        };
+
+
+      image.src =
+        url;
+
+    }
+
+
+    async function saveAccount(
+      event
+    ){
+
+      event.preventDefault();
+
+
+      const button =
+        document.getElementById(
+          "accountSubmitButton"
+        );
+
+
+      const accountName =
+        document.getElementById(
+          "accountNameInput"
+        ).value.trim();
+
+
+      const accountNumber =
+        document.getElementById(
+          "accountNumberInput"
+        ).value.trim();
+
+
+      const bankName =
+        document.getElementById(
+          "bankNameInput"
+        ).value.trim();
+
+
+      const logoUrl =
+        document.getElementById(
+          "logoUrlInput"
+        ).value.trim();
+
+
+      const isActiveValue =
+        document.getElementById(
+          "accountActiveInput"
+        ).checked;
+
+
+      if(!accountName){
+
+        showToast(
+          "Account name is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      if(!accountNumber){
+
+        showToast(
+          "Account number is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      if(!bankName){
+
+        showToast(
+          "Bank or wallet name is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      try{
+
+        button.disabled =
+          true;
+
+
+        button.textContent =
+          editingAccountId
+            ? "Updating..."
+            : "Saving...";
+
+
+        const payload = {
+
+          account_name:
+            accountName,
+
+          account_number:
+            accountNumber,
+
+          bank_name:
+            bankName,
+
+          logo_url:
+            logoUrl || null,
+
+          is_active:
+            isActiveValue
+
+        };
+
+
+        const path =
+          editingAccountId
+
+            ? `/account-details/accounts/${encodeURIComponent(
+                editingAccountId
+              )}`
+
+            : "/account-details/accounts";
+
+
+        const method =
+          editingAccountId
+            ? "PATCH"
+            : "POST";
+
+
+        await adminFetch(
+          path,
+          {
+
+            method,
+
+            headers:{
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify(
+                payload
+              )
+
+          }
+        );
+
+
+        closeModal(
+          "accountModal"
+        );
+
+
+        showToast(
+          editingAccountId
+            ? "Payment account updated successfully."
+            : "Payment account created successfully."
+        );
+
+
+        resetAccountForm();
+
+
+        await loadAccounts();
+
+      }catch(error){
+
+        showToast(
+          error?.message ||
+          "Unable to save payment account.",
+          "error"
+        );
+
+      }finally{
+
+        button.disabled =
+          false;
+
+
+        button.textContent =
+          editingAccountId
+            ? "Update Account"
+            : "Save Account";
+
+      }
+
+    }
+
+
+    function openAddContact(){
+
+      editingContactId =
+        null;
+
+
+      document.getElementById(
+        "contactModalTitle"
+      ).textContent =
+        "Add Contact Link";
+
+
+      document.getElementById(
+        "contactSubmitButton"
+      ).textContent =
+        "Save Contact";
+
+
+      document.getElementById(
+        "contactTypeInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "contactLabelInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "contactUrlInput"
+      ).value =
+        "";
+
+
+      document.getElementById(
+        "contactActiveInput"
+      ).checked =
+        true;
+
+
+      openModal(
+        "contactModal"
+      );
+
+    }
+
+
+    function openEditContact(
+      id
+    ){
+
+      const contact =
+        contacts.find(
+          item =>
+            String(
+              item.id
+            ) ===
+            String(
+              id
+            )
+        );
+
+
+      if(!contact){
+
+        showToast(
+          "Contact link not found.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      editingContactId =
+        contact.id;
+
+
+      document.getElementById(
+        "contactModalTitle"
+      ).textContent =
+        "Edit Contact Link";
+
+
+      document.getElementById(
+        "contactSubmitButton"
+      ).textContent =
+        "Update Contact";
+
+
+      document.getElementById(
+        "contactTypeInput"
+      ).value =
+        contact.type ||
+        "";
+
+
+      document.getElementById(
+        "contactLabelInput"
+      ).value =
+        contact.label ||
+        "";
+
+
+      document.getElementById(
+        "contactUrlInput"
+      ).value =
+        contact.url ||
+        "";
+
+
+      document.getElementById(
+        "contactActiveInput"
+      ).checked =
+        isActive(
+          contact
+        );
+
+
+      openModal(
+        "contactModal"
+      );
+
+    }
+
+
+    async function saveContact(
+      event
+    ){
+
+      event.preventDefault();
+
+
+      const button =
+        document.getElementById(
+          "contactSubmitButton"
+        );
+
+
+      const type =
+        document.getElementById(
+          "contactTypeInput"
+        ).value
+          .trim()
+          .toLowerCase();
+
+
+      const label =
+        document.getElementById(
+          "contactLabelInput"
+        ).value.trim();
+
+
+      const url =
+        document.getElementById(
+          "contactUrlInput"
+        ).value.trim();
+
+
+      const isActiveValue =
+        document.getElementById(
+          "contactActiveInput"
+        ).checked;
+
+
+      if(!type){
+
+        showToast(
+          "Contact type is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      if(!label){
+
+        showToast(
+          "Contact label is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      if(!url){
+
+        showToast(
+          "Contact URL is required.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      try{
+
+        button.disabled =
+          true;
+
+
+        button.textContent =
+          editingContactId
+            ? "Updating..."
+            : "Saving...";
+
+
+        const payload = {
+
+          type,
+
+          label,
+
+          url,
+
+          is_active:
+            isActiveValue
+
+        };
+
+
+        const path =
+          editingContactId
+
+            ? `/account-details/contacts/${encodeURIComponent(
+                editingContactId
+              )}`
+
+            : "/account-details/contacts";
+
+
+        const method =
+          editingContactId
+            ? "PATCH"
+            : "POST";
+
+
+        await adminFetch(
+          path,
+          {
+
+            method,
+
+            headers:{
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify(
+                payload
+              )
+
+          }
+        );
+
+
+        closeModal(
+          "contactModal"
+        );
+
+
+        showToast(
+          editingContactId
+            ? "Contact link updated successfully."
+            : "Contact link created successfully."
+        );
+
+
+        await loadContacts();
+
+      }catch(error){
+
+        showToast(
+          error?.message ||
+          "Unable to save contact link.",
+          "error"
+        );
+
+      }finally{
+
+        button.disabled =
+          false;
+
+
+        button.textContent =
+          editingContactId
+            ? "Update Contact"
+            : "Save Contact";
+
+      }
+
+    }
+    function openDeleteConfirm(
+      type,
+      id
+    ){
+
+      pendingDeleteType =
+        type;
+
+
+      pendingDeleteId =
+        id;
+
+
+      let target =
+        "Selected item";
+
+
+      if(
+        type ===
+        "account"
+      ){
+
+        const account =
+          accounts.find(
+            item =>
+              String(
+                item.id
+              ) ===
+              String(
+                id
+              )
+          );
+
+
+        target =
+          account
+            ? `${getBankName(
+                account
+              )} — ${
+                account.account_number ||
+                "No account number"
+              }`
+            : "Payment account";
+
+      }else{
+
+        const contact =
+          contacts.find(
+            item =>
+              String(
+                item.id
+              ) ===
+              String(
+                id
+              )
+          );
+
+
+        target =
+          contact
+            ? `${contact.label || contact.type} — ${
+                contact.url || ""
+              }`
+            : "Contact link";
+
+      }
+
+
+      document.getElementById(
+        "confirmTarget"
+      ).textContent =
+        target;
+
+
+      openModal(
+        "confirmModal"
+      );
+
+    }
+
+
+    async function confirmDelete(){
+
+      const button =
+        document.getElementById(
+          "confirmDeleteButton"
+        );
+
+
+      if(
+        !pendingDeleteType ||
+        !pendingDeleteId
+      ){
+
+        return;
+
+      }
+
+
+      try{
+
+        button.disabled =
+          true;
+
+
+        button.textContent =
+          "Deleting...";
+
+
+        if(
+          pendingDeleteType ===
+          "account"
+        ){
+
+          await adminFetch(
+            `/account-details/accounts/${encodeURIComponent(
+              pendingDeleteId
+            )}`,
+            {
+
+              method:
+                "DELETE"
+
+            }
+          );
+
+
+          showToast(
+            "Payment account deleted successfully."
+          );
+
+
+          await loadAccounts();
+
+        }else{
+
+          await adminFetch(
+            `/account-details/contacts/${encodeURIComponent(
+              pendingDeleteId
+            )}`,
+            {
+
+              method:
+                "DELETE"
+
+            }
+          );
+
+
+          showToast(
+            "Contact link deleted successfully."
+          );
+
+
+          await loadContacts();
+
+        }
+
+
+        closeModal(
+          "confirmModal"
+        );
+
+
+      }catch(error){
+
+        showToast(
+          error?.message ||
+          "Unable to delete item.",
+          "error"
+        );
+
+      }finally{
+
+        button.disabled =
+          false;
+
+
+        button.textContent =
+          "Delete";
+
+
+        pendingDeleteType =
+          null;
+
+
+        pendingDeleteId =
+          null;
+
+      }
+
+    }
+
+
+    async function updateAccountStatus(
+      id,
+      active
+    ){
+
+      try{
+
+        await adminFetch(
+          `/account-details/accounts/${encodeURIComponent(
+            id
+          )}/status`,
+          {
+
+            method:
+              "PATCH",
+
+            headers:{
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify({
+
+                is_active:
+                  Boolean(
+                    active
+                  )
+
+              })
+
+          }
+        );
+
+
+        showToast(
+          active
+            ? "Payment account activated."
+            : "Payment account deactivated."
+        );
+
+
+        await loadAccounts();
+
+      }catch(error){
+
+        showToast(
+          error?.message ||
+          "Unable to update account status.",
+          "error"
+        );
+
+
+        await loadAccounts();
+
+      }
+
+    }
+
+
+    async function updateContactStatus(
+      id,
+      active
+    ){
+
+      try{
+
+        await adminFetch(
+          `/account-details/contacts/${encodeURIComponent(
+            id
+          )}/status`,
+          {
+
+            method:
+              "PATCH",
+
+            headers:{
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify({
+
+                is_active:
+                  Boolean(
+                    active
+                  )
+
+              })
+
+          }
+        );
+
+
+        showToast(
+          active
+            ? "Contact link activated."
+            : "Contact link deactivated."
+        );
+
+
+        await loadContacts();
+
+      }catch(error){
+
+        showToast(
+          error?.message ||
+          "Unable to update contact status.",
+          "error"
+        );
+
+
+        await loadContacts();
+
+      }
+
+    }
+
+
+    /*
+     * ADMIN PIN NAVIGATION
+     *
+     * The same navigation style used by the
+     * main admin dashboard is retained here.
+     */
+    function openPinOverlay(
+      page
+    ){
+
+      requestedPage =
+        page;
+
+
+      pinFromNavigation =
+        true;
+
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+
+      const challengeToken =
+        getChallengeToken();
+
+
+      input.value =
+        "";
+
+
+      renderPinBoxes();
+
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        challengeToken
+          ? "Enter your 8-digit Admin PIN."
+          : "Login challenge is missing. Login again.";
+
+
+      openModalLikePin();
+
+
+      setTimeout(
+        () => {
+
+          input.focus();
+
+        },
+        100
+      );
+
+    }
+
+
+    function openModalLikePin(){
+
+      document
+        .getElementById(
+          "pinOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+
+
+      document.body.classList.add(
+        "sidebar-open"
+      );
+
+    }
+
+
+    function closePinOverlay(){
+
+      document
+        .getElementById(
+          "pinOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+
+      renderPinBoxes();
+
+
+      document.body.classList.remove(
+        "sidebar-open"
+      );
+
+
+      pinFromNavigation =
+        false;
+
+    }
+
+
+    function renderPinBoxes(){
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+
+      const value =
+        input.value || "";
+
+
+      document
+        .querySelectorAll(
+          "#pinBoxes .pin-box"
+        )
+        .forEach(
+          (
+            box,
+            index
+          ) => {
+
+            const filled =
+              index <
+              value.length;
+
+
+            box.textContent =
+              filled
+                ? "•"
+                : "";
+
+
+            box.classList.toggle(
+              "filled",
+              filled
+            );
+
+          }
+        );
+
+    }
+
+
+    async function verifyPagePin(){
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+
+      const message =
+        document.getElementById(
+          "pinMessage"
+        );
+
+
+      const pin =
+        String(
+          input.value || ""
+        ).trim();
+
+
+      if(
+        !/^\d{8}$/.test(
+          pin
+        )
+      ){
+
+        message.textContent =
+          "Admin PIN must be exactly 8 digits.";
+
+        return;
+
+      }
+
+
+      const challengeToken =
+        getChallengeToken();
+
+
+      if(!challengeToken){
+
+        message.textContent =
+          "Login challenge is missing. Login again.";
+
+        return;
+
+      }
+
+
+      message.textContent =
+        "Verifying...";
+
+
+      try{
+
+        const response =
+          await fetch(
+            `${ADMIN_API_BASE}/verify`,
+            {
+
+              method:
+                "POST",
+
+              headers:{
+
+                "Content-Type":
+                  "application/json",
+
+                Accept:
+                  "application/json"
+
+              },
+
+              body:
+                JSON.stringify({
+
+                  challengeToken,
+
+                  adminPin:
+                    pin
+
+                })
+
+            }
+          );
+
+
+        const data =
+          await response
+            .json()
+            .catch(
+              () => ({})
+            );
+
+
+        if(
+          !response.ok
+        ){
+
+          message.textContent =
+            data?.message ||
+            data?.data?.message ||
+            "Admin PIN verification failed.";
+
+          return;
+
+        }
+
+
+        const adminToken =
+          data?.token ||
+          data?.data?.token ||
+          data?.result?.token ||
+          data?.data?.data?.token;
+
+
+        if(!adminToken){
+
+          throw new Error(
+            "Admin authentication token was not returned."
+          );
+
+        }
+
+
+        localStorage.setItem(
+          ADMIN_TOKEN_KEY,
+          adminToken
+        );
+
+
+        /*
+         * Keep the verified-page marker available
+         * for pages that use the same admin navigation flow.
+         */
+        if(
+          requestedPage
+        ){
+
+          sessionStorage.setItem(
+            "funsup_verified_page_pin",
+            requestedPage
+          );
+
+        }
+
+
+        const target =
+          pageConfig[
+            requestedPage
+          ];
+
+
+        if(!target){
+
+          closePinOverlay();
+
+          return;
+
+        }
+
+
+        message.textContent =
+          "Verification successful. Opening page...";
+
+
+        setTimeout(
+          () => {
+
+            window.location.replace(
+              target
+            );
+
+          },
+          250
+        );
+
+
+      }catch(error){
+
+        message.textContent =
+          error?.message ||
+          "Unable to verify Admin PIN.";
+
+      }
+
+    }
+
+
+    function navigateToPage(
+      page
+    ){
+
+      closeSidebar();
+
+
+      if(
+        page ===
+        "account-details"
+      ){
+
+        if(
+          page ===
+          "account-details"
+        ){
+
+          return;
+
+        }
+
+      }
+
+
+      openPinOverlay(
+        page
+      );
+
+    }
+
+
+    /*
+     * EVENT HANDLING
+     */
+    document.addEventListener(
+      "click",
+      event => {
+
+
+        const navButton =
+          event.target.closest(
+            ".nav-btn"
+          );
+
+
+        if(navButton){
+
+          event.preventDefault();
+
+
+          const page =
+            navButton.dataset.page;
+
+
+          if(
+            page ===
+            "account-details"
+          ){
+
+            closeSidebar();
+
+            return;
+
+          }
+
+
+          navigateToPage(
+            page
+          );
+
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#hamburger"
+          )
+        ){
+
+          event.preventDefault();
+
+          openSidebar();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#sidebarOverlay"
+          )
+        ){
+
+          event.preventDefault();
+
+          closeSidebar();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#themeButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          toggleTheme();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#logoutButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          logoutAdmin();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#addAccountButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          openAddAccount();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#addContactButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          openAddContact();
+
+          return;
+
+        }
+
+
+        const editAccount =
+          event.target.closest(
+            "[data-edit-account]"
+          );
+
+
+        if(editAccount){
+
+          event.preventDefault();
+
+          openEditAccount(
+            editAccount.dataset.editAccount
+          );
+
+          return;
+
+        }
+
+
+        const deleteAccount =
+          event.target.closest(
+            "[data-delete-account]"
+          );
+
+
+        if(deleteAccount){
+
+          event.preventDefault();
+
+          openDeleteConfirm(
+            "account",
+            deleteAccount.dataset.deleteAccount
+          );
+
+          return;
+
+        }
+
+
+        const editContact =
+          event.target.closest(
+            "[data-edit-contact]"
+          );
+
+
+        if(editContact){
+
+          event.preventDefault();
+
+          openEditContact(
+            editContact.dataset.editContact
+          );
+
+          return;
+
+        }
+
+
+        const deleteContact =
+          event.target.closest(
+            "[data-delete-contact]"
+          );
+
+
+        if(deleteContact){
+
+          event.preventDefault();
+
+          openDeleteConfirm(
+            "contact",
+            deleteContact.dataset.deleteContact
+          );
+
+          return;
+
+        }
+
+
+        const closeButton =
+          event.target.closest(
+            "[data-close-modal]"
+          );
+
+
+        if(closeButton){
+
+          event.preventDefault();
+
+          closeModal(
+            closeButton.dataset.closeModal
+          );
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#confirmDeleteButton"
+          )
+        ){
+
+          event.preventDefault();
+
+          confirmDelete();
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#pinClose"
+          )
+        ){
+
+          event.preventDefault();
+
+          closePinOverlay();
+
+          return;
+
+        }
+
+
+        const keyButton =
+          event.target.closest(
+            "[data-key]"
+          );
+
+
+        if(keyButton){
+
+          event.preventDefault();
+
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          if(
+            input.value.length <
+            8
+          ){
+
+            input.value +=
+              keyButton.dataset.key;
+
+
+            renderPinBoxes();
+
+
+            if(
+              input.value.length ===
+              8
+            ){
+
+              verifyPagePin();
+
+            }
+
+          }
+
+
+          return;
+
+        }
+
+
+        if(
+          event.target.closest(
+            "#pinBackspace"
+          )
+        ){
+
+          event.preventDefault();
+
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+
+          renderPinBoxes();
+
+          return;
+
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "pinInput"
+    ).addEventListener(
+      "input",
+      event => {
+
+        event.target.value =
+          event.target.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              8
+            );
+
+
+        renderPinBoxes();
+
+
+        if(
+          event.target.value.length ===
+          8
+        ){
+
+          verifyPagePin();
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        const overlay =
+          document.getElementById(
+            "pinOverlay"
+          );
+
+
+        if(
+          !overlay.classList.contains(
+            "show"
+          )
+        ){
+
+          return;
+
+        }
+
+
+        if(
+          /^\d$/.test(
+            event.key
+          )
+        ){
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          if(
+            input.value.length <
+            8
+          ){
+
+            input.value +=
+              event.key;
+
+
+            renderPinBoxes();
+
+
+            if(
+              input.value.length ===
+              8
+            ){
+
+              verifyPagePin();
+
+            }
+
+          }
+
+
+          event.preventDefault();
+
+          return;
+
+        }
+
+
+        if(
+          event.key ===
+          "Backspace"
+        ){
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+
+          renderPinBoxes();
+
+
+          event.preventDefault();
+
+          return;
+
+        }
+
+
+        if(
+          event.key ===
+          "Escape"
+        ){
+
+          closePinOverlay();
+
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "logoUrlInput"
+    ).addEventListener(
+      "input",
+      updateLogoPreview
+    );
+
+
+    document.getElementById(
+      "accountForm"
+    ).addEventListener(
+      "submit",
+      saveAccount
+    );
+
+
+    document.getElementById(
+      "contactForm"
+    ).addEventListener(
+      "submit",
+      saveContact
+    );
+
+
+    document.addEventListener(
+      "change",
+      event => {
+
+        const accountStatus =
+          event.target.closest(
+            "[data-account-status]"
+          );
+
+
+        if(accountStatus){
+
+          updateAccountStatus(
+            accountStatus.dataset.accountStatus,
+            accountStatus.checked
+          );
+
+
+          return;
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "click",
+      event => {
+
+        const pinOverlay =
+          event.target.id ===
+          "pinOverlay";
+
+
+        if(pinOverlay){
+
+          closePinOverlay();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      () => {
+
+        if(
+          getAdminToken()
+        ){
+
+          loadProfile();
+
+          loadPage();
+
+        }
+
+      }
+    );
+
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if(
+          !document.hidden
+        ){
+
+          const token =
+            getAdminToken();
+
+
+          if(
+            token &&
+            isTokenExpired(
+              token
+            )
+          ){
+
+            logoutAdmin();
+
+          }
+
+        }
+
+      }
+    );
+
+
+    setInterval(
+      () => {
+
+        const token =
+          getAdminToken();
+
+
+        if(
+          token &&
+          isTokenExpired(
+            token
+          )
+        ){
+
+          logoutAdmin();
+
+        }
+
+      },
+      15000
+    );
+
+
+    const savedTheme =
+      localStorage.getItem(
+        ADMIN_THEME_KEY
+      ) ||
+      "dark";
+
+
+    setTheme(
+      savedTheme
+    );
+
+
+    if(
+      !getAdminToken()
+    ){
+
+      window.location.replace(
+        "admin-login.html"
+      );
+
+    }else{
+
+      loadProfile();
+
+      loadPage();
+
+    }
+
+  </script>
+
+</body>
+
+</html>

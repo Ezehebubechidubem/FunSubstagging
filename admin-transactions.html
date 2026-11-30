@@ -1,0 +1,4610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>FunSub Admin - Transactions</title>
+
+  <style>
+
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --border: #dddddd;
+      --input-bg: #ffffff;
+      --gold: #D4AF37;
+      --gold-soft: #FFF9E6;
+      --danger: #B42318;
+      --danger-bg: #FEE4E2;
+      --success: #087443;
+      --success-bg: #ECFDF3;
+      --warning: #8A6D00;
+      --sidebar: #111111;
+      --sidebar-text: #ffffff;
+      --shadow: 0 15px 40px rgba(0,0,0,.12);
+    }
+
+    body.dark {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --text: #ffffff;
+      --muted: #b8c0cc;
+      --border: #2b2f38;
+      --input-bg: #232833;
+      --gold: #D4AF37;
+      --gold-soft: #2c2410;
+      --danger: #ff7b7b;
+      --danger-bg: #381b1b;
+      --success: #69d39a;
+      --success-bg: #123222;
+      --warning: #e4c75f;
+      --sidebar: #080808;
+      --sidebar-text: #ffffff;
+      --shadow: 0 15px 40px rgba(0,0,0,.30);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition:
+        background .2s ease,
+        color .2s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 250px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      z-index: 3000;
+      padding: 20px 15px;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 25px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-subtitle {
+      color: #bcbcbc;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      background: transparent;
+      color: var(--sidebar-text);
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 15px;
+    }
+
+    .side-btn {
+      width: 100%;
+      min-height: 45px;
+      border: 1px solid #333333;
+      border-radius: 12px;
+      background: transparent;
+      color: #ffffff;
+      text-align: left;
+      padding: 0 14px;
+    }
+
+    .side-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .side-btn.danger {
+      color: #ff8d8d;
+    }
+
+    .main {
+      margin-left: 250px;
+      min-height: 100vh;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .header {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hamburger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 22px;
+    }
+
+    .header-title {
+      min-width: 0;
+    }
+
+    .header-title h1 {
+      font-size: 25px;
+    }
+
+    .header-title p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .header-user {
+      margin-left: auto;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-inner {
+      padding: 18px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .input,
+    .select {
+      height: 48px;
+      padding: 0 13px;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .button {
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      padding: 0 15px;
+      font-weight: 700;
+    }
+
+    .gold-button {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .secondary-button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .danger-button {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .success-button {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .warning-button {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .summary-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .summary-value {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .transactions-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .transaction-card {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .transaction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .transaction-title {
+      font-size: 16px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .transaction-reference {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      word-break: break-all;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: capitalize;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-pending {
+      background: var(--gold-soft);
+      color: var(--warning);
+    }
+
+    .status-failed {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .status-reversed {
+      background: #eeeef2;
+      color: #555555;
+    }
+
+    body.dark .status-reversed {
+      background: #292d35;
+      color: #d4d9e1;
+    }
+    .transaction-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .meta-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .transaction-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--muted);
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--muted);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .pagination-info {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pagination-buttons button {
+      min-width: 80px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(0,0,0,.65);
+      display: none;
+      padding: 15px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100vh - 30px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 2;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 27px;
+      flex-shrink: 0;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .detail-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .wallet-effect-box {
+      margin-top: 15px;
+      padding: 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+    }
+
+    .wallet-effect-value {
+      margin-top: 5px;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .form-group {
+      margin-top: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+      padding: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .checkbox-text {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .transition-message {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--input-bg);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 7000;
+      background: rgba(0,0,0,.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .pin-overlay.show {
+      display: flex;
+    }
+
+    .pin-sheet {
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 24px;
+      animation: slideUp .22s ease;
+      box-shadow: 0 -15px 40px rgba(0,0,0,.25);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: .4;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .pin-top {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .pin-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 28px;
+    }
+
+    .pin-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .pin-brand {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 18px;
+    }
+
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .pin-box {
+      width: 43px;
+      height: 52px;
+      border-radius: 12px;
+      border: 1.7px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .pin-box.filled {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .pin-keypad button {
+      height: 68px;
+      border: none;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--border) inset;
+      font-size: 26px;
+    }
+
+    .pin-empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 120px);
+      z-index: 9000;
+      max-width: calc(100% - 30px);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      transition: transform .25s ease;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    .toast.success {
+      border-color: var(--success);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    @media (max-width:1100px) {
+      .top-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .transaction-meta {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:760px) {
+
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 14px;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      .header-user {
+        display: none;
+      }
+
+      .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2900;
+        background: rgba(0,0,0,.45);
+        display: none;
+      }
+
+      .sidebar-overlay.show {
+        display: block;
+      }
+
+      .transaction-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width:600px) {
+
+      .top-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .transaction-meta {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .detail-grid,
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .pagination {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .pagination-buttons {
+        justify-content: space-between;
+      }
+
+      .pagination-buttons button {
+        flex: 1;
+      }
+    }
+
+    @media (max-width:450px) {
+
+      .pin-box {
+        width: 37px;
+        height: 47px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .transaction-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .modal {
+        padding: 16px;
+        border-radius: 18px;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+  <aside
+    id="sidebar"
+    class="sidebar"
+  >
+
+    <div class="brand">
+
+      <div class="brand-mark">
+        F
+      </div>
+
+      <div>
+
+        <div class="brand-name">
+          FunSub
+        </div>
+
+        <div class="brand-subtitle">
+          Administration
+        </div>
+
+      </div>
+
+    </div>
+
+    <nav class="nav">
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="dashboard"
+      >
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="users"
+      >
+        Users
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn active"
+        data-page="transactions"
+      >
+        Transactions
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="kyc"
+      >
+        KYC
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="communications"
+      >
+        Communications
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="security"
+      >
+        Security
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        data-page="system"
+      >
+        System
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <button
+        type="button"
+        id="themeButton"
+        class="side-btn"
+      >
+        🌙 Dark Mode
+      </button>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="side-btn danger"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <div
+    id="sidebarOverlay"
+    class="sidebar-overlay"
+  ></div>
+
+  <main class="main">
+
+    <header class="header">
+
+      <button
+        type="button"
+        id="hamburger"
+        class="hamburger"
+      >
+        ☰
+      </button>
+
+      <div class="header-title">
+
+        <h1>
+          Transactions
+        </h1>
+
+        <p>
+          Manage transactions and manual settlement
+        </p>
+
+      </div>
+
+      <div
+        id="adminName"
+        class="header-user"
+      >
+        Admin
+      </div>
+
+    </header>
+
+
+    <section class="card">
+
+      <div class="card-inner">
+
+        <div class="summary-grid">
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Total Transactions
+            </div>
+
+            <div
+              id="totalTransactions"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Successful
+            </div>
+
+            <div
+              id="successfulTransactions"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Pending
+            </div>
+
+            <div
+              id="pendingTransactions"
+              class="summary-value"
+            >
+              0
+            </div>
+
+          </div>
+
+          <div class="summary-box">
+
+            <div class="summary-label">
+              Transaction Volume
+            </div>
+
+            <div
+              id="transactionVolume"
+              class="summary-value gold"
+            >
+              ₦0.00
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="top-actions">
+
+          <input
+            id="searchInput"
+            class="input"
+            type="search"
+            placeholder="Search reference, email, phone or user"
+          >
+
+          <select
+            id="statusFilter"
+            class="select"
+          >
+
+            <option value="">
+              All statuses
+            </option>
+
+            <option value="pending">
+              Pending
+            </option>
+
+            <option value="success">
+              Success
+            </option>
+
+            <option value="failed">
+              Failed
+            </option>
+
+            <option value="reversed">
+              Reversed
+            </option>
+
+          </select>
+
+          <select
+            id="typeFilter"
+            class="select"
+          >
+
+            <option value="">
+              All types
+            </option>
+
+            <option value="purchase">
+              Purchase
+            </option>
+
+            <option value="funding">
+              Funding
+            </option>
+
+            <option value="transfer">
+              Transfer
+            </option>
+
+            <option value="wallet">
+              Wallet
+            </option>
+
+          </select>
+
+          <select
+            id="sortSelect"
+            class="select"
+          >
+
+            <option value="created_at">
+              Newest
+            </option>
+
+            <option value="amount_desc">
+              Highest Amount
+            </option>
+
+            <option value="amount_asc">
+              Lowest Amount
+            </option>
+
+          </select>
+
+          <button
+            type="button"
+            id="refreshTransactions"
+            class="button gold-button"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+
+        <div
+          id="transactionsList"
+          class="transactions-list"
+        >
+
+          <div class="loading-state">
+            Loading transactions...
+          </div>
+
+        </div>
+
+
+        <div class="pagination">
+
+          <div
+            id="paginationInfo"
+            class="pagination-info"
+          >
+            Loading...
+          </div>
+
+          <div class="pagination-buttons">
+
+            <button
+              type="button"
+              id="previousPage"
+              disabled
+            >
+              Previous
+            </button>
+
+            <button
+              type="button"
+              id="nextPage"
+              disabled
+            >
+              Next
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <div
+      id="transactionDetailModal"
+      class="modal-overlay"
+    >
+
+      <div class="modal">
+
+        <div class="modal-header">
+
+          <div>
+
+            <div
+              id="detailTitle"
+              class="modal-title"
+            >
+              Transaction
+            </div>
+
+            <div
+              id="detailReference"
+              class="muted"
+              style="margin-top:4px;"
+            >
+              -
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="transactionDetailModal"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div
+          id="detailGrid"
+          class="detail-grid"
+        ></div>
+
+
+        <div class="wallet-effect-box">
+
+          <div class="detail-label">
+            Wallet Effect
+          </div>
+
+          <div
+            id="detailWalletEffect"
+            class="wallet-effect-value"
+          >
+            Unknown
+          </div>
+
+        </div>
+
+
+        <div class="wallet-effect-box">
+
+          <div class="detail-label">
+            Description
+          </div>
+
+          <div
+            id="detailDescription"
+            class="detail-value"
+          >
+            -
+          </div>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            id="openStatusCorrection"
+            class="button gold-button"
+          >
+            Change Status
+          </button>
+
+          <button
+            type="button"
+            id="openReverseModal"
+            class="button danger-button"
+          >
+            Reverse & Refund
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="statusCorrectionModal"
+      class="modal-overlay"
+    >
+
+      <div class="modal">
+
+        <div class="modal-header">
+
+          <div>
+
+            <div class="modal-title">
+              Manual Status Correction
+            </div>
+
+            <div
+              id="statusCorrectionInfo"
+              class="muted"
+              style="margin-top:5px;"
+            >
+              -
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="statusCorrectionModal"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="newTransactionStatus">
+            New Status
+          </label>
+
+          <select
+            id="newTransactionStatus"
+            class="select"
+          ></select>
+
+        </div>
+
+
+        <div
+          id="transitionMessage"
+          class="transition-message"
+        >
+          Select a valid status correction.
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="statusCorrectionReason">
+            Reason
+          </label>
+
+          <textarea
+            id="statusCorrectionReason"
+            class="textarea"
+            placeholder="Explain why this transaction is being corrected"
+          ></textarea>
+
+        </div>
+
+
+        <label
+          id="walletAlreadyDebitedRow"
+          class="checkbox-row"
+          style="display:none;"
+        >
+
+          <input
+            id="walletAlreadyDebited"
+            type="checkbox"
+          >
+
+          <span class="checkbox-text">
+            The transaction amount has already been deducted from the user's wallet. Confirm this only when that deduction has already happened.
+          </span>
+
+        </label>
+
+
+        <label
+          id="walletWasDebitedRow"
+          class="checkbox-row"
+          style="display:none;"
+        >
+
+          <input
+            id="walletWasDebited"
+            type="checkbox"
+          >
+
+          <span class="checkbox-text">
+            The transaction amount was already deducted from the user's wallet and should therefore be refunded.
+          </span>
+
+        </label>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="button secondary-button"
+            data-close-modal="statusCorrectionModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="confirmStatusCorrection"
+            class="button gold-button"
+          >
+            Continue
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+    <div
+      id="reverseModal"
+      class="modal-overlay"
+    >
+
+      <div class="modal">
+
+        <div class="modal-header">
+
+          <div>
+
+            <div class="modal-title">
+              Reverse & Refund
+            </div>
+
+            <div
+              id="reverseInfo"
+              class="muted"
+              style="margin-top:5px;"
+            >
+              -
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="reverseModal"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="reverseReason">
+            Reversal Reason
+          </label>
+
+          <textarea
+            id="reverseReason"
+            class="textarea"
+            placeholder="Explain why this transaction is being reversed"
+          ></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="providerReference">
+            Provider Reference
+          </label>
+
+          <input
+            id="providerReference"
+            class="input"
+            type="text"
+            placeholder="Enter provider refund/reversal reference"
+          >
+
+        </div>
+
+
+        <label class="checkbox-row">
+
+          <input
+            id="providerConfirmedRefund"
+            type="checkbox"
+          >
+
+          <span class="checkbox-text">
+            I confirm that the provider refund/reversal has already been confirmed.
+          </span>
+
+        </label>
+
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="button secondary-button"
+            data-close-modal="reverseModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="confirmReverse"
+            class="button danger-button"
+          >
+            Continue
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="pinOverlay"
+      class="pin-overlay"
+    >
+
+      <div class="pin-sheet">
+
+        <div class="pin-top">
+
+          <button
+            type="button"
+            id="pinClose"
+            class="pin-close"
+          >
+            ×
+          </button>
+
+        </div>
+
+        <div class="pin-title">
+          Enter Admin PIN
+        </div>
+
+        <div class="pin-brand">
+          FunSub Secure Keypad
+        </div>
+
+        <div
+          id="pinBoxes"
+          class="pin-boxes"
+        >
+
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+
+        </div>
+
+        <input
+          id="pinInput"
+          type="password"
+          maxlength="8"
+          inputmode="numeric"
+          autocomplete="off"
+          style="
+            position:absolute;
+            left:-99999px;
+            opacity:0;
+          "
+        >
+
+        <div
+          id="pinMessage"
+          class="muted"
+          style="
+            text-align:center;
+            margin-bottom:15px;
+          "
+        >
+          Enter your 8-digit Admin PIN.
+        </div>
+
+        <div class="pin-keypad">
+
+          <button
+            type="button"
+            data-key="1"
+          >1</button>
+
+          <button
+            type="button"
+            data-key="2"
+          >2</button>
+
+          <button
+            type="button"
+            data-key="3"
+          >3</button>
+
+          <button
+            type="button"
+            data-key="4"
+          >4</button>
+
+          <button
+            type="button"
+            data-key="5"
+          >5</button>
+
+          <button
+            type="button"
+            data-key="6"
+          >6</button>
+
+          <button
+            type="button"
+            data-key="7"
+          >7</button>
+
+          <button
+            type="button"
+            data-key="8"
+          >8</button>
+
+          <button
+            type="button"
+            data-key="9"
+          >9</button>
+
+          <button
+            type="button"
+            class="pin-empty"
+          ></button>
+
+          <button
+            type="button"
+            data-key="0"
+          >0</button>
+
+          <button
+            type="button"
+            id="pinBackspace"
+          >⌫</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="toast"
+      class="toast"
+    ></div>
+
+  </main>
+<script src="admin-session.js"></script>
+  <script>
+
+    const ADMIN_API_BASE =
+      (window.FUNSUB_API_BASE + '/api/admin');
+
+    const ADMIN_TOKEN_KEY =
+      "funsup_admin_token";
+
+    const ADMIN_THEME_KEY =
+      "funsup_admin_theme";
+
+    let transactions = [];
+
+    let currentTransaction =
+      null;
+
+    let currentPage =
+      0;
+
+    const PAGE_SIZE =
+      25;
+
+    let searchTimer =
+      null;
+
+    let pendingAction =
+      null;
+
+    let requestInProgress =
+      false;
+
+
+    /*
+     * These are the same transition rules
+     * enforced by the backend.
+     *
+     * Successful -> Pending is deliberately
+     * NOT included.
+     */
+    const STATUS_TRANSITIONS = {
+
+      pending: [
+        "success",
+        "failed",
+        "reversed"
+      ],
+
+      failed: [
+        "success",
+        "pending"
+      ],
+
+      success: [
+        "failed",
+        "reversed"
+      ],
+
+      reversed: []
+
+    };
+
+
+    function getToken() {
+
+      return (
+        localStorage.getItem(
+          ADMIN_TOKEN_KEY
+        ) || ""
+      );
+    }
+
+
+    function decodeJwt(
+      token
+    ) {
+
+      try {
+
+        const parts =
+          String(token).split(
+            "."
+          );
+
+        if (
+          parts.length !== 3
+        ) {
+          return null;
+        }
+
+        let base64 =
+          parts[1]
+            .replace(
+              /-/g,
+              "+"
+            )
+            .replace(
+              /_/g,
+              "/"
+            );
+
+        while (
+          base64.length % 4
+        ) {
+          base64 += "=";
+        }
+
+        return JSON.parse(
+          atob(base64)
+        );
+
+      } catch (_) {
+
+        return null;
+      }
+    }
+
+
+    function tokenExpired(
+      token
+    ) {
+
+      if (!token) {
+        return true;
+      }
+
+      const payload =
+        decodeJwt(
+          token
+        );
+
+      if (!payload) {
+        return false;
+      }
+
+      if (
+        payload.exp ===
+          undefined ||
+        payload.exp === null
+      ) {
+        return false;
+      }
+
+      const exp =
+        Number(
+          payload.exp
+        );
+
+      if (
+        !Number.isFinite(exp) ||
+        exp <= 0
+      ) {
+        return false;
+      }
+
+      return (
+        Date.now() >=
+        exp * 1000
+      );
+    }
+
+
+    function logoutAdmin() {
+
+      localStorage.removeItem(
+        ADMIN_TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_challenge"
+      );
+
+      localStorage.removeItem(
+        "funsup_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_action_admin_pin"
+      );
+
+      sessionStorage.removeItem(
+        "funsup_verified_page_pin"
+      );
+
+      window.location.replace(
+        "admin-login.html"
+      );
+    }
+
+
+    function checkSession() {
+
+      const token =
+        getToken();
+
+      if (
+        !token ||
+        tokenExpired(token)
+      ) {
+
+        logoutAdmin();
+
+        return false;
+      }
+
+      return true;
+    }
+
+
+    async function adminFetch(
+      path,
+      options = {}
+    ) {
+
+      if (
+        !checkSession()
+      ) {
+
+        throw new Error(
+          "Admin session expired."
+        );
+      }
+
+      const token =
+        getToken();
+
+      const headers = {
+        Accept:
+          "application/json",
+
+        ...(options.headers || {}),
+
+        Authorization:
+          `Bearer ${token}`
+      };
+
+      const response =
+        await fetch(
+          `${ADMIN_API_BASE}${path}`,
+          {
+            ...options,
+            headers
+          }
+        );
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+
+        logoutAdmin();
+
+        throw new Error(
+          data?.message ||
+          "Admin session expired."
+        );
+      }
+
+      if (!response.ok) {
+
+        throw new Error(
+          data?.message ||
+          "Admin request failed."
+        );
+      }
+
+      return data;
+    }
+
+
+    function money(
+      value
+    ) {
+
+      const n =
+        Number(value);
+
+      if (
+        !Number.isFinite(n)
+      ) {
+        return "₦0.00";
+      }
+
+      return (
+        "₦" +
+        n.toLocaleString(
+          "en-NG",
+          {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }
+        )
+      );
+    }
+
+
+    function number(
+      value
+    ) {
+
+      const n =
+        Number(value);
+
+      if (
+        !Number.isFinite(n)
+      ) {
+        return "0";
+      }
+
+      return n.toLocaleString(
+        "en-NG"
+      );
+    }
+
+
+    function escapeHtml(
+      value
+    ) {
+
+      return String(
+        value ?? ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+    }
+
+
+    function showToast(
+      message,
+      type = ""
+    ) {
+
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent =
+        message || "";
+
+      toast.className =
+        `toast show ${type}`;
+
+      clearTimeout(
+        showToast.timer
+      );
+
+      showToast.timer =
+        setTimeout(
+          () => {
+
+            toast.classList.remove(
+              "show"
+            );
+
+          },
+          3500
+        );
+    }
+
+
+    function setTheme(
+      theme
+    ) {
+
+      const dark =
+        theme === "dark";
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+      localStorage.setItem(
+        ADMIN_THEME_KEY,
+        dark
+          ? "dark"
+          : "light"
+      );
+
+      const button =
+        document.getElementById(
+          "themeButton"
+        );
+
+      if (button) {
+
+        button.textContent =
+          dark
+            ? "☀️ Light Mode"
+            : "🌙 Dark Mode";
+      }
+    }
+
+
+    function toggleTheme() {
+
+      const dark =
+        document.body.classList.contains(
+          "dark"
+        );
+
+      setTheme(
+        dark
+          ? "light"
+          : "dark"
+      );
+    }
+
+
+    function openSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.add(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.add(
+          "show"
+        );
+    }
+
+
+    function closeSidebar() {
+
+      document
+        .getElementById(
+          "sidebar"
+        )
+        .classList.remove(
+          "open"
+        );
+
+      document
+        .getElementById(
+          "sidebarOverlay"
+        )
+        .classList.remove(
+          "show"
+        );
+    }
+
+
+    function lockBody() {
+
+      document.body.classList.add(
+        "modal-open"
+      );
+    }
+
+
+    function unlockBodyIfNeeded() {
+
+      const normalModal =
+        document.querySelector(
+          ".modal-overlay.show"
+        );
+
+      const pinOpen =
+        document.getElementById(
+          "pinOverlay"
+        ).classList.contains(
+          "show"
+        );
+
+      if (
+        !normalModal &&
+        !pinOpen
+      ) {
+
+        document.body.classList.remove(
+          "modal-open"
+        );
+      }
+    }
+
+
+    function openModal(
+      id
+    ) {
+
+      const element =
+        document.getElementById(
+          id
+        );
+
+      if (!element) {
+        return;
+      }
+
+      element.classList.add(
+        "show"
+      );
+
+      lockBody();
+    }
+
+
+    function closeModal(
+      id
+    ) {
+
+      const element =
+        document.getElementById(
+          id
+        );
+
+      if (!element) {
+        return;
+      }
+
+      element.classList.remove(
+        "show"
+      );
+
+      unlockBodyIfNeeded();
+    }
+
+
+    function normalizeStatus(
+      status
+    ) {
+
+      return String(
+        status ||
+        ""
+      )
+        .trim()
+        .toLowerCase();
+    }
+
+
+    function statusClass(
+      status
+    ) {
+
+      return (
+        "status-" +
+        normalizeStatus(
+          status ||
+          "pending"
+        )
+      );
+    }
+
+
+    function getWalletEffect(
+      transaction
+    ) {
+
+      const meta =
+        transaction?.meta;
+
+      return String(
+        meta?.walletEffect ||
+        meta?.wallet_effect ||
+        "unknown"
+      )
+        .trim()
+        .toLowerCase();
+    }
+
+
+    function getAllowedStatusChanges(
+      currentStatus
+    ) {
+
+      const status =
+        normalizeStatus(
+          currentStatus
+        );
+
+      return [
+        ...(STATUS_TRANSITIONS[
+          status
+        ] || [])
+      ];
+    }
+
+
+    function isStatusChangeAllowed(
+      currentStatus,
+      newStatus
+    ) {
+
+      return getAllowedStatusChanges(
+        currentStatus
+      ).includes(
+        normalizeStatus(
+          newStatus
+        )
+      );
+    }
+    function renderSummary(
+      items
+    ) {
+
+      let successful =
+        0;
+
+      let pending =
+        0;
+
+      let volume =
+        0;
+
+      items.forEach(
+        transaction => {
+
+          const status =
+            normalizeStatus(
+              transaction.status
+            );
+
+          if (
+            status ===
+            "success"
+          ) {
+            successful++;
+          }
+
+          if (
+            status ===
+            "pending"
+          ) {
+            pending++;
+          }
+
+          volume +=
+            Number(
+              transaction.amount
+            ) || 0;
+        }
+      );
+
+      document.getElementById(
+        "totalTransactions"
+      ).textContent =
+        number(
+          items.length
+        );
+
+      document.getElementById(
+        "successfulTransactions"
+      ).textContent =
+        number(
+          successful
+        );
+
+      document.getElementById(
+        "pendingTransactions"
+      ).textContent =
+        number(
+          pending
+        );
+
+      document.getElementById(
+        "transactionVolume"
+      ).textContent =
+        money(
+          volume
+        );
+    }
+
+
+    function renderTransactions() {
+
+      const list =
+        document.getElementById(
+          "transactionsList"
+        );
+
+      list.innerHTML =
+        "";
+
+      if (
+        !transactions.length
+      ) {
+
+        list.innerHTML = `
+          <div class="empty-state">
+            No transactions found.
+          </div>
+        `;
+
+        updatePagination();
+
+        return;
+      }
+
+      transactions.forEach(
+        transaction => {
+
+          const card =
+            document.createElement(
+              "div"
+            );
+
+          card.className =
+            "transaction-card";
+
+          const status =
+            normalizeStatus(
+              transaction.status
+            );
+
+          const effect =
+            getWalletEffect(
+              transaction
+            );
+
+          const title =
+            transaction.description ||
+            transaction.category ||
+            transaction.type ||
+            "Transaction";
+
+          const canChange =
+            getAllowedStatusChanges(
+              status
+            ).length > 0;
+
+          const reverseAllowed =
+            status ===
+            "pending";
+
+          card.innerHTML = `
+            <div class="transaction-top">
+
+              <div>
+
+                <div class="transaction-title">
+                  ${escapeHtml(
+                    title
+                  )}
+                </div>
+
+                <div class="transaction-reference">
+                  ${escapeHtml(
+                    transaction.reference ||
+                    transaction.tx_ref ||
+                    transaction.id ||
+                    ""
+                  )}
+                </div>
+
+              </div>
+
+              <span
+                class="status-badge ${statusClass(
+                  status
+                )}"
+              >
+                ${escapeHtml(
+                  status ||
+                  "unknown"
+                )}
+              </span>
+
+            </div>
+
+
+            <div class="transaction-meta">
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  Amount
+                </div>
+
+                <div class="meta-value">
+                  ${money(
+                    transaction.amount
+                  )}
+                </div>
+
+              </div>
+
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  Type
+                </div>
+
+                <div class="meta-value">
+                  ${escapeHtml(
+                    transaction.type ||
+                    transaction.category ||
+                    ""
+                  )}
+                </div>
+
+              </div>
+
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  User
+                </div>
+
+                <div class="meta-value">
+                  ${escapeHtml(
+                    transaction.full_name ||
+                    transaction.user_name ||
+                    transaction.email ||
+                    "Unknown"
+                  )}
+                </div>
+
+              </div>
+
+
+              <div class="meta-box">
+
+                <div class="meta-label">
+                  Wallet
+                </div>
+
+                <div class="meta-value">
+                  ${escapeHtml(
+                    effect
+                  )}
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="muted"
+              style="margin-top:10px;"
+            >
+              ${escapeHtml(
+                transaction.email ||
+                transaction.user_email ||
+                ""
+              )}
+            </div>
+
+
+            <div
+              class="muted"
+              style="margin-top:4px;"
+            >
+              ${escapeHtml(
+                transaction.created_at ||
+                transaction.date ||
+                ""
+              )}
+            </div>
+
+
+            <div class="transaction-actions">
+
+              <button
+                type="button"
+                class="button gold-button"
+                data-action="view"
+                data-transaction-id="${escapeHtml(
+                  transaction.id
+                )}"
+              >
+                View
+              </button>
+
+              ${
+                canChange
+                  ? `
+                    <button
+                      type="button"
+                      class="button secondary-button"
+                      data-action="status"
+                      data-transaction-id="${escapeHtml(
+                        transaction.id
+                      )}"
+                    >
+                      Change Status
+                    </button>
+                  `
+                  : `
+                    <button
+                      type="button"
+                      class="button secondary-button"
+                      disabled
+                    >
+                      No Correction
+                    </button>
+                  `
+              }
+
+              ${
+                reverseAllowed
+                  ? `
+                    <button
+                      type="button"
+                      class="button danger-button"
+                      data-action="reverse"
+                      data-transaction-id="${escapeHtml(
+                        transaction.id
+                      )}"
+                    >
+                      Reverse & Refund
+                    </button>
+                  `
+                  : `
+                    <button
+                      type="button"
+                      class="button secondary-button"
+                      data-action="view"
+                      data-transaction-id="${escapeHtml(
+                        transaction.id
+                      )}"
+                    >
+                      Details
+                    </button>
+                  `
+              }
+
+            </div>
+          `;
+
+          list.appendChild(
+            card
+          );
+        }
+      );
+
+      renderSummary(
+        transactions
+      );
+
+      updatePagination();
+    }
+
+
+    function updatePagination() {
+
+      const offset =
+        currentPage *
+        PAGE_SIZE;
+
+      const count =
+        transactions.length;
+
+      document.getElementById(
+        "paginationInfo"
+      ).textContent =
+        count
+          ? `Showing ${offset + 1} - ${offset + count}`
+          : "No transactions";
+
+      document.getElementById(
+        "previousPage"
+      ).disabled =
+        currentPage === 0;
+
+      document.getElementById(
+        "nextPage"
+      ).disabled =
+        count <
+        PAGE_SIZE;
+    }
+
+
+    async function loadProfile() {
+
+      try {
+
+        const data =
+          await adminFetch(
+            "/me"
+          );
+
+        const admin =
+          data?.admin ||
+          data?.data?.admin;
+
+        if (admin) {
+
+          document.getElementById(
+            "adminName"
+          ).textContent =
+            admin.full_name ||
+            "Admin";
+        }
+
+      } catch (_) {}
+    }
+
+
+    async function loadTransactions() {
+
+      if (
+        requestInProgress
+      ) {
+        return;
+      }
+
+      requestInProgress =
+        true;
+
+      const list =
+        document.getElementById(
+          "transactionsList"
+        );
+
+      const refreshButton =
+        document.getElementById(
+          "refreshTransactions"
+        );
+
+      try {
+
+        if (refreshButton) {
+
+          refreshButton.disabled =
+            true;
+
+          refreshButton.textContent =
+            "Loading...";
+        }
+
+        const search =
+          document.getElementById(
+            "searchInput"
+          ).value.trim();
+
+        const status =
+          document.getElementById(
+            "statusFilter"
+          ).value;
+
+        const type =
+          document.getElementById(
+            "typeFilter"
+          ).value;
+
+        const sort =
+          document.getElementById(
+            "sortSelect"
+          ).value;
+
+        const params =
+          new URLSearchParams();
+
+        if (search) {
+
+          params.set(
+            "search",
+            search
+          );
+        }
+
+        if (status) {
+
+          params.set(
+            "status",
+            status
+          );
+        }
+
+        if (type) {
+
+          params.set(
+            "type",
+            type
+          );
+        }
+
+        if (sort) {
+
+          params.set(
+            "sort",
+            sort
+          );
+        }
+
+        params.set(
+          "limit",
+          String(
+            PAGE_SIZE
+          )
+        );
+
+        params.set(
+          "offset",
+          String(
+            currentPage *
+            PAGE_SIZE
+          )
+        );
+
+        list.innerHTML = `
+          <div class="loading-state">
+            Loading transactions...
+          </div>
+        `;
+
+        const data =
+          await adminFetch(
+            `/transactions?${params.toString()}`
+          );
+
+        transactions =
+          data?.transactions ||
+          data?.data?.transactions ||
+          [];
+
+        renderTransactions();
+
+      } catch (error) {
+
+        transactions =
+          [];
+
+        list.innerHTML = `
+          <div class="empty-state">
+            ${escapeHtml(
+              error.message
+            )}
+          </div>
+        `;
+
+        renderSummary(
+          []
+        );
+
+        updatePagination();
+
+      } finally {
+
+        requestInProgress =
+          false;
+
+        if (refreshButton) {
+
+          refreshButton.disabled =
+            false;
+
+          refreshButton.textContent =
+            "Refresh";
+        }
+      }
+    }
+
+
+    async function openTransactionDetails(
+      transactionId
+    ) {
+
+      if (!transactionId) {
+        return;
+      }
+
+      try {
+
+        const data =
+          await adminFetch(
+            `/transactions/${encodeURIComponent(
+              transactionId
+            )}`
+          );
+
+        currentTransaction =
+          data?.transaction ||
+          data?.data?.transaction ||
+          null;
+
+        if (
+          !currentTransaction
+        ) {
+
+          currentTransaction =
+            transactions.find(
+              transaction =>
+                String(
+                  transaction.id
+                ) ===
+                String(
+                  transactionId
+                )
+            ) || null;
+        }
+
+        if (
+          !currentTransaction
+        ) {
+
+          throw new Error(
+            "Transaction details not found."
+          );
+        }
+
+        renderTransactionDetails();
+
+        openModal(
+          "transactionDetailModal"
+        );
+
+      } catch (error) {
+
+        const fallback =
+          transactions.find(
+            transaction =>
+              String(
+                transaction.id
+              ) ===
+              String(
+                transactionId
+              )
+          );
+
+        if (fallback) {
+
+          currentTransaction =
+            fallback;
+
+          renderTransactionDetails();
+
+          openModal(
+            "transactionDetailModal"
+          );
+
+          return;
+        }
+
+        showToast(
+          error.message,
+          "error"
+        );
+      }
+    }
+
+
+    function populateStatusOptions() {
+
+      const select =
+        document.getElementById(
+          "newTransactionStatus"
+        );
+
+      select.innerHTML =
+        "";
+
+      if (
+        !currentTransaction
+      ) {
+        return;
+      }
+
+      const currentStatus =
+        normalizeStatus(
+          currentTransaction.status
+        );
+
+      const allowed =
+        getAllowedStatusChanges(
+          currentStatus
+        );
+
+      if (
+        !allowed.length
+      ) {
+
+        const option =
+          document.createElement(
+            "option"
+          );
+
+        option.value =
+          "";
+
+        option.textContent =
+          "No status correction available";
+
+        select.appendChild(
+          option
+        );
+
+        select.disabled =
+          true;
+
+        return;
+      }
+
+      select.disabled =
+        false;
+
+      allowed.forEach(
+        status => {
+
+          const option =
+            document.createElement(
+              "option"
+            );
+
+          option.value =
+            status;
+
+          option.textContent =
+            status
+              .charAt(0)
+              .toUpperCase() +
+            status.slice(1);
+
+          select.appendChild(
+            option
+          );
+        }
+      );
+
+      select.value =
+        allowed[0];
+    }
+
+
+    function updateWalletConfirmationFields() {
+
+      const select =
+        document.getElementById(
+          "newTransactionStatus"
+        );
+
+      const selected =
+        normalizeStatus(
+          select.value
+        );
+
+      const currentStatus =
+        normalizeStatus(
+          currentTransaction?.status
+        );
+
+      const effect =
+        getWalletEffect(
+          currentTransaction
+        );
+
+      const alreadyDebitedRow =
+        document.getElementById(
+          "walletAlreadyDebitedRow"
+        );
+
+      const wasDebitedRow =
+        document.getElementById(
+          "walletWasDebitedRow"
+        );
+
+      const message =
+        document.getElementById(
+          "transitionMessage"
+        );
+
+      alreadyDebitedRow.style.display =
+        "none";
+
+      wasDebitedRow.style.display =
+        "none";
+
+      if (
+        !selected
+      ) {
+
+        message.textContent =
+          "No valid status correction is available for this transaction.";
+
+        return;
+      }
+
+      if (
+        currentStatus ===
+        "pending" &&
+        selected ===
+        "success"
+      ) {
+
+        message.textContent =
+          effect === "debited"
+            ? "The wallet is already marked as debited, so the backend should not deduct it again."
+            : "If the wallet has not been debited, the backend will deduct the transaction amount when the correction is confirmed.";
+
+        if (
+          effect ===
+          "unknown"
+        ) {
+
+          alreadyDebitedRow.style.display =
+            "flex";
+        }
+
+        return;
+      }
+
+      if (
+        selected ===
+          "failed" ||
+        selected ===
+          "reversed"
+      ) {
+
+        if (
+          effect ===
+          "debited"
+        ) {
+
+          message.textContent =
+            "The wallet is already marked as debited, so the backend can refund the transaction amount.";
+
+        } else if (
+          effect ===
+          "refunded"
+        ) {
+
+          message.textContent =
+            "The wallet is already marked as refunded. No additional refund should occur.";
+
+        } else {
+
+          message.textContent =
+            "The wallet effect is unknown. Confirm whether the user's wallet was already debited.";
+
+          wasDebitedRow.style.display =
+            "flex";
+        }
+
+        return;
+      }
+
+      if (
+        selected ===
+        "pending"
+      ) {
+
+        message.textContent =
+          "Moving a failed transaction back to pending does not change the user's wallet balance.";
+
+        return;
+      }
+
+      message.textContent =
+        "The backend will validate this status transition before making any wallet change.";
+    }
+    function renderTransactionDetails() {
+
+      if (
+        !currentTransaction
+      ) {
+        return;
+      }
+
+      const tx =
+        currentTransaction;
+
+      const status =
+        normalizeStatus(
+          tx.status
+        );
+
+      const effect =
+        getWalletEffect(
+          tx
+        );
+
+      document.getElementById(
+        "detailTitle"
+      ).textContent =
+        tx.description ||
+        tx.category ||
+        tx.type ||
+        "Transaction";
+
+      document.getElementById(
+        "detailReference"
+      ).textContent =
+        tx.reference ||
+        tx.tx_ref ||
+        tx.id ||
+        "";
+
+      document.getElementById(
+        "detailGrid"
+      ).innerHTML = `
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Transaction ID
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.id ||
+              ""
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Status
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              status ||
+              "unknown"
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Amount
+          </div>
+
+          <div class="detail-value">
+            ${money(
+              tx.amount
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Type
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.type ||
+              ""
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Category
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.category ||
+              ""
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            User
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.full_name ||
+              tx.user_name ||
+              ""
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Email
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.email ||
+              tx.user_email ||
+              ""
+            )}
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">
+            Created
+          </div>
+
+          <div class="detail-value">
+            ${escapeHtml(
+              tx.created_at ||
+              tx.date ||
+              ""
+            )}
+          </div>
+        </div>
+
+      `;
+
+      document.getElementById(
+        "detailWalletEffect"
+      ).textContent =
+        effect ||
+        "unknown";
+
+      document.getElementById(
+        "detailDescription"
+      ).textContent =
+        tx.description ||
+        "-";
+
+      document.getElementById(
+        "statusCorrectionInfo"
+      ).textContent =
+        `${tx.reference || tx.id || ""} · Current status: ${status || "unknown"}`;
+
+      document.getElementById(
+        "reverseInfo"
+      ).textContent =
+        `${tx.reference || tx.id || ""} · Amount: ${money(tx.amount)}`;
+
+      populateStatusOptions();
+
+      updateWalletConfirmationFields();
+
+      const changeButton =
+        document.getElementById(
+          "openStatusCorrection"
+        );
+
+      const allowed =
+        getAllowedStatusChanges(
+          status
+        );
+
+      changeButton.disabled =
+        allowed.length === 0;
+
+      changeButton.textContent =
+        allowed.length
+          ? "Change Status"
+          : "No Status Correction";
+
+      const reverseButton =
+        document.getElementById(
+          "openReverseModal"
+        );
+
+      reverseButton.disabled =
+        status !==
+        "pending";
+    }
+
+
+    async function executeStatusCorrection(
+      pin
+    ) {
+
+      if (
+        !currentTransaction
+      ) {
+
+        throw new Error(
+          "No transaction selected."
+        );
+      }
+
+      const currentStatus =
+        normalizeStatus(
+          currentTransaction.status
+        );
+
+      const newStatus =
+        normalizeStatus(
+          document.getElementById(
+            "newTransactionStatus"
+          ).value
+        );
+
+      if (
+        !isStatusChangeAllowed(
+          currentStatus,
+          newStatus
+        )
+      ) {
+
+        throw new Error(
+          `Changing ${currentStatus} to ${newStatus} is not allowed.`
+        );
+      }
+
+      const reason =
+        document.getElementById(
+          "statusCorrectionReason"
+        ).value.trim();
+
+      if (!reason) {
+
+        throw new Error(
+          "A reason is required."
+        );
+      }
+
+      const body = {
+        status:
+          newStatus,
+
+        reason,
+
+        adminPin:
+          pin
+      };
+
+      if (
+        newStatus ===
+        "success"
+      ) {
+
+        body.walletAlreadyDebited =
+          document.getElementById(
+            "walletAlreadyDebited"
+          ).checked;
+      }
+
+      if (
+        newStatus ===
+          "failed" ||
+        newStatus ===
+          "reversed"
+      ) {
+
+        body.walletWasDebited =
+          document.getElementById(
+            "walletWasDebited"
+          ).checked;
+      }
+
+      const response =
+        await adminFetch(
+          `/transactions/${encodeURIComponent(
+            currentTransaction.id
+          )}/status`,
+          {
+            method: "PATCH",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify(
+                body
+              )
+          }
+        );
+
+      closeModal(
+        "statusCorrectionModal"
+      );
+
+      closeModal(
+        "transactionDetailModal"
+      );
+
+      showToast(
+        response?.message ||
+        "Transaction status updated.",
+        "success"
+      );
+
+      await loadTransactions();
+    }
+
+
+    async function executeReverse(
+      pin
+    ) {
+
+      if (
+        !currentTransaction
+      ) {
+
+        throw new Error(
+          "No transaction selected."
+        );
+      }
+
+      const currentStatus =
+        normalizeStatus(
+          currentTransaction.status
+        );
+
+      if (
+        currentStatus !==
+        "pending"
+      ) {
+
+        throw new Error(
+          "Only pending transactions can use Reverse & Refund."
+        );
+      }
+
+      const reason =
+        document.getElementById(
+          "reverseReason"
+        ).value.trim();
+
+      const providerReference =
+        document.getElementById(
+          "providerReference"
+        ).value.trim();
+
+      const providerConfirmed =
+        document.getElementById(
+          "providerConfirmedRefund"
+        ).checked;
+
+      if (!reason) {
+
+        throw new Error(
+          "A reversal reason is required."
+        );
+      }
+
+      if (
+        !providerConfirmed
+      ) {
+
+        throw new Error(
+          "Provider refund must be confirmed first."
+        );
+      }
+
+      const response =
+        await adminFetch(
+          `/transactions/${encodeURIComponent(
+            currentTransaction.id
+          )}/reverse`,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              "x-admin-pin":
+                pin
+            },
+
+            body:
+              JSON.stringify({
+                reason,
+
+                providerReference,
+
+                providerConfirmedRefund:
+                  true,
+
+                adminPin:
+                  pin
+              })
+          }
+        );
+
+      closeModal(
+        "reverseModal"
+      );
+
+      closeModal(
+        "transactionDetailModal"
+      );
+
+      showToast(
+        response?.message ||
+        "Transaction reversed and wallet refunded.",
+        "success"
+      );
+
+      await loadTransactions();
+    }
+
+
+    function openActionPin(
+      action
+    ) {
+
+      pendingAction =
+        action;
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+      renderPinBoxes();
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "Enter your 8-digit Admin PIN.";
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.add(
+        "show"
+      );
+
+      lockBody();
+
+      setTimeout(
+        () => {
+
+          document.getElementById(
+            "pinInput"
+          ).focus();
+
+        },
+        100
+      );
+    }
+
+
+    function closePinOverlay() {
+
+      document.getElementById(
+        "pinOverlay"
+      ).classList.remove(
+        "show"
+      );
+
+      document.getElementById(
+        "pinInput"
+      ).value =
+        "";
+
+      document.getElementById(
+        "pinMessage"
+      ).textContent =
+        "Enter your 8-digit Admin PIN.";
+
+      pendingAction =
+        null;
+
+      renderPinBoxes();
+
+      unlockBodyIfNeeded();
+    }
+
+
+    function renderPinBoxes() {
+
+      const value =
+        document.getElementById(
+          "pinInput"
+        ).value ||
+        "";
+
+      document
+        .querySelectorAll(
+          "#pinBoxes .pin-box"
+        )
+        .forEach(
+          (
+            box,
+            index
+          ) => {
+
+            const filled =
+              index <
+              value.length;
+
+            box.textContent =
+              filled
+                ? "•"
+                : "";
+
+            box.classList.toggle(
+              "filled",
+              filled
+            );
+          }
+        );
+    }
+
+
+    async function verifyActionPin() {
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      const message =
+        document.getElementById(
+          "pinMessage"
+        );
+
+      const pin =
+        String(
+          input.value ||
+          ""
+        ).trim();
+
+      if (
+        !/^\d{8}$/.test(
+          pin
+        )
+      ) {
+
+        message.textContent =
+          "Admin PIN must be exactly 8 digits.";
+
+        return;
+      }
+
+      if (
+        !pendingAction
+      ) {
+
+        closePinOverlay();
+
+        return;
+      }
+
+      const action =
+        pendingAction;
+
+      pendingAction =
+        null;
+
+      message.textContent =
+        "Processing...";
+
+      try {
+
+        await action(
+          pin
+        );
+
+        closePinOverlay();
+
+      } catch (error) {
+
+        pendingAction =
+          action;
+
+        message.textContent =
+          error.message ||
+          "Unable to complete action.";
+      }
+    }
+
+
+    function navigatePage(
+      page
+    ) {
+
+      const urls = {
+
+        dashboard:
+          "admin-dashboard.html",
+
+        users:
+          "admin-users.html",
+
+        transactions:
+          "admin-transactions.html",
+
+        kyc:
+          "admin-kyc.html",
+
+        communications:
+          "admin-communications.html",
+
+        security:
+          "admin-security.html",
+
+        system:
+          "admin-system.html"
+
+      };
+
+      const target =
+        urls[page];
+
+      if (!target) {
+        return;
+      }
+
+      if (
+        page ===
+        "transactions"
+      ) {
+
+        closeSidebar();
+
+        return;
+      }
+
+      window.location.replace(
+        target
+      );
+    }
+
+
+    document.addEventListener(
+      "click",
+      event => {
+
+        const navButton =
+          event.target.closest(
+            ".nav-btn"
+          );
+
+        if (navButton) {
+
+          event.preventDefault();
+
+          navigatePage(
+            navButton.dataset.page
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#hamburger"
+          )
+        ) {
+
+          openSidebar();
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#sidebarOverlay"
+          )
+        ) {
+
+          closeSidebar();
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#themeButton"
+          )
+        ) {
+
+          toggleTheme();
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#logoutButton"
+          )
+        ) {
+
+          logoutAdmin();
+
+          return;
+        }
+
+        const actionButton =
+          event.target.closest(
+            "[data-action]"
+          );
+
+        if (actionButton) {
+
+          const transactionId =
+            actionButton.dataset
+              .transactionId;
+
+          const action =
+            actionButton.dataset
+              .action;
+
+          if (
+            action ===
+            "view"
+          ) {
+
+            openTransactionDetails(
+              transactionId
+            );
+
+            return;
+          }
+
+          if (
+            action ===
+            "status"
+          ) {
+
+            openTransactionDetails(
+              transactionId
+            ).then(
+              () => {
+
+                if (
+                  currentTransaction &&
+                  getAllowedStatusChanges(
+                    currentTransaction.status
+                  ).length
+                ) {
+
+                  openModal(
+                    "statusCorrectionModal"
+                  );
+                }
+
+              }
+            );
+
+            return;
+          }
+
+          if (
+            action ===
+            "reverse"
+          ) {
+
+            openTransactionDetails(
+              transactionId
+            ).then(
+              () => {
+
+                if (
+                  currentTransaction &&
+                  normalizeStatus(
+                    currentTransaction.status
+                  ) ===
+                  "pending"
+                ) {
+
+                  document.getElementById(
+                    "reverseReason"
+                  ).value =
+                    "";
+
+                  document.getElementById(
+                    "providerReference"
+                  ).value =
+                    "";
+
+                  document.getElementById(
+                    "providerConfirmedRefund"
+                  ).checked =
+                    false;
+
+                  openModal(
+                    "reverseModal"
+                  );
+                }
+
+              }
+            );
+
+            return;
+          }
+        }
+
+        const closeButton =
+          event.target.closest(
+            "[data-close-modal]"
+          );
+
+        if (closeButton) {
+
+          closeModal(
+            closeButton.dataset
+              .closeModal
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#openStatusCorrection"
+          )
+        ) {
+
+          if (
+            !currentTransaction
+          ) {
+            return;
+          }
+
+          const allowed =
+            getAllowedStatusChanges(
+              currentTransaction.status
+            );
+
+          if (
+            !allowed.length
+          ) {
+
+            showToast(
+              "No valid status correction is available for this transaction.",
+              "error"
+            );
+
+            return;
+          }
+
+          closeModal(
+            "transactionDetailModal"
+          );
+
+          populateStatusOptions();
+
+          updateWalletConfirmationFields();
+
+          openModal(
+            "statusCorrectionModal"
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#openReverseModal"
+          )
+        ) {
+
+          if (
+            !currentTransaction ||
+            normalizeStatus(
+              currentTransaction.status
+            ) !==
+            "pending"
+          ) {
+
+            showToast(
+              "Only pending transactions can be reversed.",
+              "error"
+            );
+
+            return;
+          }
+
+          closeModal(
+            "transactionDetailModal"
+          );
+
+          document.getElementById(
+            "reverseReason"
+          ).value =
+            "";
+
+          document.getElementById(
+            "providerReference"
+          ).value =
+            "";
+
+          document.getElementById(
+            "providerConfirmedRefund"
+          ).checked =
+            false;
+
+          openModal(
+            "reverseModal"
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#confirmStatusCorrection"
+          )
+        ) {
+
+          const selected =
+            document.getElementById(
+              "newTransactionStatus"
+            ).value;
+
+          if (
+            !currentTransaction ||
+            !isStatusChangeAllowed(
+              currentTransaction.status,
+              selected
+            )
+          ) {
+
+            showToast(
+              "That status transition is not allowed.",
+              "error"
+            );
+
+            return;
+          }
+
+          closeModal(
+            "statusCorrectionModal"
+          );
+
+          openActionPin(
+            executeStatusCorrection
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#confirmReverse"
+          )
+        ) {
+
+          closeModal(
+            "reverseModal"
+          );
+
+          openActionPin(
+            executeReverse
+          );
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#pinClose"
+          )
+        ) {
+
+          closePinOverlay();
+
+          return;
+        }
+
+        const keyButton =
+          event.target.closest(
+            "[data-key]"
+          );
+
+        if (keyButton) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          if (
+            input.value.length <
+            8
+          ) {
+
+            input.value +=
+              keyButton.dataset.key;
+
+            renderPinBoxes();
+
+            if (
+              input.value.length ===
+              8
+            ) {
+
+              verifyActionPin();
+            }
+          }
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#pinBackspace"
+          )
+        ) {
+
+          const input =
+            document.getElementById(
+              "pinInput"
+            );
+
+          input.value =
+            input.value.slice(
+              0,
+              -1
+            );
+
+          renderPinBoxes();
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#refreshTransactions"
+          )
+        ) {
+
+          currentPage =
+            0;
+
+          loadTransactions();
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#previousPage"
+          )
+        ) {
+
+          if (
+            currentPage >
+            0
+          ) {
+
+            currentPage--;
+
+            loadTransactions();
+          }
+
+          return;
+        }
+
+        if (
+          event.target.closest(
+            "#nextPage"
+          )
+        ) {
+
+          if (
+            transactions.length ===
+            PAGE_SIZE
+          ) {
+
+            currentPage++;
+
+            loadTransactions();
+          }
+
+          return;
+        }
+
+        if (
+          event.target.classList.contains(
+            "modal-overlay"
+          )
+        ) {
+
+          closeModal(
+            event.target.id
+          );
+        }
+
+      }
+    );
+
+
+    document.getElementById(
+      "searchInput"
+    ).addEventListener(
+      "input",
+      () => {
+
+        clearTimeout(
+          searchTimer
+        );
+
+        searchTimer =
+          setTimeout(
+            () => {
+
+              currentPage =
+                0;
+
+              loadTransactions();
+
+            },
+            350
+          );
+      }
+    );
+
+
+    document.getElementById(
+  "statusFilter"
+).addEventListener(
+  "change",
+  () => {
+
+    currentPage =
+      0;
+
+    loadTransactions();
+  }
+);
+
+
+document.getElementById(
+  "typeFilter"
+).addEventListener(
+  "change",
+  () => {
+
+    currentPage =
+      0;
+
+    loadTransactions();
+  }
+);
+
+
+document.getElementById(
+  "sortSelect"
+).addEventListener(
+  "change",
+  () => {
+
+    currentPage =
+      0;
+
+    loadTransactions();
+  }
+);
+
+
+document.getElementById(
+  "newTransactionStatus"
+).addEventListener(
+  "change",
+  updateWalletConfirmationFields
+);
+
+
+document.getElementById(
+  "pinInput"
+).addEventListener(
+  "input",
+  event => {
+
+    event.target.value =
+      event.target.value
+        .replace(
+          /\D/g,
+          ""
+        )
+        .slice(
+          0,
+          8
+        );
+
+    renderPinBoxes();
+
+    if (
+      event.target.value.length ===
+      8
+    ) {
+
+      verifyActionPin();
+    }
+  }
+);
+
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    const overlay =
+      document.getElementById(
+        "pinOverlay"
+      );
+
+    if (
+      !overlay.classList.contains(
+        "show"
+      )
+    ) {
+      return;
+    }
+
+    if (
+      /^\d$/.test(
+        event.key
+      )
+    ) {
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      if (
+        input.value.length <
+        8
+      ) {
+
+        input.value +=
+          event.key;
+
+        renderPinBoxes();
+
+        if (
+          input.value.length ===
+          8
+        ) {
+
+          verifyActionPin();
+        }
+      }
+
+      event.preventDefault();
+
+      return;
+    }
+
+    if (
+      event.key ===
+      "Backspace"
+    ) {
+
+      const input =
+        document.getElementById(
+          "pinInput"
+        );
+
+      input.value =
+        input.value.slice(
+          0,
+          -1
+        );
+
+      renderPinBoxes();
+
+      event.preventDefault();
+
+      return;
+    }
+
+    if (
+      event.key ===
+      "Escape"
+    ) {
+
+      closePinOverlay();
+    }
+  }
+);
+
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (
+      !document.hidden
+    ) {
+
+      checkSession();
+    }
+  }
+);
+
+
+window.addEventListener(
+  "pageshow",
+  () => {
+
+    checkSession();
+
+    loadProfile();
+
+    loadTransactions();
+  }
+);
+
+
+setInterval(
+  checkSession,
+  15000
+);
+
+
+function initializeTransactionsPage() {
+
+  const savedTheme =
+    localStorage.getItem(
+      ADMIN_THEME_KEY
+    ) ||
+    "light";
+
+  setTheme(
+    savedTheme
+  );
+
+  if (
+    !checkSession()
+  ) {
+    return;
+  }
+
+  loadProfile();
+
+  loadTransactions();
+}
+
+
+if (
+  document.readyState ===
+  "loading"
+) {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeTransactionsPage,
+    {
+      once: true
+    }
+  );
+
+} else {
+
+  initializeTransactionsPage();
+}
+
+  </script>
+
+</body>
+</html>

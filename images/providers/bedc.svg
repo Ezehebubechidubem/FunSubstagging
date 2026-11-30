@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Benin Electric">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2F8B45"/><stop offset="1" stop-color="#EDC33F"/></linearGradient></defs>
+<path d="M42 25 63 63H21Z" fill="url(#g)"/><path d="M42 36 52 56H32Z" fill="#fff"/><path d="M42 42v8" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+<text x="76" y="51" fill="#16243A" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" letter-spacing="-.5">Benin Electric</text>
+<text x="77" y="68" fill="#2F8B45" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">BEDC</text>
+</svg>

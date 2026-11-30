@@ -1,0 +1,10 @@
+FUNSUB RELEASE NOTES
+===================
+
+This release is a single-backend integration. The original FunSub Main backend and database/wallet/authentication system remain the foundation. MySubWallet is integrated as a second provider gateway inside that backend.
+
+The customer frontend does not call the separate FunSub2 Render deployment. The admin provider choice is stored in the same DATABASE_URL database and selects AICAF or MySubWallet inside one server.
+
+All frontend pages share one API base. For GitHub Pages, the deploy workflow injects the GitHub Actions variable FUNSUB_BACKEND_URL into api-config.js; keep provider credentials server-side.
+
+The original markup.js is retained byte-for-byte.

@@ -1,0 +1,4892 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub | Refer & Earn
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#D4AF37"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#ffffff;
+
+      --card:#ffffff;
+
+      --card-soft:#fbfbfb;
+
+      --text:#111111;
+
+      --muted:#686868;
+
+      --border:#e3e3e3;
+
+      --gold:#D4AF37;
+
+      --gold-dark:#b89112;
+
+      --gold-soft:#FFF9E6;
+
+      --gold-border:#ead17a;
+
+      --success:#0f9d58;
+
+      --success-soft:#ecfdf3;
+
+      --blue:#2f80ed;
+
+      --blue-soft:#edf5ff;
+
+      --warning:#c78b00;
+
+      --warning-soft:#fff7dd;
+
+      --danger:#d93025;
+
+      --danger-soft:#fdecec;
+
+      --shadow:
+        0 10px 30px rgba(0,0,0,.08);
+
+    }
+
+
+    body.dark{
+
+      --bg:#0f1115;
+
+      --card:#181b21;
+
+      --card-soft:#1d2129;
+
+      --text:#ffffff;
+
+      --muted:#adb5c1;
+
+      --border:#2a2f38;
+
+      --gold:#D4AF37;
+
+      --gold-dark:#e2c45a;
+
+      --gold-soft:#2c2410;
+
+      --gold-border:#725d1d;
+
+      --success:#69d39a;
+
+      --success-soft:#123222;
+
+      --blue:#5fa2ff;
+
+      --blue-soft:#122746;
+
+      --warning:#f0ca57;
+
+      --warning-soft:#33280c;
+
+      --danger:#ff7b7b;
+
+      --danger-soft:#381b1b;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+    }
+
+
+    *{
+
+      margin:0;
+
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      overflow-x:hidden;
+
+    }
+
+
+    body{
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      padding:
+        20px 0 35px;
+
+      overflow-x:hidden;
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+
+    }
+
+
+    button,
+    input{
+
+      font:inherit;
+
+    }
+
+
+    button{
+
+      cursor:pointer;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    .page{
+
+      width:94%;
+
+      max-width:1120px;
+
+      margin:
+        0 auto;
+
+    }
+
+
+    .brand{
+
+      color:
+        var(--gold);
+
+      font-size:28px;
+
+      font-weight:900;
+
+      letter-spacing:-.5px;
+
+      margin-bottom:22px;
+
+    }
+
+
+    .page-title{
+
+      font-size:30px;
+
+      font-weight:900;
+
+      letter-spacing:-.6px;
+
+    }
+
+
+    .page-subtitle{
+
+      margin-top:6px;
+
+      color:
+        var(--muted);
+
+      font-size:14px;
+
+      line-height:1.5;
+
+    }
+
+
+    /*
+     * Referral banner
+     */
+
+    .hero-banner{
+
+      position:relative;
+
+      margin-top:22px;
+
+      min-height:220px;
+
+      overflow:hidden;
+
+      border-radius:18px;
+
+      padding:30px 35px;
+
+      background:
+        linear-gradient(
+          110deg,
+          #030303 0%,
+          #080808 52%,
+          #17110a 100%
+        );
+
+      border:
+        1px solid #202020;
+
+      box-shadow:
+        0 15px 35px rgba(0,0,0,.20);
+
+    }
+
+
+    .hero-content{
+
+      position:relative;
+
+      z-index:2;
+
+      width:52%;
+
+    }
+
+
+    .hero-title{
+
+      color:#ffffff;
+
+      font-size:27px;
+
+      line-height:1.2;
+
+      font-weight:900;
+
+    }
+
+
+    .hero-title span{
+
+      color:
+        var(--gold);
+
+    }
+
+
+    .hero-text{
+
+      margin-top:12px;
+
+      color:
+        rgba(255,255,255,.90);
+
+      font-size:14px;
+
+      line-height:1.55;
+
+      max-width:400px;
+
+    }
+
+
+    .hero-visual{
+
+      position:absolute;
+
+      right:35px;
+
+      top:0;
+
+      bottom:0;
+
+      width:45%;
+
+      pointer-events:none;
+
+    }
+
+
+    .gift-box{
+
+      position:absolute;
+
+      width:105px;
+
+      height:90px;
+
+      right:75px;
+
+      bottom:43px;
+
+      border-radius:8px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #f6cf55,
+          #c58d08
+        );
+
+      box-shadow:
+        0 15px 25px rgba(
+          212,
+          175,
+          55,
+          .22
+        );
+
+    }
+
+
+    .gift-box::before{
+
+      content:"";
+
+      position:absolute;
+
+      left:43px;
+
+      top:0;
+
+      width:20px;
+
+      height:90px;
+
+      background:
+        #f8df7a;
+
+    }
+
+
+    .gift-box::after{
+
+      content:"";
+
+      position:absolute;
+
+      left:-7px;
+
+      top:-14px;
+
+      width:119px;
+
+      height:20px;
+
+      border-radius:7px;
+
+      background:
+        #f1c844;
+
+    }
+
+
+    .gift-ribbon-left{
+
+      position:absolute;
+
+      width:42px;
+
+      height:25px;
+
+      border:
+        8px solid #f5d45a;
+
+      border-radius:
+        80% 20% 70% 30%;
+
+      left:28px;
+
+      top:-34px;
+
+      transform:
+        rotate(-23deg);
+
+    }
+
+
+    .gift-ribbon-right{
+
+      position:absolute;
+
+      width:42px;
+
+      height:25px;
+
+      border:
+        8px solid #f5d45a;
+
+      border-radius:
+        20% 80% 30% 70%;
+
+      left:63px;
+
+      top:-34px;
+
+      transform:
+        rotate(23deg);
+
+    }
+
+
+    .coin{
+
+      position:absolute;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      color:
+        #684700;
+
+      background:
+        linear-gradient(
+          145deg,
+          #ffe88c,
+          #d39d18
+        );
+
+      border:
+        3px solid #8c6408;
+
+      box-shadow:
+        0 7px 15px rgba(
+          212,
+          175,
+          55,
+          .18
+        );
+
+      font-weight:900;
+
+    }
+
+
+    .coin.one{
+
+      width:51px;
+
+      height:51px;
+
+      right:15px;
+
+      bottom:34px;
+
+      font-size:20px;
+
+    }
+
+
+    .coin.two{
+
+      width:42px;
+
+      height:42px;
+
+      right:67px;
+
+      bottom:16px;
+
+      font-size:16px;
+
+    }
+
+
+    .coin.three{
+
+      width:35px;
+
+      height:35px;
+
+      right:110px;
+
+      bottom:19px;
+
+      font-size:14px;
+
+    }
+
+
+    .person-dot{
+
+      position:absolute;
+
+      width:54px;
+
+      height:54px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        radial-gradient(
+          circle at 35% 30%,
+          #fff1a8,
+          #e0aa16
+        );
+
+      color:#191300;
+
+      font-size:23px;
+
+      font-weight:900;
+
+    }
+
+
+    .person-one{
+
+      right:235px;
+
+      top:27px;
+
+    }
+
+
+    .person-two{
+
+      right:310px;
+
+      bottom:40px;
+
+      width:45px;
+
+      height:45px;
+
+      font-size:20px;
+
+    }
+
+
+    .dash-line{
+
+      position:absolute;
+
+      height:2px;
+
+      border-top:
+        2px dashed
+        var(--gold);
+
+      opacity:.9;
+
+      transform-origin:
+        left center;
+
+    }
+
+
+    .dash-one{
+
+      width:90px;
+
+      right:145px;
+
+      top:70px;
+
+      transform:
+        rotate(15deg);
+
+    }
+
+
+    .dash-two{
+
+      width:95px;
+
+      right:235px;
+
+      bottom:73px;
+
+      transform:
+        rotate(-15deg);
+
+    }
+
+
+    .hero-glow{
+
+      position:absolute;
+
+      width:250px;
+
+      height:250px;
+
+      right:40px;
+
+      bottom:-100px;
+
+      border-radius:50%;
+
+      background:
+        radial-gradient(
+          circle,
+          rgba(212,175,55,.16),
+          transparent 70%
+        );
+
+    }
+
+
+    .hero-arrow{
+
+      color:
+        var(--gold);
+
+      font-size:24px;
+
+      position:absolute;
+
+      animation:
+        heroArrow 1.5s ease-in-out infinite;
+
+    }
+
+
+    .hero-arrow.a{
+
+      right:184px;
+
+      top:91px;
+
+    }
+
+
+    .hero-arrow.b{
+
+      right:285px;
+
+      bottom:98px;
+
+    }
+
+
+    @keyframes heroArrow{
+
+      0%,
+      100%{
+
+        transform:
+          translateX(0);
+
+      }
+
+      50%{
+
+        transform:
+          translateX(6px);
+
+      }
+
+    }
+
+
+    /*
+     * Referral link + code
+     */
+
+    .identity-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        1.45fr 1fr;
+
+      gap:14px;
+
+      margin-top:14px;
+
+    }
+
+
+    .card{
+
+      background:
+        var(--card);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:16px;
+
+      box-shadow:
+        var(--shadow);
+
+    }
+
+
+    .identity-card{
+
+      padding:18px;
+
+      min-width:0;
+
+    }
+
+
+    .section-title{
+
+      font-size:16px;
+
+      font-weight:800;
+
+    }
+
+
+    .copy-row{
+
+      display:flex;
+
+      align-items:stretch;
+
+      margin-top:12px;
+
+      min-width:0;
+
+    }
+
+
+    .copy-input{
+
+      min-width:0;
+
+      flex:1;
+
+      height:44px;
+
+      border:
+        1px solid var(--border);
+
+      border-right:none;
+
+      border-radius:
+        10px 0 0 10px;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      padding:
+        0 12px;
+
+      outline:none;
+
+      font-size:11px;
+
+      text-overflow:ellipsis;
+
+    }
+
+
+    .copy-button{
+
+      height:44px;
+
+      border:none;
+
+      border-radius:
+        0 10px 10px 0;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      padding:
+        0 16px;
+
+      font-size:11px;
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+    }
+
+
+    .copy-button:active{
+
+      transform:
+        scale(.985);
+
+    }
+
+
+    .share-label{
+
+      margin-top:13px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+    }
+
+
+    .share-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,1fr);
+
+      gap:8px;
+
+      margin-top:8px;
+
+    }
+
+
+    .share-button{
+
+      min-height:38px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:9px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:10px;
+
+      font-weight:700;
+
+      transition:
+        border-color .15s ease,
+        transform .15s ease;
+
+    }
+
+
+    .share-button:hover{
+
+      border-color:
+        var(--gold);
+
+      transform:
+        translateY(-1px);
+
+    }
+
+
+    .share-button.whatsapp{
+
+      color:#18a85b;
+
+    }
+
+
+    .share-button.facebook{
+
+      color:#1877f2;
+
+    }
+
+
+    .share-button.x{
+
+      color:
+        var(--text);
+
+    }
+
+
+    .share-button.more{
+
+      color:
+        var(--gold-dark);
+
+    }
+
+
+    .code-display{
+
+      margin-top:18px;
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:space-between;
+
+      gap:12px;
+
+    }
+
+
+    .ref-code{
+
+      color:
+        var(--gold-dark);
+
+      font-size:27px;
+
+      font-weight:900;
+
+      letter-spacing:.6px;
+
+      word-break:break-all;
+
+    }
+
+
+    .code-copy{
+
+      width:46px;
+
+      height:46px;
+
+      flex-shrink:0;
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:10px;
+
+      background:
+        transparent;
+
+      color:
+        var(--gold-dark);
+
+      font-size:20px;
+
+      display:grid;
+
+      place-items:center;
+
+    }
+
+
+    .code-hint{
+
+      margin-top:10px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+    }
+
+
+    /*
+     * Summary
+     */
+
+    .summary{
+
+      margin-top:16px;
+
+    }
+
+
+    .summary-title{
+
+      font-size:18px;
+
+      font-weight:800;
+
+      margin-bottom:10px;
+
+    }
+
+
+    .summary-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,1fr);
+
+      gap:10px;
+
+    }
+
+
+    .summary-card{
+
+      padding:17px;
+
+      min-height:120px;
+
+      border-radius:15px;
+
+      border:
+        1px solid var(--gold-border);
+
+      background:
+        var(--gold-soft);
+
+      position:relative;
+
+      overflow:hidden;
+
+    }
+
+
+    .summary-card.success{
+
+      border-color:
+        #b5dfc3;
+
+      background:
+        var(--success-soft);
+
+    }
+
+
+    body.dark
+    .summary-card.success{
+
+      border-color:
+        #225939;
+
+    }
+
+
+    .summary-card-icon{
+
+      width:38px;
+
+      height:38px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        rgba(
+          212,
+          175,
+          55,
+          .14
+        );
+
+      color:
+        var(--gold-dark);
+
+      font-size:18px;
+
+      margin-bottom:10px;
+
+    }
+
+
+    .summary-card.success
+    .summary-card-icon{
+
+      background:
+        rgba(
+          15,
+          157,
+          88,
+          .12
+        );
+
+      color:
+        var(--success);
+
+    }
+
+
+    .summary-number{
+
+      font-size:24px;
+
+      font-weight:900;
+
+    }
+
+
+    .summary-label{
+
+      margin-top:4px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+    }
+
+
+    .summary-earned{
+
+      margin-top:4px;
+
+      color:
+        var(--success);
+
+      font-size:11px;
+
+      font-weight:800;
+
+    }
+    /*
+     * How it works + progress
+     */
+
+    .progress-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        1.2fr .8fr;
+
+      gap:14px;
+
+      margin-top:16px;
+
+    }
+
+
+    .how-card,
+    .progress-card{
+
+      padding:18px;
+
+    }
+
+
+    .steps{
+
+      margin-top:14px;
+
+      display:grid;
+
+      gap:12px;
+
+    }
+
+
+    .step{
+
+      display:grid;
+
+      grid-template-columns:
+        34px 1fr;
+
+      gap:10px;
+
+      align-items:flex-start;
+
+    }
+
+
+    .step-number{
+
+      width:30px;
+
+      height:30px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      font-size:11px;
+
+      font-weight:900;
+
+    }
+
+
+    .step:not(:last-child)
+    .step-number{
+
+      position:relative;
+
+    }
+
+
+    .step:not(:last-child)
+    .step-number::after{
+
+      content:"";
+
+      position:absolute;
+
+      width:2px;
+
+      height:24px;
+
+      top:30px;
+
+      background:
+        var(--gold-border);
+
+    }
+
+
+    .step-title{
+
+      font-size:12px;
+
+      font-weight:800;
+
+    }
+
+
+    .step-text{
+
+      margin-top:3px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+      line-height:1.45;
+
+    }
+
+
+    .progress-content{
+
+      display:flex;
+
+      flex-direction:column;
+
+      align-items:center;
+
+      justify-content:center;
+
+      min-height:245px;
+
+    }
+
+
+    .progress-ring{
+
+      width:170px;
+
+      height:170px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        conic-gradient(
+          var(--gold)
+          var(--progress),
+          var(--border)
+          var(--progress)
+        );
+
+      position:relative;
+
+    }
+
+
+    .progress-ring::before{
+
+      content:"";
+
+      position:absolute;
+
+      inset:13px;
+
+      border-radius:50%;
+
+      background:
+        var(--card);
+
+    }
+
+
+    .progress-center{
+
+      position:relative;
+
+      z-index:1;
+
+      text-align:center;
+
+    }
+
+
+    .progress-amount{
+
+      font-size:22px;
+
+      font-weight:900;
+
+    }
+
+
+    .progress-target{
+
+      margin-top:3px;
+
+      color:
+        var(--muted);
+
+      font-size:10px;
+
+    }
+
+
+    .progress-percent{
+
+      margin-top:10px;
+
+      color:
+        var(--gold-dark);
+
+      font-size:13px;
+
+      font-weight:900;
+
+    }
+
+
+    /*
+     * Referral table
+     */
+
+    .referrals-card{
+
+      margin-top:16px;
+
+      padding:18px;
+
+    }
+
+
+    .filter-row{
+
+      display:flex;
+
+      gap:8px;
+
+      flex-wrap:wrap;
+
+      margin-top:13px;
+
+    }
+
+
+    .filter-button{
+
+      min-height:34px;
+
+      padding:
+        0 14px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:9px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      font-size:10px;
+
+      font-weight:700;
+
+    }
+
+
+    .filter-button.active{
+
+      background:
+        var(--gold);
+
+      border-color:
+        var(--gold);
+
+      color:#ffffff;
+
+    }
+
+
+    .table-wrap{
+
+      width:100%;
+
+      overflow-x:auto;
+
+      margin-top:13px;
+
+      -webkit-overflow-scrolling:touch;
+
+    }
+
+
+    .referral-table{
+
+      width:100%;
+
+      min-width:760px;
+
+      border-collapse:
+        collapse;
+
+    }
+
+
+    .referral-table th{
+
+      padding:
+        11px 9px;
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+      font-weight:800;
+
+      text-align:left;
+
+      border-bottom:
+        1px solid var(--border);
+
+      white-space:nowrap;
+
+    }
+
+
+    .referral-table td{
+
+      padding:
+        11px 9px;
+
+      border-bottom:
+        1px solid var(--border);
+
+      font-size:10px;
+
+      white-space:nowrap;
+
+      vertical-align:middle;
+
+    }
+
+
+    .referral-table tbody tr:last-child td{
+
+      border-bottom:none;
+
+    }
+
+
+    .user-cell{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:9px;
+
+      min-width:200px;
+
+    }
+
+
+    .user-avatar{
+
+      width:34px;
+
+      height:34px;
+
+      border-radius:50%;
+
+      object-fit:cover;
+
+      flex-shrink:0;
+
+      background:
+        var(--gold-soft);
+
+      border:
+        1px solid var(--gold-border);
+
+    }
+
+
+    .user-avatar-fallback{
+
+      width:34px;
+
+      height:34px;
+
+      border-radius:50%;
+
+      flex-shrink:0;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold-dark);
+
+      border:
+        1px solid var(--gold-border);
+
+      font-size:12px;
+
+      font-weight:900;
+
+    }
+
+
+    .user-name{
+
+      font-weight:800;
+
+    }
+
+
+    .user-email{
+
+      margin-top:2px;
+
+      color:
+        var(--muted);
+
+      font-size:9px;
+
+    }
+
+
+    .funding-progress{
+
+      min-width:155px;
+
+    }
+
+
+    .funding-text{
+
+      font-size:10px;
+
+      font-weight:800;
+
+    }
+
+
+    .funding-bar{
+
+      width:155px;
+
+      height:5px;
+
+      margin-top:6px;
+
+      background:
+        var(--border);
+
+      border-radius:999px;
+
+      overflow:hidden;
+
+    }
+
+
+    .funding-fill{
+
+      height:100%;
+
+      border-radius:999px;
+
+      background:
+        var(--gold);
+
+    }
+
+
+    .status-badge{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      padding:
+        5px 9px;
+
+      border-radius:999px;
+
+      font-size:9px;
+
+      font-weight:800;
+
+    }
+
+
+    .status-pending{
+
+      background:
+        var(--warning-soft);
+
+      color:
+        var(--warning);
+
+    }
+
+
+    .status-qualified{
+
+      background:
+        var(--blue-soft);
+
+      color:
+        var(--blue);
+
+    }
+
+
+    .status-rewarded{
+
+      background:
+        var(--success-soft);
+
+      color:
+        var(--success);
+
+    }
+
+
+    .status-rejected{
+
+      background:
+        var(--danger-soft);
+
+      color:
+        var(--danger);
+
+    }
+
+
+    .reward{
+
+      font-weight:900;
+
+    }
+
+
+    .reward.gold{
+
+      color:
+        var(--gold-dark);
+
+    }
+
+
+    .more-row{
+
+      display:flex;
+
+      justify-content:center;
+
+      margin-top:10px;
+
+    }
+
+
+    .view-more{
+
+      border:none;
+
+      background:
+        transparent;
+
+      color:
+        var(--gold-dark);
+
+      font-size:11px;
+
+      font-weight:800;
+
+      padding:8px 12px;
+
+    }
+
+
+    /*
+     * Toast
+     */
+
+    .toast{
+
+      position:fixed;
+
+      left:50%;
+
+      bottom:18px;
+
+      z-index:9999;
+
+      max-width:
+        calc(100% - 30px);
+
+      transform:
+        translate(-50%,120px);
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      border:
+        1px solid var(--border);
+
+      border-radius:12px;
+
+      padding:
+        11px 14px;
+
+      box-shadow:
+        var(--shadow);
+
+      font-size:11px;
+
+      text-align:center;
+
+      transition:
+        transform .25s ease;
+
+    }
+
+
+    .toast.show{
+
+      transform:
+        translate(-50%,0);
+
+    }
+
+
+    .toast.success{
+
+      color:
+        var(--success);
+
+      border-color:
+        var(--success);
+
+    }
+
+
+    .toast.error{
+
+      color:
+        var(--danger);
+
+      border-color:
+        var(--danger);
+
+    }
+
+
+    .loading{
+
+      text-align:center;
+
+      padding:
+        24px 12px;
+
+      color:
+        var(--muted);
+
+      font-size:11px;
+
+    }
+
+
+    .spinner{
+
+      width:16px;
+
+      height:16px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      display:inline-block;
+
+      animation:
+        spin .7s linear infinite;
+
+      vertical-align:middle;
+
+      margin-right:5px;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+        transform:
+          rotate(360deg);
+      }
+
+    }
+
+
+    @media(max-width:900px){
+
+      .identity-grid{
+
+        grid-template-columns:
+          1fr;
+
+      }
+
+
+      .summary-grid{
+
+        grid-template-columns:
+          repeat(2,1fr);
+
+      }
+
+
+      .progress-grid{
+
+        grid-template-columns:
+          1fr;
+
+      }
+
+
+      .hero-content{
+
+        width:58%;
+
+      }
+
+
+      .hero-visual{
+
+        opacity:.82;
+
+      }
+
+    }
+
+
+    @media(max-width:700px){
+
+      body{
+
+        padding:
+          14px 0 28px;
+
+      }
+
+
+      .page{
+
+        width:92%;
+
+      }
+
+
+      .brand{
+
+        font-size:24px;
+
+        margin-bottom:18px;
+
+      }
+
+
+      .page-title{
+
+        font-size:25px;
+
+      }
+
+
+      .page-subtitle{
+
+        font-size:12px;
+
+      }
+
+
+      .hero-banner{
+
+        min-height:185px;
+
+        padding:
+          25px 20px;
+
+      }
+
+
+      .hero-content{
+
+        width:66%;
+
+      }
+
+
+      .hero-title{
+
+        font-size:21px;
+
+      }
+
+
+      .hero-text{
+
+        font-size:11px;
+
+        max-width:260px;
+
+      }
+
+
+      .hero-visual{
+
+        right:-5px;
+
+        width:48%;
+
+        transform:
+          scale(.78);
+
+        transform-origin:
+          right center;
+
+      }
+
+
+      .identity-card{
+
+        padding:
+          15px;
+
+      }
+
+
+      .summary-grid{
+
+        gap:8px;
+
+      }
+
+
+      .summary-card{
+
+        min-height:110px;
+
+        padding:
+          13px;
+
+      }
+
+
+      .summary-number{
+
+        font-size:21px;
+
+      }
+
+
+      .summary-label{
+
+        font-size:9px;
+
+      }
+
+
+      .progress-card{
+
+        padding:
+          15px;
+
+      }
+
+
+      .referrals-card{
+
+        padding:
+          15px;
+
+      }
+
+
+      .share-grid{
+
+        grid-template-columns:
+          repeat(2,1fr);
+
+      }
+
+    }
+
+
+    @media(max-width:480px){
+
+      .hero-banner{
+
+        min-height:210px;
+
+      }
+
+
+      .hero-content{
+
+        width:72%;
+
+      }
+
+
+      .hero-visual{
+
+        opacity:.45;
+
+        right:-36px;
+
+        transform:
+          scale(.72);
+
+      }
+
+
+      .hero-title{
+
+        font-size:20px;
+
+      }
+
+
+      .summary-grid{
+
+        grid-template-columns:
+          1fr 1fr;
+
+      }
+
+
+      .summary-card{
+
+        min-height:105px;
+
+        padding:
+          11px;
+
+      }
+
+
+      .summary-card-icon{
+
+        width:32px;
+
+        height:32px;
+
+        font-size:15px;
+
+        margin-bottom:7px;
+
+      }
+
+
+      .summary-number{
+
+        font-size:20px;
+
+      }
+
+
+      .summary-label{
+
+        font-size:8px;
+
+      }
+
+
+      .summary-earned{
+
+        font-size:9px;
+
+      }
+
+
+      .ref-code{
+
+        font-size:22px;
+
+      }
+
+
+      .copy-button{
+
+        padding:
+          0 12px;
+
+      }
+
+
+      .progress-ring{
+
+        width:155px;
+
+        height:155px;
+
+      }
+
+
+      .progress-amount{
+
+        font-size:20px;
+
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+
+<body>
+
+  <main class="page">
+
+    <div class="brand">
+      FUNSUB
+    </div>
+
+
+    <h1 class="page-title">
+      Refer &amp; Earn
+    </h1>
+
+
+    <p class="page-subtitle">
+      Earn ₦100 for every friend that funds their wallet with ₦5,000 or more.
+    </p>
+
+
+    <!-- REFERRAL BANNER -->
+
+    <section class="hero-banner">
+
+      <div class="hero-content">
+
+        <div class="hero-title">
+
+          Invite a friend and
+          <br>
+
+          earn
+          <span>
+            ₦100
+          </span>
+
+        </div>
+
+
+        <div class="hero-text">
+
+          When they sign up and fund their
+          wallet with ₦5,000 or more.
+
+        </div>
+
+      </div>
+
+
+      <div class="hero-visual">
+
+        <div class="person-dot person-one">
+          ●
+        </div>
+
+        <div class="person-dot person-two">
+          ●
+        </div>
+
+
+        <div class="dash-line dash-one"></div>
+
+        <div class="dash-line dash-two"></div>
+
+
+        <div class="hero-arrow a">
+          ↗
+        </div>
+
+        <div class="hero-arrow b">
+          ↘
+        </div>
+
+
+        <div class="gift-box">
+
+          <div class="gift-ribbon-left"></div>
+
+          <div class="gift-ribbon-right"></div>
+
+        </div>
+
+
+        <div class="coin one">
+          ₦
+        </div>
+
+        <div class="coin two">
+          ₦
+        </div>
+
+        <div class="coin three">
+          ₦
+        </div>
+
+
+        <div class="hero-glow"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- LINK + CODE -->
+
+    <section class="identity-grid">
+
+      <div class="card identity-card">
+
+        <div class="section-title">
+          Your Referral Link
+        </div>
+
+
+        <div class="copy-row">
+
+          <input
+            id="referralLinkInput"
+            class="copy-input"
+            type="text"
+            readonly
+            value="Loading referral link..."
+          >
+
+
+          <button
+            type="button"
+            id="copyLinkButton"
+            class="copy-button"
+          >
+            Copy
+          </button>
+
+        </div>
+
+
+        <div class="share-label">
+          Share your link
+        </div>
+
+
+        <div class="share-grid">
+
+          <button
+            type="button"
+            class="share-button whatsapp"
+            data-share="whatsapp"
+          >
+            WhatsApp
+          </button>
+
+
+          <button
+            type="button"
+            class="share-button facebook"
+            data-share="facebook"
+          >
+            Facebook
+          </button>
+
+
+          <button
+            type="button"
+            class="share-button x"
+            data-share="x"
+          >
+            Twitter
+          </button>
+
+
+          <button
+            type="button"
+            class="share-button more"
+            data-share="more"
+          >
+            More
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="card identity-card">
+
+        <div class="section-title">
+          Your Referral Code
+        </div>
+
+
+        <div class="code-display">
+
+          <div
+            id="referralCode"
+            class="ref-code"
+          >
+            Loading...
+          </div>
+
+
+          <button
+            type="button"
+            id="copyCodeButton"
+            class="code-copy"
+            aria-label="Copy referral code"
+          >
+            ⧉
+          </button>
+
+        </div>
+
+
+        <div class="code-hint">
+          Share this code with your friends
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SUMMARY -->
+
+    <section class="summary">
+
+      <div class="summary-title">
+        Your Referral Summary
+      </div>
+
+
+      <div class="summary-grid">
+
+        <div class="summary-card">
+
+          <div class="summary-card-icon">
+            👥
+          </div>
+
+          <div
+            id="totalReferrals"
+            class="summary-number"
+          >
+            0
+          </div>
+
+          <div class="summary-label">
+            Total Referrals
+          </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <div class="summary-card-icon">
+            ◷
+          </div>
+
+          <div
+            id="pendingReferrals"
+            class="summary-number"
+          >
+            0
+          </div>
+
+          <div class="summary-label">
+            Pending
+          </div>
+
+        </div>
+
+
+        <div class="summary-card success">
+
+          <div class="summary-card-icon">
+            ✓
+          </div>
+
+          <div
+            id="qualifiedReferrals"
+            class="summary-number"
+          >
+            0
+          </div>
+
+          <div class="summary-label">
+            Qualified
+          </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+          <div class="summary-card-icon">
+            🎁
+          </div>
+
+          <div
+            id="rewardedReferrals"
+            class="summary-number"
+          >
+            0
+          </div>
+
+          <div class="summary-label">
+            Rewarded
+          </div>
+
+          <div
+            id="totalEarned"
+            class="summary-earned"
+          >
+            ₦0 Earned
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+    <!-- HOW IT WORKS + EARNINGS PROGRESS -->
+
+    <section class="progress-grid">
+
+      <div class="card how-card">
+
+        <div class="section-title">
+          How It Works
+        </div>
+
+
+        <div class="steps">
+
+          <div class="step">
+
+            <div class="step-number">
+              1
+            </div>
+
+            <div>
+
+              <div class="step-title">
+                Share your referral link
+              </div>
+
+              <div class="step-text">
+                Send your link or code to your friends.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="step">
+
+            <div class="step-number">
+              2
+            </div>
+
+            <div>
+
+              <div class="step-title">
+                They sign up
+              </div>
+
+              <div class="step-text">
+                Your friend creates an account using your link or code.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="step">
+
+            <div class="step-number">
+              3
+            </div>
+
+            <div>
+
+              <div class="step-title">
+                They fund their wallet
+              </div>
+
+              <div class="step-text">
+                When they fund their wallet with ₦5,000 or more, the referral qualifies.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="step">
+
+            <div class="step-number">
+              4
+            </div>
+
+            <div>
+
+              <div class="step-title">
+                You earn ₦100
+              </div>
+
+              <div class="step-text">
+                A ₦100 referral bonus is credited to you once for that qualified referral.
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="card progress-card">
+
+        <div class="section-title">
+          Earnings Progress
+        </div>
+
+
+        <div
+          id="progressDescription"
+          class="page-subtitle"
+          style="
+            text-align:center;
+            margin-top:6px;
+          "
+        >
+          You earn ₦100 when your friend funds their wallet with ₦5,000 or more.
+        </div>
+
+
+        <div class="progress-content">
+
+          <div
+            id="progressRing"
+            class="progress-ring"
+            style="--progress:0%;"
+          >
+
+            <div class="progress-center">
+
+              <div
+                id="progressAmount"
+                class="progress-amount"
+              >
+                ₦0
+              </div>
+
+              <div
+                id="progressTarget"
+                class="progress-target"
+              >
+                of ₦5,000
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="progressPercent"
+            class="progress-percent"
+          >
+            0% Completed
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- REFERRALS -->
+
+    <section class="card referrals-card">
+
+      <div class="section-title">
+        Your Referrals
+      </div>
+
+
+      <div
+        id="filterRow"
+        class="filter-row"
+      >
+
+        <button
+          type="button"
+          class="filter-button active"
+          data-filter="all"
+        >
+          All
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          data-filter="pending"
+        >
+          Pending
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          data-filter="qualified"
+        >
+          Qualified
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          data-filter="rewarded"
+        >
+          Rewarded
+        </button>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="referral-table">
+
+          <thead>
+
+            <tr>
+
+              <th>
+                User
+              </th>
+
+              <th>
+                Date Joined
+              </th>
+
+              <th>
+                Funding Progress
+              </th>
+
+              <th>
+                Status
+              </th>
+
+              <th>
+                Reward
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody
+            id="referralsBody"
+          >
+
+            <tr>
+
+              <td
+                colspan="5"
+                class="loading"
+              >
+
+                <span class="spinner"></span>
+
+                Loading referrals...
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <div class="more-row">
+
+        <button
+          type="button"
+          id="viewMoreButton"
+          class="view-more"
+        >
+          View More⌄
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <div
+      id="pageMessage"
+      class="loading"
+      style="display:none;"
+    ></div>
+
+  </main>
+
+
+  <div
+    id="toast"
+    class="toast"
+  ></div>
+
+
+  <script
+    src="theme.js"
+    defer
+  ></script>
+
+
+  <script
+    src="user-session.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    /*
+     * ==========================================================
+     * API CONFIGURATION
+     * ==========================================================
+     */
+
+    const API_ROOT =
+      (window.FUNSUB_API_BASE);
+
+
+    const REFERRAL_URL =
+      `${API_ROOT}/api/referral`;
+
+
+    const TOKEN_KEY =
+      "funsub_token";
+
+
+    const QUALIFYING_AMOUNT =
+      5000;
+
+
+    const REWARD_AMOUNT =
+      100;
+
+
+    /*
+     * ==========================================================
+     * PAGE STATE
+     * ==========================================================
+     */
+
+    let referralData =
+      null;
+
+
+    let referrals =
+      [];
+
+
+    let activeFilter =
+      "all";
+
+
+    let showingAll =
+      false;
+
+
+    /*
+     * ==========================================================
+     * DOM REFERENCES
+     * ==========================================================
+     */
+
+    const referralLinkInput =
+      document.getElementById(
+        "referralLinkInput"
+      );
+
+
+    const referralCodeElement =
+      document.getElementById(
+        "referralCode"
+      );
+
+
+    const toastElement =
+      document.getElementById(
+        "toast"
+      );
+
+
+    /*
+     * ==========================================================
+     * AUTH
+     * ==========================================================
+     */
+
+    function getToken(){
+
+      return (
+        localStorage.getItem(
+          TOKEN_KEY
+        ) || ""
+      );
+
+    }
+
+
+    function logoutUser(){
+
+      localStorage.removeItem(
+        TOKEN_KEY
+      );
+
+      localStorage.removeItem(
+        "funsub_logged_in"
+      );
+
+      window.location.replace(
+        "login.html"
+      );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * TOAST
+     * ==========================================================
+     */
+
+    function showToast(
+      message,
+      type = ""
+    ){
+
+      toastElement.textContent =
+        message || "";
+
+      toastElement.className =
+        `toast show ${type}`;
+
+
+      clearTimeout(
+        showToast.timer
+      );
+
+
+      showToast.timer =
+        setTimeout(
+          () => {
+
+            toastElement.classList.remove(
+              "show"
+            );
+
+          },
+          3000
+        );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * API REQUEST
+     * ==========================================================
+     */
+
+    async function apiRequest(
+      path,
+      options = {}
+    ){
+
+      const token =
+        getToken();
+
+
+      if(!token){
+
+        logoutUser();
+
+        throw new Error(
+          "Your session has expired."
+        );
+
+      }
+
+
+      const response =
+        await fetch(
+          path,
+          {
+
+            ...options,
+
+            headers:{
+
+              Accept:
+                "application/json",
+
+              ...(options.headers || {}),
+
+              Authorization:
+                `Bearer ${token}`
+
+            }
+
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if(
+        response.status ===
+        401
+      ){
+
+        logoutUser();
+
+        throw new Error(
+          "Your session has expired."
+        );
+
+      }
+
+
+      if(
+        !response.ok
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.data?.message ||
+          "Unable to load referral data."
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    /*
+     * ==========================================================
+     * SAFE HTML
+     * ==========================================================
+     */
+
+    function escapeHtml(
+      value
+    ){
+
+      return String(
+        value ?? ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * NUMBER / MONEY
+     * ==========================================================
+     */
+
+    function number(
+      value
+    ){
+
+      const n =
+        Number(
+          value
+        );
+
+
+      if(
+        !Number.isFinite(
+          n
+        )
+      ){
+
+        return "0";
+
+      }
+
+
+      return n.toLocaleString(
+        "en-NG"
+      );
+
+    }
+
+
+    function money(
+      value
+    ){
+
+      const n =
+        Number(
+          value
+        );
+
+
+      if(
+        !Number.isFinite(
+          n
+        )
+      ){
+
+        return "₦0";
+
+      }
+
+
+      return (
+        "₦" +
+        n.toLocaleString(
+          "en-NG",
+          {
+            minimumFractionDigits:0,
+            maximumFractionDigits:2
+          }
+        )
+      );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * OBJECT HELPERS
+     * ==========================================================
+     */
+
+    function firstValue(
+      object,
+      keys,
+      fallback = null
+    ){
+
+      if(
+        !object ||
+        typeof object !==
+          "object"
+      ){
+
+        return fallback;
+
+      }
+
+
+      for(
+        const key of
+        keys
+      ){
+
+        if(
+          object[key] !==
+            undefined &&
+          object[key] !==
+            null
+        ){
+
+          return object[key];
+
+        }
+
+      }
+
+
+      return fallback;
+
+    }
+
+
+    function firstNumber(
+      object,
+      keys,
+      fallback = 0
+    ){
+
+      const value =
+        firstValue(
+          object,
+          keys,
+          null
+        );
+
+
+      const n =
+        Number(
+          value
+        );
+
+
+      return Number.isFinite(
+        n
+      )
+        ? n
+        : fallback;
+
+    }
+
+
+    /*
+     * ==========================================================
+     * STATUS HELPERS
+     * ==========================================================
+     */
+
+    function normalizeStatus(
+      value
+    ){
+
+      return String(
+        value ||
+        "pending"
+      )
+        .trim()
+        .toLowerCase()
+        .replace(
+          /\s+/g,
+          "_"
+        );
+
+    }
+
+
+    function displayStatus(
+      value
+    ){
+
+      const normalized =
+        normalizeStatus(
+          value
+        );
+
+
+      if(
+        normalized ===
+        "rewarded"
+      ){
+
+        return "rewarded";
+
+      }
+
+
+      if(
+        normalized ===
+        "qualified"
+      ){
+
+        return "qualified";
+
+      }
+
+
+      if(
+        normalized ===
+        "rejected"
+      ){
+
+        return "rejected";
+
+      }
+
+
+      return "pending";
+
+    }
+    /*
+     * ==========================================================
+     * DATE
+     * ==========================================================
+     */
+
+    function formatDate(
+      value
+    ){
+
+      if(!value){
+
+        return "-";
+
+      }
+
+
+      const date =
+        new Date(
+          value
+        );
+
+
+      if(
+        Number.isNaN(
+          date.getTime()
+        )
+      ){
+
+        return String(
+          value
+        );
+
+      }
+
+
+      return date.toLocaleDateString(
+        "en-NG",
+        {
+          year:"numeric",
+          month:"short",
+          day:"numeric"
+        }
+      );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * INITIALS
+     * ==========================================================
+     */
+
+    function getInitials(
+      name
+    ){
+
+      const value =
+        String(
+          name ||
+          "User"
+        )
+          .trim();
+
+
+      const parts =
+        value.split(
+          /\s+/
+        );
+
+
+      return parts
+        .slice(
+          0,
+          2
+        )
+        .map(
+          part =>
+            part.charAt(0)
+        )
+        .join("")
+        .toUpperCase();
+
+    }
+
+
+    /*
+     * ==========================================================
+     * RESPONSE EXTRACTION
+     * ==========================================================
+     */
+
+    function extractReferralObject(
+      response
+    ){
+
+      return (
+        response?.referral ||
+        response?.data?.referral ||
+        response?.data ||
+        response ||
+        {}
+      );
+
+    }
+
+
+    function extractReferralList(
+      response,
+      referralObject
+    ){
+
+      const candidates = [
+
+        referralObject?.referrals,
+
+        referralObject?.users,
+
+        response?.referrals,
+
+        response?.data?.referrals,
+
+        response?.data?.data?.referrals,
+
+        response?.referral?.referrals
+
+      ];
+
+
+      for(
+        const candidate of
+        candidates
+      ){
+
+        if(
+          Array.isArray(
+            candidate
+          )
+        ){
+
+          return candidate;
+
+        }
+
+      }
+
+
+      return [];
+
+    }
+
+
+    /*
+     * ==========================================================
+     * REFERRAL LINK
+     * ==========================================================
+     */
+
+    function resolveReferralLink(
+      object,
+      code
+    ){
+
+      const supplied =
+        firstValue(
+          object,
+          [
+            "referral_link",
+            "referralLink",
+            "link",
+            "url"
+          ],
+          ""
+        );
+
+
+      if(
+        supplied
+      ){
+
+        return String(
+          supplied
+        );
+
+      }
+
+
+      if(
+        code
+      ){
+
+        return (
+          `${window.location.origin}/register.html?ref=${encodeURIComponent(
+            code
+          )}`
+        );
+
+      }
+
+
+      return "";
+
+    }
+
+
+    /*
+     * ==========================================================
+     * NORMALIZE REFERRAL
+     *
+     * IMPORTANT FIX:
+     *
+     * `reward_amount: 100` means the possible reward.
+     *
+     * It DOES NOT mean the referral is rewarded.
+     *
+     * The actual backend status controls the status shown
+     * on the page.
+     * ==========================================================
+     */
+
+    function normalizeReferral(
+      item
+    ){
+
+      const name =
+        firstValue(
+          item,
+          [
+            "full_name",
+            "fullName",
+            "name",
+            "user_name",
+            "username"
+          ],
+          "Unknown User"
+        );
+
+
+      const email =
+        firstValue(
+          item,
+          [
+            "email",
+            "user_email"
+          ],
+          ""
+        );
+
+
+      const dateJoined =
+        firstValue(
+          item,
+          [
+            "created_at",
+            "createdAt",
+            "date_joined",
+            "dateJoined",
+            "joined_at"
+          ],
+          null
+        );
+
+
+      /*
+       * Backend stores cumulative funding in
+       * `qualification_amount`.
+       *
+       * This is the first field we use.
+       */
+      const funded =
+        firstNumber(
+          item,
+          [
+            "qualification_amount",
+            "qualificationAmount",
+            "funded_amount",
+            "fundedAmount",
+            "total_funded",
+            "totalFunded",
+            "amount_funded",
+            "amountFunded",
+            "funding_amount"
+          ],
+          0
+        );
+
+
+      const target =
+        firstNumber(
+          item,
+          [
+            "required_amount",
+            "requiredAmount",
+            "target_amount",
+            "targetAmount"
+          ],
+          QUALIFYING_AMOUNT
+        );
+
+
+      const reward =
+        firstNumber(
+          item,
+          [
+            "reward_amount",
+            "rewardAmount",
+            "reward",
+            "bonus"
+          ],
+          0
+        );
+
+
+      const rawStatus =
+        firstValue(
+          item,
+          [
+            "status",
+            "referral_status",
+            "referralStatus"
+          ],
+          "pending"
+        );
+
+
+      /*
+       * CRITICAL FIX:
+       *
+       * Do NOT do:
+       *
+       * if (reward > 0) status = "rewarded";
+       *
+       * Every referral can have reward_amount = 100
+       * before earning anything.
+       */
+      const status =
+        displayStatus(
+          rawStatus
+        );
+
+
+      const avatar =
+        firstValue(
+          item,
+          [
+            "avatar_url",
+            "avatarUrl",
+            "photo_url",
+            "photoUrl",
+            "user_avatar"
+          ],
+          ""
+        );
+
+
+      return {
+
+        raw:item,
+
+        name:String(
+          name
+        ),
+
+        email:String(
+          email
+        ),
+
+        dateJoined,
+
+        funded,
+
+        target:
+          target > 0
+            ? target
+            : QUALIFYING_AMOUNT,
+
+        reward,
+
+        status,
+
+        avatar:String(
+          avatar ||
+          ""
+        )
+
+      };
+
+    }
+
+
+    /*
+     * ==========================================================
+     * PROGRESS
+     * ==========================================================
+     */
+
+    function getProgressPercent(
+      funded,
+      target
+    ){
+
+      if(
+        !Number.isFinite(
+          funded
+        ) ||
+        !Number.isFinite(
+          target
+        ) ||
+        target <= 0
+      ){
+
+        return 0;
+
+      }
+
+
+      return Math.max(
+        0,
+        Math.min(
+          100,
+          (
+            funded /
+            target
+          ) *
+          100
+        )
+      );
+
+    }
+
+
+    /*
+     * ==========================================================
+     * SUMMARY
+     *
+     * IMPORTANT:
+     *
+     * We read `rewards_earned`, which is the field returned
+     * by your backend.
+     *
+     * We also do NOT use:
+     *
+     * pending || fallback
+     *
+     * because zero is a valid value.
+     * ==========================================================
+     */
+
+    function updateSummary(
+      referral
+    ){
+
+      const totalValue =
+        firstValue(
+          referral,
+          [
+            "total_referrals",
+            "totalReferrals",
+            "total"
+          ],
+          null
+        );
+
+
+      const pendingValue =
+        firstValue(
+          referral,
+          [
+            "pending_referrals",
+            "pendingReferrals",
+            "pending"
+          ],
+          null
+        );
+
+
+      const qualifiedValue =
+        firstValue(
+          referral,
+          [
+            "qualified_referrals",
+            "qualifiedReferrals",
+            "qualified"
+          ],
+          null
+        );
+
+
+      const rewardedValue =
+        firstValue(
+          referral,
+          [
+            "rewarded_referrals",
+            "rewardedReferrals",
+            "rewarded"
+          ],
+          null
+        );
+
+
+      const earnedValue =
+        firstValue(
+          referral,
+          [
+            "rewards_earned",
+            "rewardsEarned",
+            "total_earned",
+            "totalEarned",
+            "earned",
+            "rewarded_amount",
+            "rewardedAmount"
+          ],
+          null
+        );
+
+
+      const total =
+        totalValue !== null
+          ? Number(totalValue)
+          : referrals.length;
+
+
+      const pending =
+        pendingValue !== null
+          ? Number(pendingValue)
+          : referrals.filter(
+              item =>
+                item.status ===
+                "pending"
+            ).length;
+
+
+      const qualified =
+        qualifiedValue !== null
+          ? Number(qualifiedValue)
+          : referrals.filter(
+              item =>
+                item.status === "qualified" ||
+                item.status === "rewarded"
+            ).length;
+
+
+      const rewarded =
+        rewardedValue !== null
+          ? Number(rewardedValue)
+          : referrals.filter(
+              item =>
+                item.status ===
+                "rewarded"
+            ).length;
+
+
+      const earned =
+        earnedValue !== null
+          ? Number(earnedValue)
+          : 0;
+
+
+      document.getElementById(
+        "totalReferrals"
+      ).textContent =
+        number(
+          Number.isFinite(total)
+            ? total
+            : 0
+        );
+
+
+      document.getElementById(
+        "pendingReferrals"
+      ).textContent =
+        number(
+          Number.isFinite(pending)
+            ? pending
+            : 0
+        );
+
+
+      document.getElementById(
+        "qualifiedReferrals"
+      ).textContent =
+        number(
+          Number.isFinite(qualified)
+            ? qualified
+            : 0
+        );
+
+
+      document.getElementById(
+        "rewardedReferrals"
+      ).textContent =
+        number(
+          Number.isFinite(rewarded)
+            ? rewarded
+            : 0
+        );
+
+
+      document.getElementById(
+        "totalEarned"
+      ).textContent =
+        `${money(
+          Number.isFinite(earned)
+            ? earned
+            : 0
+        )} Earned`;
+
+    }
+
+
+    /*
+     * ==========================================================
+     * IDENTITY
+     * ==========================================================
+     */
+
+    function updateIdentity(
+      referral
+    ){
+
+      const code =
+        String(
+          firstValue(
+            referral,
+            [
+              "referral_code",
+              "referralCode",
+              "code",
+              "invite_code",
+              "invitation_code"
+            ],
+            ""
+          )
+        );
+
+
+      const link =
+        resolveReferralLink(
+          referral,
+          code
+        );
+
+
+      referralCodeElement.textContent =
+        code ||
+        "Not available";
+
+
+      referralLinkInput.value =
+        link ||
+        "Referral link unavailable";
+
+    }
+
+
+    /*
+     * ==========================================================
+     * EARNINGS PROGRESS
+     *
+     * Uses the first referral that has not yet been rewarded.
+     * ==========================================================
+     */
+
+    function updateProgress(
+      referral
+    ){
+
+      const currentReferral =
+        referrals.find(
+          item =>
+            item.status ===
+              "pending" ||
+            item.status ===
+              "qualified"
+        );
+
+
+      let funded =
+        0;
+
+
+      let target =
+        QUALIFYING_AMOUNT;
+
+
+      if(
+        currentReferral
+      ){
+
+        funded =
+          Number(
+            currentReferral.funded
+          );
+
+
+        target =
+          Number(
+            currentReferral.target ||
+            QUALIFYING_AMOUNT
+          );
+
+      }
+
+
+      if(
+        !Number.isFinite(
+          funded
+        ) ||
+        funded < 0
+      ){
+
+        funded =
+          0;
+
+      }
+
+
+      if(
+        !Number.isFinite(
+          target
+        ) ||
+        target <= 0
+      ){
+
+        target =
+          QUALIFYING_AMOUNT;
+
+      }
+
+
+      const percent =
+        getProgressPercent(
+          funded,
+          target
+        );
+
+
+      const ring =
+        document.getElementById(
+          "progressRing"
+        );
+
+
+      ring.style.setProperty(
+        "--progress",
+        `${percent}%`
+      );
+
+
+      document.getElementById(
+        "progressAmount"
+      ).textContent =
+        money(
+          funded
+        );
+
+
+      document.getElementById(
+        "progressTarget"
+      ).textContent =
+        `of ${money(
+          target
+        )}`;
+
+
+      document.getElementById(
+        "progressPercent"
+      ).textContent =
+        `${Math.round(
+          percent
+        )}% Completed`;
+
+    }
+    /*
+     * ==========================================================
+     * RENDER REFERRALS
+     * ==========================================================
+     */
+
+    function renderReferrals(){
+
+      const body =
+        document.getElementById(
+          "referralsBody"
+        );
+
+
+      let filtered =
+        referrals;
+
+
+      if(
+        activeFilter !==
+        "all"
+      ){
+
+        filtered =
+          referrals.filter(
+            item =>
+              item.status ===
+              activeFilter
+          );
+
+      }
+
+
+      const visible =
+        showingAll
+          ? filtered
+          : filtered.slice(
+              0,
+              5
+            );
+
+
+      if(
+        !visible.length
+      ){
+
+        body.innerHTML = `
+          <tr>
+
+            <td
+              colspan="5"
+              class="loading"
+            >
+              No referrals found.
+            </td>
+
+          </tr>
+        `;
+
+      }else{
+
+        body.innerHTML =
+          visible
+            .map(
+              item => {
+
+                const percent =
+                  getProgressPercent(
+                    item.funded,
+                    item.target
+                  );
+
+
+                const statusLabel =
+                  item.status
+                    .charAt(0)
+                    .toUpperCase() +
+                  item.status.slice(1);
+
+
+                const avatarHtml =
+                  item.avatar
+                    ? `
+                      <img
+                        class="user-avatar"
+                        src="${escapeHtml(
+                          item.avatar
+                        )}"
+                        alt=""
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+                      >
+
+                      <div
+                        class="user-avatar-fallback"
+                        style="display:none;"
+                      >
+                        ${escapeHtml(
+                          getInitials(
+                            item.name
+                          )
+                        )}
+                      </div>
+                    `
+                    : `
+                      <div
+                        class="user-avatar-fallback"
+                      >
+                        ${escapeHtml(
+                          getInitials(
+                            item.name
+                          )
+                        )}
+                      </div>
+                    `;
+
+
+                /*
+                 * The reward column shows the reward amount
+                 * available for that referral.
+                 *
+                 * STATUS is controlled separately.
+                 */
+                const rewardText =
+                  item.reward > 0
+                    ? `
+                      <span class="reward gold">
+                        ${money(
+                          item.reward
+                        )}
+                      </span>
+                    `
+                    : "—";
+
+
+                return `
+
+                  <tr>
+
+                    <td>
+
+                      <div
+                        class="user-cell"
+                      >
+
+                        ${avatarHtml}
+
+                        <div>
+
+                          <div
+                            class="user-name"
+                          >
+                            ${escapeHtml(
+                              item.name
+                            )}
+                          </div>
+
+                          <div
+                            class="user-email"
+                          >
+                            ${escapeHtml(
+                              item.email
+                            )}
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+
+                    <td>
+
+                      ${escapeHtml(
+                        formatDate(
+                          item.dateJoined
+                        )
+                      )}
+
+                    </td>
+
+
+                    <td>
+
+                      <div
+                        class="funding-progress"
+                      >
+
+                        <div
+                          class="funding-text"
+                        >
+
+                          ${money(
+                            item.funded
+                          )}
+
+                          /
+
+                          ${money(
+                            item.target
+                          )}
+
+                        </div>
+
+
+                        <div
+                          class="funding-bar"
+                        >
+
+                          <div
+                            class="funding-fill"
+                            style="
+                              width:${percent}%;
+                            "
+                          ></div>
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+
+                    <td>
+
+                      <span
+                        class="
+                          status-badge
+                          status-${escapeHtml(
+                            item.status
+                          )}
+                        "
+                      >
+
+                        ${escapeHtml(
+                          statusLabel
+                        )}
+
+                      </span>
+
+                    </td>
+
+
+                    <td>
+
+                      ${rewardText}
+
+                    </td>
+
+                  </tr>
+
+                `;
+
+              }
+            )
+            .join("");
+
+      }
+
+
+      const viewMore =
+        document.getElementById(
+          "viewMoreButton"
+        );
+
+
+      viewMore.style.display =
+        filtered.length >
+          5
+          ? "inline-block"
+          : "none";
+
+
+      viewMore.textContent =
+        showingAll
+          ? "View Less⌃"
+          : "View More⌄";
+
+    }
+
+
+    /*
+     * ==========================================================
+     * LOAD REFERRAL DATA
+     * ==========================================================
+     */
+
+    async function loadReferral(){
+
+      const message =
+        document.getElementById(
+          "pageMessage"
+        );
+
+
+      try{
+
+        const response =
+          await apiRequest(
+            REFERRAL_URL
+          );
+
+
+        const referral =
+          extractReferralObject(
+            response
+          );
+
+
+        referralData =
+          referral;
+
+
+        referrals =
+          extractReferralList(
+            response,
+            referral
+          )
+            .map(
+              normalizeReferral
+            );
+
+
+        updateIdentity(
+          referral
+        );
+
+
+        updateSummary(
+          referral
+        );
+
+
+        updateProgress(
+          referral
+        );
+
+
+        renderReferrals();
+
+
+        message.style.display =
+          "none";
+
+
+      }catch(error){
+
+        console.error(
+          "REFERRAL LOAD ERROR:",
+          error
+        );
+
+
+        message.textContent =
+          error?.message ||
+          "Unable to load referral information.";
+
+
+        message.style.display =
+          "block";
+
+
+        document.getElementById(
+          "referralsBody"
+        ).innerHTML = `
+          <tr>
+
+            <td
+              colspan="5"
+              class="loading"
+              style="color:var(--danger);"
+            >
+              ${escapeHtml(
+                error?.message ||
+                "Unable to load referrals."
+              )}
+            </td>
+
+          </tr>
+        `;
+
+      }
+
+    }
+
+
+    /*
+     * ==========================================================
+     * COPY
+     * ==========================================================
+     */
+
+    async function copyText(
+      value,
+      successMessage
+    ){
+
+      if(
+        !value
+      ){
+
+        showToast(
+          "Nothing to copy.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      try{
+
+        if(
+          navigator.clipboard &&
+          window.isSecureContext
+        ){
+
+          await navigator.clipboard.writeText(
+            value
+          );
+
+        }else{
+
+          const temporary =
+            document.createElement(
+              "textarea"
+            );
+
+
+          temporary.value =
+            value;
+
+
+          temporary.style.position =
+            "fixed";
+
+
+          temporary.style.opacity =
+            "0";
+
+
+          document.body.appendChild(
+            temporary
+          );
+
+
+          temporary.focus();
+
+          temporary.select();
+
+
+          document.execCommand(
+            "copy"
+          );
+
+
+          temporary.remove();
+
+        }
+
+
+        showToast(
+          successMessage,
+          "success"
+        );
+
+      }catch(error){
+
+        console.error(
+          "COPY ERROR:",
+          error
+        );
+
+
+        showToast(
+          "Unable to copy.",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    /*
+     * ==========================================================
+     * SHARE
+     * ==========================================================
+     */
+
+    function shareReferral(
+      type
+    ){
+
+      const link =
+        referralLinkInput.value;
+
+
+      const message =
+        `Join FunSub using my referral link and get started with our services.\n\n${link}`;
+
+
+      if(
+        type ===
+        "whatsapp"
+      ){
+
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(
+            message
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+
+        return;
+
+      }
+
+
+      if(
+        type ===
+        "facebook"
+      ){
+
+        window.open(
+          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+            link
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+
+        return;
+
+      }
+
+
+      if(
+        type ===
+        "x"
+      ){
+
+        window.open(
+          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+            message
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+
+        return;
+
+      }
+
+
+      if(
+        type ===
+        "more"
+      ){
+
+        if(
+          navigator.share
+        ){
+
+          navigator.share({
+            title:
+              "FunSub Referral",
+            text:
+              message,
+            url:
+              link
+          }).catch(
+            () => {}
+          );
+
+        }else{
+
+          copyText(
+            link,
+            "Referral link copied."
+          );
+
+        }
+
+      }
+
+    }
+
+
+    /*
+     * ==========================================================
+     * COPY LINK EVENT
+     * ==========================================================
+     */
+
+    document.getElementById(
+      "copyLinkButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        copyText(
+          referralLinkInput.value,
+          "Referral link copied."
+        );
+
+      }
+    );
+
+
+    /*
+     * ==========================================================
+     * COPY CODE EVENT
+     * ==========================================================
+     */
+
+    document.getElementById(
+      "copyCodeButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        copyText(
+          referralCodeElement.textContent,
+          "Referral code copied."
+        );
+
+      }
+    );
+
+
+    /*
+     * ==========================================================
+     * SHARE EVENTS
+     * ==========================================================
+     */
+
+    document
+      .querySelectorAll(
+        "[data-share]"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              shareReferral(
+                button.dataset.share
+              );
+
+            }
+          );
+
+        }
+      );
+
+
+    /*
+     * ==========================================================
+     * FILTER EVENTS
+     * ==========================================================
+     */
+
+    document
+      .querySelectorAll(
+        "[data-filter]"
+      )
+      .forEach(
+        button => {
+
+          button.addEventListener(
+            "click",
+            () => {
+
+              activeFilter =
+                button.dataset.filter;
+
+
+              showingAll =
+                false;
+
+
+              document
+                .querySelectorAll(
+                  "[data-filter]"
+                )
+                .forEach(
+                  item => {
+
+                    item.classList.toggle(
+                      "active",
+                      item ===
+                        button
+                    );
+
+                  }
+                );
+
+
+              renderReferrals();
+
+            }
+          );
+
+        }
+      );
+
+
+    /*
+     * ==========================================================
+     * VIEW MORE EVENT
+     * ==========================================================
+     */
+
+    document.getElementById(
+      "viewMoreButton"
+    ).addEventListener(
+      "click",
+      () => {
+
+        showingAll =
+          !showingAll;
+
+
+        renderReferrals();
+
+      }
+    );
+
+
+    /*
+     * ==========================================================
+     * INITIALIZE
+     * ==========================================================
+     */
+
+    function initializeReferralPage(){
+
+      if(
+        !getToken()
+      ){
+
+        logoutUser();
+
+        return;
+
+      }
+
+
+      loadReferral();
+
+    }
+
+
+    /*
+     * ==========================================================
+     * START PAGE
+     * ==========================================================
+     */
+
+    if(
+      document.readyState ===
+      "loading"
+    ){
+
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeReferralPage,
+        {
+          once:true
+        }
+      );
+
+    }else{
+
+      initializeReferralPage();
+
+    }
+
+  </script>
+
+</body>
+
+</html>

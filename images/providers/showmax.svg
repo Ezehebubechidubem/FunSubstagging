@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Showmax">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#141414"/><stop offset="1" stop-color="#E54235"/></linearGradient></defs>
+<circle cx="42" cy="48" r="20" fill="url(#g)"/><path d="M42 31v34M25 48h34M30 36l24 24M54 36 30 60" stroke="#fff" stroke-width="2.2" opacity=".9"/><circle cx="42" cy="48" r="5" fill="#fff"/>
+<text x="76" y="51" fill="#16243A" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="800" letter-spacing="-.5">Showmax</text>
+<text x="77" y="68" fill="#141414" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="1.5">STREAMING</text>
+</svg>

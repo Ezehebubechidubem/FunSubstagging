@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Recharge PIN voucher">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF5D9"/><stop offset="1" stop-color="#F7D98B"/></linearGradient><linearGradient id="ticket" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF"/><stop offset="1" stop-color="#FFF8E8"/></linearGradient><filter id="s" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#866124" flood-opacity=".2"/></filter></defs>
+<rect x="7" y="7" width="106" height="106" rx="30" fill="url(#bg)"/>
+<g filter="url(#s)" transform="rotate(-8 60 60)"><path d="M25 34h70v18a8 8 0 0 0 0 16v18H25V68a8 8 0 0 0 0-16V34Z" fill="url(#ticket)" stroke="#E2B850" stroke-width="2"/><path d="M41 35v50" stroke="#E5C878" stroke-width="2" stroke-dasharray="3 4"/><rect x="50" y="44" width="32" height="7" rx="3.5" fill="#E7B94C"/><rect x="50" y="57" width="25" height="5" rx="2.5" fill="#A7B3C4"/><rect x="50" y="68" width="32" height="5" rx="2.5" fill="#A7B3C4"/><rect x="50" y="78" width="20" height="5" rx="2.5" fill="#A7B3C4"/></g>
+<circle cx="89" cy="28" r="12" fill="#1B9B79"/><path d="m84 28 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

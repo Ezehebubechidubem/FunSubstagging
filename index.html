@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="api-config.js?v=46469456657-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Affordable airtime, data, cable TV and betting wallet funding with FunSub.">
+  <title>FunSub</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root{color-scheme:light;--gold:#e9b923;--gold-light:#ffd95e;--ink:#111;--muted:#666;--paper:#fff;--line:rgba(17,17,17,.08)}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#0d0d0d;color:#fff;-webkit-font-smoothing:antialiased}
+    body{min-height:100svh;overflow-x:hidden;padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+    .app{width:100%;min-height:100svh;display:flex;flex-direction:column}
+    .slider{width:100%;height:min(83svh,900px);min-height:560px;overflow:hidden;position:relative;background:#151515;touch-action:pan-y;user-select:none}
+    .track{height:100%;display:flex;transition:transform .72s cubic-bezier(.2,.75,.25,1);will-change:transform}
+    .slide{flex:0 0 100%;min-width:100%;height:100%;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;padding:clamp(28px,6vw,80px);overflow:hidden;background:radial-gradient(circle at 78% 38%,rgba(233,185,35,.22),transparent 34%),linear-gradient(135deg,#151515,#080808)}
+    .slide:before{content:"";position:absolute;width:58vw;max-width:740px;aspect-ratio:1;border:1px solid rgba(233,185,35,.17);border-radius:50%;right:-15%;top:-28%;pointer-events:none}
+    .copy{position:relative;z-index:2;max-width:570px}
+    .kicker{display:inline-flex;align-items:center;gap:9px;color:var(--gold-light);font-weight:800;font-size:12px;letter-spacing:1.8px;text-transform:uppercase}
+    .kicker:before{content:"";width:24px;height:2px;background:var(--gold)}
+    h1{font-size:clamp(38px,5.4vw,72px);line-height:1.02;letter-spacing:-2px;margin:18px 0 15px;font-weight:900;max-width:620px}
+    h1 span{color:var(--gold-light)}
+    .sub{margin:0;color:rgba(255,255,255,.72);font-size:clamp(15px,1.6vw,19px);line-height:1.5;max-width:430px}
+    .visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:380px;height:100%;z-index:1}
+    .visual:before{content:"";position:absolute;width:min(37vw,460px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(233,185,35,.23),rgba(233,185,35,.03) 58%,transparent 70%)}
+    .visual img{display:block;position:relative;z-index:1;width:min(74%,380px);height:min(74%,490px);object-fit:cover;object-position:center;border-radius:32px;border:1px solid rgba(255,217,94,.48);box-shadow:0 26px 80px rgba(0,0,0,.42),0 0 50px rgba(233,185,35,.1);transform:rotate(2deg)}
+    .slide:nth-child(even) .visual img{transform:rotate(-2deg)}
+    .gold-orbit{position:absolute;width:min(44vw,520px);aspect-ratio:1;border:1px dashed rgba(255,217,94,.32);border-radius:50%;animation:orbit 26s linear infinite}
+    @keyframes orbit{to{transform:rotate(360deg)}}
+    .bottom-actions{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:15px max(18px,env(safe-area-inset-right)) calc(15px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(13,13,13,0),rgba(13,13,13,.97) 28%);display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+    .bottom-actions a{height:58px;border-radius:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;font-weight:850;letter-spacing:.1px;transition:transform .18s ease,filter .18s ease}
+    .bottom-actions a:active{transform:scale(.98)}
+    .login{border:1px solid rgba(255,217,94,.58);background:#1c1c1c;color:#fff}
+    .register{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#1a1505;box-shadow:0 8px 24px rgba(233,185,35,.2)}
+    @media(max-width:700px){
+      body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+      .slider{height:calc(100svh - 88px - env(safe-area-inset-bottom));min-height:560px;max-height:820px}
+      .slide{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:stretch;gap:8px;padding:clamp(25px,7vw,38px) 24px 12px}
+      .copy{padding-top:12px;max-width:100%}
+      h1{font-size:clamp(36px,10vw,52px);letter-spacing:-1.5px;margin:13px 0 9px;max-width:520px}
+      .sub{font-size:14px;max-width:340px}
+      .visual{min-height:0;max-height:100%;height:100%;padding:4px 0 12px}
+      .visual:before{width:min(78vw,360px)}
+      .visual img{width:auto;height:90%;max-width:min(70vw,310px);max-height:390px;border-radius:25px}
+      .gold-orbit{width:min(82vw,390px)}
+      .bottom-actions{padding-top:11px;gap:10px}
+      .bottom-actions a{height:54px;font-size:14px;border-radius:15px}
+    }
+    @media(max-height:650px) and (max-width:700px){.slider{min-height:500px}.copy{padding-top:2px}h1{font-size:34px}.visual img{height:82%}}
+    @media(prefers-reduced-motion:reduce){.track,.gold-orbit{transition:none;animation:none}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="slider" id="serviceSlider" aria-label="FunSub services">
+      <div class="track" id="sliderTrack">
+        <article class="slide" aria-label="Affordable mobile data">
+          <div class="copy"><span class="kicker">Mobile data</span><h1>Cheap data.<br><span>More freedom.</span></h1><p class="sub">Affordable bundles to keep you connected.</p></div>
+          <div class="visual"><div class="gold-orbit"></div><img src="images/services/data.webp" alt="Mobile data and internet service" fetchpriority="high"></div>
+        </article>
+        <article class="slide" aria-label="Cable television subscriptions">
+          <div class="copy"><span class="kicker">Cable TV</span><h1>Your favourite shows.<br><span>Always on.</span></h1><p class="sub">Renew your TV subscription in a few taps.</p></div>
+          <div class="visual"><div class="gold-orbit"></div><img src="images/services/cable-tv.webp" alt="Cable television subscription service" loading="lazy"></div>
+        </article>
+        <article class="slide" aria-label="Airtime top-up">
+          <div class="copy"><span class="kicker">Airtime</span><h1>Stay in touch.<br><span>Anytime.</span></h1><p class="sub">Quick airtime top-ups for every network.</p></div>
+          <div class="visual"><div class="gold-orbit"></div><img src="images/services/airtime.webp" alt="Phone call and airtime top-up service" loading="lazy"></div>
+        </article>
+        <article class="slide" aria-label="Betting wallet funding">
+          <div class="copy"><span class="kicker">Betting wallet</span><h1>Fund your account.<br><span>Keep moving.</span></h1><p class="sub">Fast, simple funding for supported platforms.</p></div>
+          <div class="visual"><div class="gold-orbit"></div><img src="images/services/betting.webp" alt="Betting wallet funding service" loading="lazy"></div>
+        </article>
+      </div>
+    </section>
+    <nav class="bottom-actions" aria-label="Account access">
+      <a class="login" href="login.html">Login</a>
+      <a class="register" href="register.html">Create Account</a>
+    </nav>
+  </main>
+  <script>
+    (() => {
+      const slider = document.getElementById("serviceSlider");
+      const track = document.getElementById("sliderTrack");
+      const slides = Array.from(track.children);
+      if (!slider || !track || slides.length < 2) return;
+      let index = 0;
+      let timer = null;
+      let startX = 0;
+      let activePointer = null;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function show(next) {
+        index = (next + slides.length) % slides.length;
+        track.style.transform = `translate3d(-${index * 100}%,0,0)`;
+      }
+      function stop() { if (timer) clearInterval(timer); timer = null; }
+      function start() {
+        stop();
+        if (!reduceMotion && !document.hidden) timer = setInterval(() => show(index + 1), 4800);
+      }
+      slider.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        startX = event.clientX;
+        activePointer = event.pointerId;
+        stop();
+      });
+      slider.addEventListener("pointerup", (event) => {
+        if (activePointer !== event.pointerId) return;
+        const delta = event.clientX - startX;
+        if (Math.abs(delta) > 42) show(index + (delta < 0 ? 1 : -1));
+        activePointer = null;
+        start();
+      });
+      slider.addEventListener("pointercancel", () => { activePointer = null; start(); });
+      slider.addEventListener("mouseenter", stop);
+      slider.addEventListener("mouseleave", start);
+      document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+      show(0);
+      start();
+    })();
+  </script>
+</body>
+</html>

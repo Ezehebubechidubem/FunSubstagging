@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunSub | View ePINs</title>
+
+  <style>
+    :root{
+      --bg:#0f1115;
+      --card:#171a22;
+      --panel:#1c2029;
+      --text:#f4f6fb;
+      --muted:#aeb6c5;
+      --border:#2d3340;
+      --gold:#D4AF37;
+      --gold-soft:rgba(212,175,55,.12);
+      --gold-border:rgba(212,175,55,.45);
+      --shadow:0 16px 44px rgba(0,0,0,.34);
+      --success:#2fbf71;
+      --danger:#ef5350;
+      --pending:#f3b63f;
+      --info:#4f86ff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:radial-gradient(circle at top, #1a1d25 0, #0f1115 58%);
+      color:var(--text);
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    .page{
+      min-height:100vh;
+      max-width:1180px;
+      margin:0 auto;
+      padding:20px 12px 28px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .title-block h1{
+      margin:0;
+      font-size:24px;
+      line-height:1.1;
+      letter-spacing:-.03em;
+    }
+
+    .title-block p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .back-btn{
+      border:1px solid var(--border);
+      background:var(--panel);
+      color:var(--text);
+      height:42px;
+      border-radius:14px;
+      padding:0 14px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+      white-space:nowrap;
+    }
+
+    .hero{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .hero-top{
+      padding:16px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+
+    .stat{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:12px;
+      min-height:82px;
+    }
+
+    .stat .k{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:8px;
+    }
+
+    .stat .v{
+      display:block;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:-.03em;
+      word-break:break-word;
+    }
+
+    .toolbar{
+      padding:14px 16px 16px;
+      display:grid;
+      grid-template-columns:1.4fr .7fr .7fr;
+      gap:10px;
+    }
+
+    .search,
+    .select{
+      height:48px;
+      border:1px solid var(--border);
+      background:var(--card);
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0 14px;
+    }
+
+    .search input,
+    .select select{
+      width:100%;
+      border:0;
+      outline:none;
+      background:transparent;
+      color:var(--text);
+      font-size:14px;
+    }
+
+    .search input::placeholder{color:var(--muted)}
+    .select select{appearance:none}
+
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:0 16px 16px;
+    }
+
+    .pill{
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      padding:9px 13px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+    }
+
+    .pill.active{
+      background:var(--gold-soft);
+      border-color:var(--gold-border);
+      color:var(--gold);
+      font-weight:800;
+    }
+
+    .page-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      padding:0 16px 16px;
+    }
+
+    .page-actions .act{
+      height:44px;
+      border:0;
+      border-radius:14px;
+      padding:0 14px;
+      font-weight:800;
+      cursor:pointer;
+      background:linear-gradient(180deg, #e0ba4a, #cfa424);
+      color:#111;
+      box-shadow:0 8px 18px rgba(212,175,55,.14);
+    }
+
+    .page-actions .act.dark{
+      background:#202633;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .loading,
+    .empty,
+    .error{
+      margin:0 16px 16px;
+      padding:18px 14px;
+      border-radius:18px;
+      text-align:center;
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+      border:1px dashed rgba(255,255,255,.12);
+    }
+
+    .history-list{
+      padding:0 16px 16px;
+      display:grid;
+      gap:12px;
+    }
+
+    .history-day{
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      border-radius:20px;
+      padding:12px;
+    }
+
+    .history-day-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      color:#fff;
+      margin-bottom:10px;
+      font-weight:900;
+    }
+
+    .history-day-head small{
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    .day-actions{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin-bottom:10px;
+    }
+
+    .day-actions button{
+      height:40px;
+      border:0;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .day-actions .gold{
+      background:linear-gradient(180deg, #e0ba4a, #cfa424);
+      color:#111;
+    }
+
+    .day-actions .dark{
+      background:#202633;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .pin-grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+
+    .pin-card{
+      background:linear-gradient(180deg, #0f131b, #151a25);
+      border:1px solid rgba(212,175,55,.45);
+      border-radius:18px;
+      box-shadow:0 0 0 1px rgba(212,175,55,.08) inset;
+      padding:12px;
+      overflow:hidden;
+    }
+
+    .pin-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .pin-num{
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      background:linear-gradient(180deg, #f0c24f, #cda228);
+      color:#111;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      font-size:13px;
+      flex:0 0 28px;
+    }
+
+    .pin-brand{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:center;
+      flex:1 1 auto;
+      min-width:0;
+    }
+
+    .pin-brand img{
+      width:24px;
+      height:24px;
+      border-radius:7px;
+      object-fit:cover;
+      background:#fff;
+      flex:0 0 24px;
+    }
+
+    .pin-brand .name{
+      font-size:16px;
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:-.03em;
+    }
+
+    .pin-network{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:10px;
+      padding:4px 8px;
+      flex:0 0 auto;
+    }
+
+    .pin-network img{
+      width:18px;
+      height:18px;
+      object-fit:contain;
+      border-radius:4px;
+      background:#fff;
+      flex:0 0 18px;
+    }
+
+    .pin-label{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+
+    .pin-value{
+      font-size:18px;
+      font-weight:900;
+      letter-spacing:.14em;
+      line-height:1.35;
+      word-break:break-word;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+
+    .pin-serial{
+      color:#cfd6e4;
+      font-size:12px;
+      line-height:1.35;
+      word-break:break-all;
+      margin-bottom:8px;
+    }
+
+    .pin-load{
+      color:#f1d07a;
+      font-size:12px;
+      font-weight:700;
+      line-height:1.35;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:20px;
+      transform:translateX(-50%) translateY(18px);
+      background:rgba(15,17,21,.96);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:11px 14px;
+      font-size:13px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      visibility:hidden;
+      transition:.2s ease;
+      z-index:10001;
+      max-width:min(92vw, 460px);
+      text-align:center;
+    }
+
+    .toast.show{
+      opacity:1;
+      visibility:visible;
+      transform:translateX(-50%) translateY(0);
+    }
+    .detail-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.78);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:18px 12px;
+      backdrop-filter:blur(8px);
+    }
+
+    .detail-card{
+      width:min(96vw, 420px);
+      max-height:88vh;
+      overflow:auto;
+      background:linear-gradient(180deg, #11151d 0%, #151923 100%);
+      border:1px solid rgba(212,175,55,.32);
+      border-radius:24px;
+      box-shadow:0 24px 70px rgba(0,0,0,.5);
+      padding:14px;
+    }
+
+    .detail-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+
+    .detail-brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .detail-brand img{
+      width:28px;
+      height:28px;
+      object-fit:cover;
+      border-radius:8px;
+      flex:0 0 28px;
+    }
+
+    .detail-brand .t{
+      font-size:20px;
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:-.03em;
+      line-height:1;
+    }
+
+    .detail-brand .s{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:3px;
+    }
+
+    .close-x{
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      border:0;
+      background:rgba(255,255,255,.08);
+      color:#fff;
+      font-size:22px;
+      cursor:pointer;
+      flex:0 0 38px;
+    }
+
+    .detail-summary{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .summary-chip{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(212,175,55,.2);
+      border-radius:16px;
+      padding:11px 12px;
+      min-height:74px;
+    }
+
+    .summary-chip .k{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:8px;
+    }
+
+    .summary-chip .v{
+      display:block;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:-.03em;
+      word-break:break-word;
+    }
+
+    .detail-actions{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .detail-actions button{
+      height:46px;
+      border:0;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:14px;
+    }
+
+    .detail-actions .gold{
+      background:linear-gradient(180deg, #e0ba4a, #cfa424);
+      color:#111;
+    }
+
+    .detail-actions .dark{
+      background:#202633;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .detail-note{
+      margin-bottom:12px;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(212,175,55,.45);
+      background:rgba(212,175,55,.08);
+      color:#f7d46d;
+      font-size:13px;
+      text-align:center;
+      line-height:1.45;
+    }
+
+    .detail-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .day-actions button[disabled],
+    .page-actions .act[disabled]{
+      opacity:.65;
+      cursor:not-allowed;
+    }
+
+    .empty-pin{
+      padding:14px;
+      text-align:center;
+      color:var(--muted);
+      border:1px dashed rgba(255,255,255,.12);
+      border-radius:16px;
+    }
+
+    @media (max-width: 860px){
+      .hero-stats,
+      .detail-summary,
+      .pin-grid{
+        grid-template-columns:1fr;
+      }
+
+      .toolbar{
+        grid-template-columns:1fr;
+      }
+
+      .day-actions,
+      .page-actions,
+      .detail-actions{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 520px){
+      .page{padding:16px 10px 22px}
+      .topbar{margin-bottom:10px}
+      .title-block h1{font-size:22px}
+      .hero-top{padding:14px}
+      .hero-stats{gap:8px}
+      .stat{min-height:76px}
+      .stat .v{font-size:18px}
+      .history-list{padding:0 10px 14px}
+      .pin-brand .name{font-size:15px}
+      .pin-value{font-size:17px;letter-spacing:.12em}
+      .detail-card{padding:12px}
+    }
+
+    @media print{
+      body{background:#fff !important}
+      body *{visibility:hidden !important}
+      .detail-card, .detail-card *{visibility:visible !important}
+      .detail-modal{
+        position:static;
+        background:#fff;
+        display:block !important;
+        padding:0;
+      }
+      .detail-card{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100% !important;
+        max-height:none !important;
+        box-shadow:none !important;
+      }
+      .detail-actions,
+      .close-x,
+      .page-actions,
+      .topbar,
+      .hero-top,
+      .toolbar,
+      .pill-row,
+      .toast{
+        display:none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="title-block">
+        <h1>My ePINs</h1>
+        <p>View all generated recharge cards grouped day by day.</p>
+      </div>
+      <button class="back-btn" id="backBtn" type="button">← Back</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="k">Total Batches</span>
+            <span class="v" id="totalBatches">0</span>
+          </div>
+          <div class="stat">
+            <span class="k">Total PINs</span>
+            <span class="v" id="totalPins">0</span>
+          </div>
+          <div class="stat">
+            <span class="k">Amount Paid</span>
+            <span class="v" id="totalAmount">₦0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <span style="color:var(--muted)">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search PIN, serial, reference, network..." />
+        </div>
+        <div class="select">
+          <select id="networkFilter">
+            <option value="all">All Networks</option>
+            <option value="mtn">MTN</option>
+            <option value="airtel">Airtel</option>
+            <option value="glo">GLO</option>
+            <option value="9mobile">9mobile</option>
+          </select>
+        </div>
+        <div class="select">
+          <select id="statusFilter">
+            <option value="all">All Status</option>
+            <option value="success">Successful</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="reversed">Reversed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pill-row" id="quickPills">
+        <button class="pill active" data-preset="all" type="button">All</button>
+        <button class="pill" data-preset="today" type="button">Today</button>
+        <button class="pill" data-preset="week" type="button">7 Days</button>
+        <button class="pill" data-preset="month" type="button">30 Days</button>
+      </div>
+
+      <div class="page-actions">
+        <button class="act" id="copyAllBtn" type="button">Copy All</button>
+        <button class="act" id="printBtn" type="button">Print</button>
+        <button class="act dark" id="downloadBtn" type="button">Download PDF</button>
+      </div>
+
+      <div id="loadingState" class="loading">Loading ePIN history...</div>
+      <div id="emptyState" class="empty" style="display:none;">No ePIN history yet.</div>
+      <div id="errorState" class="error" style="display:none;"></div>
+
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <div id="detailModal" class="detail-modal" aria-hidden="true">
+    <div class="detail-card" id="detailCard">
+      <div class="detail-head">
+        <div class="detail-brand">
+          <img src="./icons/funsub-logo.png" alt="FunSub" onerror="this.style.display='none';" />
+          <div>
+            <div class="t">ePINs</div>
+            <div class="s">ePIN Batch</div>
+          </div>
+        </div>
+        <button class="close-x" id="closeDetailBtn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="detail-summary">
+        <div class="summary-chip">
+          <span class="k">Batch Ref</span>
+          <span class="v" id="detailRef">—</span>
+        </div>
+        <div class="summary-chip">
+          <span class="k">PINs</span>
+          <span class="v" id="detailCount">0</span>
+        </div>
+        <div class="summary-chip">
+          <span class="k">Amount</span>
+          <span class="v" id="detailAmount">₦0</span>
+        </div>
+      </div>
+
+      <div class="detail-note">
+        Load card with <strong>*311*PIN#</strong> and check balance with <strong>*310#</strong>.
+      </div>
+
+      <div class="detail-actions">
+        <button class="gold" id="detailCopyBtn" type="button">Copy All</button>
+        <button class="gold" id="detailPrintBtn" type="button">Print</button>
+        <button class="dark" id="detailDownloadBtn" type="button">Download</button>
+      </div>
+
+      <div class="detail-list" id="detailList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script src="theme.js" defer></script>
+<script src="user-session.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    const API_ROOT = (window.FUNSUB_API_BASE);
+    const HISTORY_URL = `${API_ROOT}/api/pins/history?limit=200`;
+    const LOAD_PIN_CODE = "*311*PIN#";
+    const CHECK_BALANCE_CODE = "*310#";
+
+    const providerLogos = {
+      mtn: "images/mtn.jpeg",
+      airtel: "images/airtel.png",
+      glo: "images/glo.png",
+      "9mobile": "images/9mobile.png"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      all: [],
+      filtered: [],
+      selected: null,
+      preset: "all",
+    };
+
+    function getToken() {
+      return localStorage.getItem("funsub_token") || "";
+    }
+
+    function normalizeStatus(value) {
+      return String(value || "").trim().toLowerCase().replace(/[\s/]+/g, "-");
+    }
+
+    function formatNaira(value) {
+      const num = Math.ceil(Number(value || 0));
+      if (!Number.isFinite(num)) return "₦0";
+      return "₦" + num.toLocaleString("en-NG", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function formatDay(value) {
+      const d = new Date(value || Date.now());
+      if (Number.isNaN(d.getTime())) return "Unknown Date";
+      return d.toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function formatTime(value) {
+      const d = new Date(value || Date.now());
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getMeta(tx) {
+      if (!tx?.meta) return {};
+      if (typeof tx.meta === "object" && !Array.isArray(tx.meta)) return tx.meta;
+      try {
+        const parsed = JSON.parse(tx.meta);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function getPins(tx) {
+      const meta = getMeta(tx);
+      const source = [
+        meta.pins,
+        meta.generatedPins,
+        meta.providerPins,
+        meta.pin_list,
+      ].find(Array.isArray) || [];
+
+      return source
+        .map((item, index) => ({
+          index: index + 1,
+          pin: String(item?.pin || item?.code || item?.value || "").trim(),
+          serial: String(item?.serial || item?.sn || item?.serialNumber || "").trim(),
+        }))
+        .filter((item) => item.pin);
+    }
+
+    function getNetwork(tx) {
+      const meta = getMeta(tx);
+      const raw = String(
+        tx?.network ||
+        meta.service_id ||
+        meta.network ||
+        meta.networkName ||
+        meta.serviceName ||
+        ""
+      ).trim().toLowerCase();
+
+      const name = {
+        mtn: "MTN",
+        airtel: "Airtel",
+        glo: "GLO",
+        "9mobile": "9mobile",
+      }[raw] || raw.toUpperCase() || "Network";
+
+      return {
+        key: raw || "mtn",
+        name,
+        logo: providerLogos[raw] || "",
+      };
+    }
+
+    function matchesFilters(tx) {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const network = $("networkFilter").value;
+      const status = $("statusFilter").value;
+      const preset = state.preset;
+
+      const meta = getMeta(tx);
+      const pins = getPins(tx);
+
+      if (preset !== "all") {
+        const createdAt = new Date(tx.created_at || tx.updated_at || Date.now());
+        const now = new Date();
+        const diff = now.getTime() - createdAt.getTime();
+        const oneDay = 24 * 60 * 60 * 1000;
+        if (preset === "today" && createdAt.toDateString() !== now.toDateString()) return false;
+        if (preset === "week" && diff > 7 * oneDay) return false;
+        if (preset === "month" && diff > 30 * oneDay) return false;
+      }
+
+      const txStatus = normalizeStatus(tx.status || tx?.meta?.status || "");
+      if (status !== "all" && txStatus !== status) return false;
+
+      const netKey = getNetwork(tx).key;
+      if (network !== "all" && netKey !== network) return false;
+
+      if (!q) return true;
+
+      const haystack = [
+        tx.id,
+        tx.reference,
+        tx.description,
+        tx.amount,
+        tx.status,
+        tx.category,
+        meta.request_id,
+        meta.requestId,
+        meta.value,
+        meta.quantity,
+        meta.network,
+        meta.networkName,
+        meta.service_id,
+        meta.serviceName,
+        ...pins.flatMap((p) => [p.pin, p.serial]),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(q);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getStatusClass(status) {
+      const s = normalizeStatus(status);
+      if (s === "success" || s === "successful" || s === "completed" || s === "completed-api") return "success";
+      if (s === "pending" || s === "processing" || s === "queued") return "pending";
+      if (s === "reversed" || s === "refund" || s === "refunded" || s.includes("timeout")) return "reversed";
+      return "failed";
+    }
+
+    function buildClipboardText(batch) {
+      const pins = Array.isArray(batch?.pins) ? batch.pins : [];
+      return pins.map((p, i) => {
+        const serial = p.serial ? ` | Serial: ${p.serial}` : "";
+        return `PIN ${i + 1}: ${p.pin}${serial}`;
+      }).join("\n");
+    }
+
+    function openDetail(tx) {
+      state.selected = tx;
+      const pins = getPins(tx);
+      const meta = getMeta(tx);
+      const network = getNetwork(tx);
+
+      $("detailRef").textContent = tx.reference || meta.request_id || tx.id || "—";
+      $("detailCount").textContent = String(pins.length || tx.quantity || 0);
+      $("detailAmount").textContent = formatNaira(tx.amount || meta.amount || 0);
+
+      renderDetailList(tx, pins, network);
+      $("detailModal").style.display = "flex";
+      $("detailModal").setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDetail() {
+      $("detailModal").style.display = "none";
+      $("detailModal").setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    function renderDetailList(tx, pins, network) {
+      const box = $("detailList");
+      box.innerHTML = "";
+
+      if (!pins.length) {
+        box.innerHTML = `<div class="empty-pin">No PINs found for this batch.</div>`;
+        return;
+      }
+
+      pins.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "pin-card";
+        card.innerHTML = `
+          <div class="pin-head">
+            <div class="pin-num">${index + 1}</div>
+
+            <div class="pin-brand">
+              <img src="./icons/funsub-logo.png" alt="FunSub" onerror="this.style.display='none'">
+              <div class="name">Recharge PIN</div>
+            </div>
+
+            <div class="pin-network">
+              ${network.logo ? `<img src="${network.logo}" alt="${escapeHtml(network.name)}">` : ""}
+              <span style="font-size:12px;font-weight:800;color:#fff;">${escapeHtml(network.name)}</span>
+            </div>
+          </div>
+
+          <div class="pin-label">PIN</div>
+          <div class="pin-value">${escapeHtml(item.pin || "—")}</div>
+          <div class="pin-serial">${item.serial ? `Serial: ${escapeHtml(item.serial)}` : "Serial: —"}</div>
+          <div class="pin-load">Load Card: ${LOAD_PIN_CODE}</div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      const list = $("historyList");
+      const filtered = state.all.filter(matchesFilters);
+      state.filtered = filtered;
+
+      const totalBatches = filtered.length;
+      const totalPins = filtered.reduce((sum, tx) => sum + getPins(tx).length, 0);
+      const totalAmount = filtered.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+      $("totalBatches").textContent = String(totalBatches);
+      $("totalPins").textContent = String(totalPins);
+      $("totalAmount").textContent = formatNaira(totalAmount);
+
+      list.innerHTML = "";
+
+      if (!filtered.length) {
+        $("emptyState").style.display = "block";
+        return;
+      }
+
+      $("emptyState").style.display = "none";
+
+      const groups = new Map();
+      [...filtered]
+        .sort((a, b) => new Date(b.created_at || b.updated_at || 0) - new Date(a.created_at || a.updated_at || 0))
+        .forEach((tx) => {
+          const day = formatDay(tx.created_at || tx.updated_at);
+          if (!groups.has(day)) groups.set(day, []);
+          groups.get(day).push(tx);
+        });
+
+      for (const [day, items] of groups.entries()) {
+        const wrap = document.createElement("div");
+        wrap.className = "history-day";
+
+        const dayPins = items.reduce((sum, tx) => sum + getPins(tx).length, 0);
+        const dayAmount = items.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+        wrap.innerHTML = `
+          <div class="history-day-head">
+            <div>${escapeHtml(day)}</div>
+            <small>${items.length} batch${items.length > 1 ? "es" : ""} • ${dayPins} pin${dayPins !== 1 ? "s" : ""}</small>
+          </div>
+          <div class="day-actions">
+            <button class="gold" type="button" data-action="copy">Copy Day</button>
+            <button class="gold" type="button" data-action="print">Print Day</button>
+            <button class="dark" type="button" data-action="download">Download Day</button>
+          </div>
+          <div class="pin-grid"></div>
+        `;
+
+        const grid = wrap.querySelector(".pin-grid");
+
+        items.forEach((tx) => {
+          const pins = getPins(tx);
+          const network = getNetwork(tx);
+          const statusClass = getStatusClass(tx.status || tx?.meta?.status || "failed");
+          const firstPin = pins[0] || {};
+
+          const batch = document.createElement("div");
+          batch.className = "pin-card";
+          batch.innerHTML = `
+            <div class="pin-head">
+              <div class="pin-num">${pins.length || 1}</div>
+              <div class="pin-brand">
+                <img src="./icons/funsub-logo.png" alt="FunSub" onerror="this.style.display='none'">
+                <div class="name">Recharge PIN</div>
+              </div>
+              <div class="pin-network">
+                ${network.logo ? `<img src="${network.logo}" alt="${escapeHtml(network.name)}">` : ""}
+                <span style="font-size:12px;font-weight:800;color:#fff;">${escapeHtml(network.name)}</span>
+              </div>
+            </div>
+            <div class="pin-label">PIN</div>
+            <div class="pin-value">${escapeHtml(firstPin.pin || "—")}</div>
+            <div class="pin-serial">${firstPin.serial ? `Serial: ${escapeHtml(firstPin.serial)}` : "Serial: —"}</div>
+            <div class="pin-load">Load Card: ${LOAD_PIN_CODE}</div>
+          `;
+
+          batch.addEventListener("click", () => openDetail(tx));
+          batch.style.cursor = "pointer";
+          batch.style.borderColor = statusClass === "success"
+            ? "rgba(47,191,113,.45)"
+            : statusClass === "pending"
+              ? "rgba(243,182,63,.45)"
+              : statusClass === "reversed"
+                ? "rgba(79,134,255,.45)"
+                : "rgba(239,83,80,.45)";
+
+          grid.appendChild(batch);
+        });
+
+        wrap.querySelectorAll("[data-action]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const action = btn.dataset.action;
+            const text = items.map(buildClipboardText).filter(Boolean).join("\n\n");
+
+            if (action === "copy") {
+              await copyTextToClipboard(text, "Day PINs copied");
+            }
+
+            if (action === "print") {
+              await printElement(wrap);
+            }
+
+            if (action === "download") {
+              await downloadElementPdf(wrap, `funsub-epins-${day.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}`);
+            }
+          });
+        });
+
+        list.appendChild(wrap);
+      }
+    }
+
+    async function captureElement(el) {
+      if (!el || typeof html2canvas !== "function") throw new Error("Capture not available");
+
+      return await html2canvas(el, {
+        scale: 2,
+        backgroundColor: null,
+        useCORS: true,
+        allowTaint: true,
+        ignoreElements: (node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          return (
+            node.classList.contains("page-actions") ||
+            node.classList.contains("toolbar") ||
+            node.classList.contains("pill-row") ||
+            node.classList.contains("topbar") ||
+            node.classList.contains("toast") ||
+            node.classList.contains("back-btn") ||
+            node.classList.contains("day-actions") ||
+            node.classList.contains("detail-actions") ||
+            node.classList.contains("close-x")
+          );
+        }
+      });
+    }
+
+    function canvasToBlob(canvas) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png", 1);
+      });
+    }
+
+    async function downloadElementPdf(el, filenameBase) {
+      const canvas = await captureElement(el);
+      const blob = await canvasToBlob(canvas);
+      const base = String(filenameBase || "funsub-epins").replace(/[^a-z0-9_-]/gi, "_");
+      const { jsPDF } = window.jspdf || {};
+
+      if (jsPDF) {
+        const pdf = new jsPDF({
+          orientation: canvas.width > canvas.height ? "l" : "p",
+          unit: "px",
+          format: [canvas.width, canvas.height]
+        });
+        pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, canvas.width, canvas.height);
+        pdf.save(`${base}.pdf`);
+        return;
+      }
+
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${base}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+    }
+
+    async function printElement(el) {
+      const canvas = await captureElement(el);
+      const dataUrl = canvas.toDataURL("image/png");
+      const win = window.open("", "_blank", "width=900,height=1200");
+      if (!win) return showToast("Popup blocked");
+
+      win.document.write(`
+        <html>
+          <head>
+            <title>FunSub ePINs</title>
+            <style>
+              body{margin:0;background:#11151d;display:flex;justify-content:center;align-items:center;min-height:100vh}
+              img{max-width:100%;height:auto}
+            </style>
+            <link rel="stylesheet" href="theme-contrast.css">
+</head>
+          <body>
+            <img src="${dataUrl}" alt="FunSub ePINs" />
+            <script>
+              window.onload = () => { window.print(); setTimeout(() => window.close(), 800); };
+            <\/script>
+          </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    async function handleCopyAll() {
+      const text = state.filtered.map(buildClipboardText).filter(Boolean).join("\n\n");
+      await copyTextToClipboard(text, "All PINs copied");
+    }
+
+    async function handleDownloadAll() {
+      await downloadElementPdf($("historyList"), "funsub-epins-history");
+    }
+
+    async function handlePrintAll() {
+      await printElement($("historyList"));
+    }
+
+    async function loadHistory() {
+      const token = getToken();
+      if (!token) {
+        state.all = [];
+        $("loadingState").style.display = "none";
+        $("errorState").style.display = "block";
+        $("errorState").textContent = "Please log in to view your ePINs.";
+        renderHistory();
+        return;
+      }
+
+      $("loadingState").style.display = "block";
+      $("errorState").style.display = "none";
+
+      try {
+        const res = await fetch(HISTORY_URL, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { data = {}; }
+
+        if (!res.ok) {
+          throw new Error(data.message || "Unable to load ePIN history");
+        }
+
+        state.all = Array.isArray(data.transactions)
+          ? data.transactions
+          : Array.isArray(data?.data?.transactions)
+            ? data.data.transactions
+            : [];
+
+        $("loadingState").style.display = "none";
+        renderHistory();
+      } catch (err) {
+        console.error(err);
+        state.all = [];
+        $("loadingState").style.display = "none";
+        $("errorState").style.display = "block";
+        $("errorState").textContent = err.message || "Unable to load ePIN history";
+      }
+    }
+
+    function wireEvents() {
+      $("backBtn").addEventListener("click", () => {
+        window.location.href = "rechargepin.html";
+      });
+
+      $("searchInput").addEventListener("input", renderHistory);
+      $("networkFilter").addEventListener("change", renderHistory);
+      $("statusFilter").addEventListener("change", renderHistory);
+
+      $("quickPills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        $("quickPills").querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        state.preset = btn.dataset.preset || "all";
+        renderHistory();
+      });
+
+      $("copyAllBtn").addEventListener("click", handleCopyAll);
+      $("downloadBtn").addEventListener("click", handleDownloadAll);
+      $("printBtn").addEventListener("click", handlePrintAll);
+
+      $("detailCopyBtn").addEventListener("click", async () => {
+        if (!state.selected) return;
+        await copyTextToClipboard(buildClipboardText(state.selected), "Batch copied");
+      });
+
+      $("detailDownloadBtn").addEventListener("click", async () => {
+        if (!state.selected) return;
+        await downloadElementPdf($("detailCard"), "funsub-epin-batch");
+      });
+
+      $("detailPrintBtn").addEventListener("click", async () => {
+        if (!state.selected) return;
+        await printElement($("detailCard"));
+      });
+
+      $("closeDetailBtn").addEventListener("click", closeDetail);
+      $("detailModal").addEventListener("click", (e) => {
+        if (e.target === $("detailModal")) closeDetail();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("detailModal").style.display === "flex") {
+          closeDetail();
+        }
+      });
+    }
+
+    function init() {
+      wireEvents();
+      loadHistory();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

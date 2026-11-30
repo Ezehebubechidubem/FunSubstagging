@@ -1,0 +1,3923 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="api-config.js?v=46469456657-1"></script>
+
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    FunSub Manual Funding
+  </title>
+
+  <meta
+    name="theme-color"
+    content="#D4AF37"
+  >
+
+  <meta
+    name="color-scheme"
+    content="light dark"
+  >
+
+  <style>
+
+    :root{
+
+      --bg:#ffffff;
+      --card:#ffffff;
+      --card-soft:#fafafa;
+
+      --text:#17191d;
+      --muted:#666d78;
+
+      --border:#e1e4e9;
+
+      --gold:#D4AF37;
+      --gold-dark:#b89426;
+      --gold-soft:#fff9e8;
+      --gold-border:#ead17a;
+
+      --success:#20aa4d;
+      --success-soft:#eaf9ef;
+
+      --danger:#e53935;
+
+      --page-top:#D4AF37;
+
+      --shadow:
+        0 7px 22px rgba(0,0,0,.06);
+
+    }
+
+
+    body.dark{
+
+      --bg:#050505;
+      --card:#111318;
+      --card-soft:#151922;
+
+      --text:#ffffff;
+      --muted:#aab2bf;
+
+      --border:#28303b;
+
+      --gold:#D4AF37;
+      --gold-dark:#b89426;
+      --gold-soft:#2c2410;
+      --gold-border:#735d17;
+
+      --success:#22c55e;
+      --success-soft:#12351f;
+
+      --danger:#ef4444;
+
+      --page-top:#D4AF37;
+
+      --shadow:
+        0 15px 40px rgba(0,0,0,.30);
+
+    }
+
+
+    *{
+
+      margin:0;
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:
+        Arial,
+        sans-serif;
+
+    }
+
+
+    html{
+
+      width:100%;
+      max-width:100%;
+
+      min-height:100%;
+
+      overflow-x:hidden;
+
+      background:
+        var(--page-top);
+
+    }
+
+
+    body{
+
+      width:100%;
+      max-width:100%;
+
+      min-height:100vh;
+
+      background:
+        var(--bg);
+
+      color:
+        var(--text);
+
+      overflow-x:hidden;
+
+      transition:
+        background .2s ease,
+        color .2s ease;
+
+    }
+
+
+    /*
+     * Gold top strip.
+     *
+     * This also provides a visible gold edge at the very
+     * top of the page while the browser uses the gold
+     * theme-color for supported mobile browsers.
+     */
+    body::before{
+
+      content:"";
+
+      display:block;
+
+      width:100%;
+
+      height:6px;
+
+      background:
+        var(--page-top);
+
+    }
+
+
+    button,
+    input{
+
+      font:inherit;
+
+    }
+
+
+    button{
+
+      cursor:pointer;
+
+      -webkit-tap-highlight-color:
+        transparent;
+
+    }
+
+
+    a{
+
+      text-decoration:none;
+
+      color:inherit;
+
+    }
+
+
+    img{
+
+      display:block;
+
+      max-width:100%;
+
+    }
+
+
+    .page{
+
+      width:100%;
+
+      max-width:980px;
+
+      margin:0 auto;
+
+      padding:
+        28px 28px 45px;
+
+    }
+
+
+    .page-header{
+
+      margin-bottom:24px;
+
+    }
+
+
+    .page-title{
+
+      font-size:28px;
+
+      font-weight:800;
+
+      letter-spacing:-.5px;
+
+    }
+
+
+    .page-subtitle{
+
+      margin-top:6px;
+
+      color:
+        var(--muted);
+
+      font-size:14px;
+
+      line-height:1.5;
+
+    }
+
+
+    .section{
+
+      width:100%;
+
+      min-width:0;
+
+      margin-bottom:20px;
+
+    }
+
+
+    .section-title{
+
+      font-size:21px;
+
+      font-weight:800;
+
+      line-height:1.25;
+
+    }
+
+
+    .section-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      line-height:1.45;
+
+    }
+
+
+    .account-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        repeat(4,minmax(0,1fr));
+
+      gap:14px;
+
+      margin-top:16px;
+
+      width:100%;
+
+      min-width:0;
+
+    }
+
+
+    .account-card{
+
+      appearance:none;
+
+      -webkit-appearance:none;
+
+      width:100%;
+
+      min-width:0;
+
+      border:
+        1.5px solid var(--border);
+
+      border-radius:15px;
+
+      background:
+        var(--card);
+
+      color:
+        var(--text);
+
+      padding:
+        17px 12px 14px;
+
+      box-shadow:
+        0 4px 18px rgba(0,0,0,.035);
+
+      text-align:center;
+
+      transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+
+    }
+
+
+    .account-card:hover{
+
+      transform:
+        translateY(-1px);
+
+    }
+
+
+    .account-card.selected{
+
+      border-color:
+        var(--gold);
+
+      box-shadow:
+        0 0 0 2px
+        rgba(212,175,55,.10);
+
+    }
+
+
+    .account-logo-wrap{
+
+      width:62px;
+      height:62px;
+
+      margin:0 auto 10px;
+
+      border-radius:16px;
+
+      background:
+        var(--card-soft);
+
+      display:grid;
+
+      place-items:center;
+
+      overflow:hidden;
+
+    }
+
+
+    .account-logo{
+
+      width:48px;
+      height:48px;
+
+      object-fit:contain;
+
+    }
+
+
+    .account-fallback{
+
+      width:46px;
+      height:46px;
+
+      border-radius:12px;
+
+      background:
+        var(--gold-soft);
+
+      color:
+        var(--gold);
+
+      display:grid;
+
+      place-items:center;
+
+      font-size:20px;
+
+      font-weight:800;
+
+    }
+
+
+    .account-name{
+
+      width:100%;
+
+      min-width:0;
+
+      font-size:14px;
+
+      font-weight:800;
+
+      white-space:nowrap;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+    }
+
+
+    .account-status{
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      gap:5px;
+
+      margin-top:6px;
+
+      color:
+        var(--success);
+
+      font-size:10px;
+
+      font-weight:700;
+
+    }
+
+
+    .status-dot{
+
+      width:7px;
+      height:7px;
+
+      border-radius:50%;
+
+      background:
+        var(--success);
+
+      flex-shrink:0;
+
+    }
+
+
+    .account-detail-card{
+
+      width:100%;
+
+      min-width:0;
+
+      margin-top:17px;
+
+      padding:
+        22px;
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:16px;
+
+      background:
+        var(--gold-soft);
+
+    }
+
+
+    .detail-heading{
+
+      font-size:21px;
+
+      font-weight:800;
+
+      margin-bottom:18px;
+
+    }
+
+
+    .detail-grid{
+
+      display:grid;
+
+      grid-template-columns:
+        1fr 1fr;
+
+      gap:18px 28px;
+
+      min-width:0;
+
+    }
+
+
+    .detail-item{
+
+      min-width:0;
+
+    }
+
+
+    .detail-label{
+
+      color:
+        var(--text);
+
+      font-size:14px;
+
+      margin-bottom:5px;
+
+    }
+
+
+    .detail-value{
+
+      font-size:19px;
+
+      font-weight:800;
+
+      line-height:1.35;
+
+      word-break:break-word;
+
+    }
+
+
+    .detail-bank{
+
+      font-size:17px;
+
+    }
+
+
+    .account-number-row{
+
+      width:100%;
+
+      min-width:0;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:12px;
+
+    }
+
+
+    .account-number{
+
+      min-width:0;
+
+      flex:1;
+
+      font-size:19px;
+
+      font-weight:800;
+
+      letter-spacing:.2px;
+
+      word-break:break-all;
+
+    }
+
+
+    .copy-button{
+
+      min-width:104px;
+
+      height:43px;
+
+      border:none;
+
+      border-radius:10px;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:inline-flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      gap:7px;
+
+      padding:
+        0 13px;
+
+      font-size:12px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .copy-button:hover{
+
+      background:
+        var(--gold-dark);
+
+    }
+
+
+    .copy-button.copied{
+
+      background:
+        var(--success);
+
+    }
+
+
+    .detail-note{
+
+      grid-column:
+        1 / -1;
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:10px;
+
+      color:
+        var(--text);
+
+      font-size:12px;
+
+      line-height:1.45;
+
+    }
+
+
+    .info-circle{
+
+      width:23px;
+      height:23px;
+
+      border-radius:50%;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      display:grid;
+
+      place-items:center;
+
+      font-size:12px;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+    .amount-section{
+
+      margin-top:7px;
+
+    }
+
+
+    .amount-title{
+
+      font-size:21px;
+
+      font-weight:800;
+
+    }
+
+
+    .amount-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+    }
+
+
+    .amount-box{
+
+      display:flex;
+
+      align-items:center;
+
+      width:100%;
+
+      height:60px;
+
+      margin-top:14px;
+
+      border:
+        1px solid var(--border);
+
+      border-radius:13px;
+
+      background:
+        var(--card);
+
+      overflow:hidden;
+
+    }
+
+
+    .amount-prefix{
+
+      width:58px;
+
+      height:100%;
+
+      display:grid;
+
+      place-items:center;
+
+      color:
+        var(--text);
+
+      font-size:17px;
+
+      font-weight:800;
+
+      border-right:
+        1px solid var(--border);
+
+      flex-shrink:0;
+
+    }
+
+
+    .amount-input{
+
+      width:100%;
+
+      height:100%;
+
+      border:none;
+
+      outline:none;
+
+      background:
+        transparent;
+
+      color:
+        var(--text);
+
+      padding:
+        0 16px;
+
+      font-size:16px;
+
+    }
+
+
+    .amount-input::placeholder{
+
+      color:
+        var(--muted);
+
+    }
+
+
+    .contact-section{
+
+      margin-top:21px;
+
+    }
+
+
+    .contact-title{
+
+      font-size:21px;
+
+      font-weight:800;
+
+    }
+
+
+    .contact-subtitle{
+
+      margin-top:5px;
+
+      color:
+        var(--muted);
+
+      font-size:13px;
+
+      line-height:1.45;
+
+    }
+
+
+    .contact-list{
+
+      width:100%;
+
+      margin-top:14px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:10px;
+
+    }
+
+
+    .contact-button{
+
+      width:100%;
+
+      min-width:0;
+
+      display:flex;
+
+      align-items:center;
+
+      gap:13px;
+
+      border:none;
+
+      border-radius:13px;
+
+      padding:
+        13px 16px;
+
+      color:#ffffff;
+
+      text-align:left;
+
+      box-shadow:
+        0 6px 18px rgba(0,0,0,.08);
+
+    }
+
+
+    .contact-button.whatsapp{
+
+      background:
+        #e8a900;
+
+    }
+
+
+    .contact-button.telegram{
+
+      background:
+        #1689d7;
+
+    }
+
+
+    .contact-icon{
+
+      width:48px;
+      height:48px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        #ffffff;
+
+      overflow:hidden;
+
+      flex-shrink:0;
+
+    }
+
+
+    .contact-icon img{
+
+      width:100%;
+      height:100%;
+
+      object-fit:cover;
+
+      border-radius:50%;
+
+    }
+
+
+    .contact-icon-fallback{
+
+      color:
+        #111111;
+
+      font-size:21px;
+
+      font-weight:800;
+
+    }
+
+
+    .contact-content{
+
+      flex:1;
+
+      min-width:0;
+
+    }
+
+
+    .contact-main{
+
+      display:block;
+
+      font-size:17px;
+
+      font-weight:800;
+
+    }
+
+
+    .contact-sub{
+
+      display:block;
+
+      margin-top:3px;
+
+      font-size:12px;
+
+      opacity:.90;
+
+      white-space:nowrap;
+
+      overflow:hidden;
+
+      text-overflow:ellipsis;
+
+    }
+
+
+    .contact-arrow{
+
+      font-size:21px;
+
+      flex-shrink:0;
+
+      opacity:.92;
+
+    }
+
+
+    .no-contact{
+
+      width:100%;
+
+      padding:
+        15px;
+
+      border:
+        1px dashed var(--border);
+
+      border-radius:12px;
+
+      background:
+        var(--card-soft);
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+      line-height:1.5;
+
+    }
+
+
+    .info-card{
+
+      margin-top:19px;
+
+      padding:
+        17px 18px;
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:15px;
+
+      background:
+        var(--gold-soft);
+
+    }
+
+
+    .info-card-row{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:13px;
+
+    }
+
+
+    .info-shield{
+
+      width:39px;
+      height:39px;
+
+      display:grid;
+
+      place-items:center;
+
+      color:
+        var(--gold);
+
+      font-size:28px;
+
+      flex-shrink:0;
+
+    }
+
+
+    .info-card-title{
+
+      font-size:17px;
+
+      font-weight:800;
+
+      margin-bottom:9px;
+
+    }
+
+
+    .steps{
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:7px;
+
+    }
+
+
+    .step{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:8px;
+
+      font-size:12px;
+
+      line-height:1.45;
+
+      color:
+        var(--text);
+
+    }
+
+
+    .step-number{
+
+      min-width:20px;
+
+      font-weight:800;
+
+    }
+
+
+    .notice-card{
+
+      margin-top:13px;
+
+      padding:
+        15px 17px;
+
+      border:
+        1px solid var(--gold-border);
+
+      border-radius:15px;
+
+      background:
+        var(--gold-soft);
+
+    }
+
+
+    .notice-row{
+
+      display:flex;
+
+      align-items:flex-start;
+
+      gap:12px;
+
+    }
+
+
+    .notice-icon{
+
+      width:29px;
+      height:29px;
+
+      border-radius:50%;
+
+      display:grid;
+
+      place-items:center;
+
+      background:
+        var(--gold);
+
+      color:#ffffff;
+
+      font-weight:800;
+
+      flex-shrink:0;
+
+    }
+
+
+    .notice-title{
+
+      font-size:15px;
+
+      font-weight:800;
+
+    }
+
+
+    .notice-text{
+
+      margin-top:5px;
+
+      color:
+        var(--text);
+
+      font-size:12px;
+
+      line-height:1.45;
+
+    }
+
+
+    .loading-state{
+
+      padding:
+        34px 15px;
+
+      text-align:center;
+
+      color:
+        var(--muted);
+
+      font-size:12px;
+
+    }
+
+
+    .spinner{
+
+      width:17px;
+      height:17px;
+
+      display:inline-block;
+
+      vertical-align:middle;
+
+      margin-right:7px;
+
+      border:
+        2px solid var(--border);
+
+      border-top-color:
+        var(--gold);
+
+      border-radius:50%;
+
+      animation:
+        spin .7s linear infinite;
+
+    }
+
+
+    @keyframes spin{
+
+      to{
+
+        transform:
+          rotate(360deg);
+
+      }
+
+    }
+
+
+    .error-state{
+
+      margin-top:15px;
+
+      padding:
+        13px 14px;
+
+      border:
+        1px solid rgba(229,57,53,.35);
+
+      border-radius:11px;
+
+      color:
+        var(--danger);
+
+      background:
+        rgba(229,57,53,.05);
+
+      font-size:11px;
+
+      line-height:1.45;
+
+    }
+
+
+    .hidden{
+
+      display:none !important;
+
+    }
+    /*
+     * ---------------------------------------------------------
+     * MOBILE RESPONSIVE LAYOUT
+     * ---------------------------------------------------------
+     */
+
+    @media(max-width:760px){
+
+      body::before{
+
+        height:4px;
+
+      }
+
+
+      .page{
+
+        width:100%;
+
+        max-width:100%;
+
+        padding:
+          15px 12px 32px;
+
+      }
+
+
+      .page-header{
+
+        margin-bottom:18px;
+
+      }
+
+
+      .page-title{
+
+        font-size:22px;
+
+      }
+
+
+      .page-subtitle{
+
+        font-size:12px;
+
+      }
+
+
+      .section{
+
+        margin-bottom:17px;
+
+      }
+
+
+      .section-title{
+
+        font-size:18px;
+
+      }
+
+
+      .section-subtitle{
+
+        font-size:11px;
+
+      }
+
+
+      .account-grid{
+
+        grid-template-columns:
+          repeat(2,minmax(0,1fr));
+
+        gap:8px;
+
+        margin-top:12px;
+
+      }
+
+
+      .account-card{
+
+        border-radius:12px;
+
+        padding:
+          12px 7px 11px;
+
+      }
+
+
+      .account-logo-wrap{
+
+        width:52px;
+        height:52px;
+
+        border-radius:13px;
+
+        margin-bottom:8px;
+
+      }
+
+
+      .account-logo{
+
+        width:40px;
+        height:40px;
+
+      }
+
+
+      .account-fallback{
+
+        width:39px;
+        height:39px;
+
+        font-size:17px;
+
+      }
+
+
+      .account-name{
+
+        font-size:11px;
+
+      }
+
+
+      .account-status{
+
+        font-size:8px;
+
+        margin-top:4px;
+
+      }
+
+
+      .status-dot{
+
+        width:6px;
+        height:6px;
+
+      }
+
+
+      .account-detail-card{
+
+        margin-top:11px;
+
+        padding:
+          15px 13px;
+
+        border-radius:13px;
+
+      }
+
+
+      .detail-heading{
+
+        font-size:17px;
+
+        margin-bottom:13px;
+
+      }
+
+
+      .detail-grid{
+
+        grid-template-columns:
+          1fr;
+
+        gap:13px;
+
+      }
+
+
+      .detail-label{
+
+        font-size:11px;
+
+        margin-bottom:4px;
+
+      }
+
+
+      .detail-value{
+
+        font-size:16px;
+
+      }
+
+
+      .detail-bank{
+
+        font-size:15px;
+
+      }
+
+
+      .account-number-row{
+
+        gap:7px;
+
+      }
+
+
+      .account-number{
+
+        font-size:14px;
+
+      }
+
+
+      .copy-button{
+
+        min-width:76px;
+
+        height:39px;
+
+        padding:
+          0 9px;
+
+        font-size:9px;
+
+      }
+
+
+      .detail-note{
+
+        gap:8px;
+
+        font-size:10px;
+
+      }
+
+
+      .info-circle{
+
+        width:19px;
+        height:19px;
+
+        font-size:10px;
+
+      }
+
+
+      .amount-section{
+
+        margin-top:3px;
+
+      }
+
+
+      .amount-title{
+
+        font-size:18px;
+
+      }
+
+
+      .amount-subtitle{
+
+        font-size:11px;
+
+      }
+
+
+      .amount-box{
+
+        height:52px;
+
+        margin-top:11px;
+
+        border-radius:11px;
+
+      }
+
+
+      .amount-prefix{
+
+        width:47px;
+
+        font-size:15px;
+
+      }
+
+
+      .amount-input{
+
+        padding:
+          0 12px;
+
+        font-size:14px;
+
+      }
+
+
+      .contact-section{
+
+        margin-top:17px;
+
+      }
+
+
+      .contact-title{
+
+        font-size:18px;
+
+      }
+
+
+      .contact-subtitle{
+
+        font-size:11px;
+
+      }
+
+
+      .contact-list{
+
+        margin-top:11px;
+
+        gap:8px;
+
+      }
+
+
+      .contact-button{
+
+        padding:
+          11px 12px;
+
+        border-radius:11px;
+
+        gap:10px;
+
+      }
+
+
+      .contact-icon{
+
+        width:42px;
+        height:42px;
+
+      }
+
+
+      .contact-main{
+
+        font-size:14px;
+
+      }
+
+
+      .contact-sub{
+
+        font-size:9px;
+
+      }
+
+
+      .contact-arrow{
+
+        font-size:18px;
+
+      }
+
+
+      .info-card{
+
+        margin-top:14px;
+
+        padding:
+          13px;
+
+        border-radius:12px;
+
+      }
+
+
+      .info-card-row{
+
+        gap:9px;
+
+      }
+
+
+      .info-shield{
+
+        width:29px;
+        height:29px;
+
+        font-size:20px;
+
+      }
+
+
+      .info-card-title{
+
+        font-size:14px;
+
+        margin-bottom:7px;
+
+      }
+
+
+      .step{
+
+        font-size:10px;
+
+        gap:5px;
+
+      }
+
+
+      .step-number{
+
+        min-width:15px;
+
+      }
+
+
+      .notice-card{
+
+        margin-top:10px;
+
+        padding:
+          12px;
+
+        border-radius:12px;
+
+      }
+
+
+      .notice-row{
+
+        gap:9px;
+
+      }
+
+
+      .notice-icon{
+
+        width:24px;
+        height:24px;
+
+        font-size:11px;
+
+      }
+
+
+      .notice-title{
+
+        font-size:13px;
+
+      }
+
+
+      .notice-text{
+
+        font-size:10px;
+
+      }
+
+    }
+
+
+    @media(max-width:380px){
+
+      .page{
+
+        padding-left:9px;
+
+        padding-right:9px;
+
+      }
+
+
+      .account-grid{
+
+        gap:6px;
+
+      }
+
+
+      .account-card{
+
+        padding-left:5px;
+
+        padding-right:5px;
+
+      }
+
+
+      .account-number{
+
+        font-size:13px;
+
+      }
+
+
+      .copy-button{
+
+        min-width:69px;
+
+        padding:
+          0 7px;
+
+      }
+
+
+      .contact-icon{
+
+        width:39px;
+        height:39px;
+
+      }
+
+    }
+
+  </style>
+
+  <link rel="stylesheet" href="theme-contrast.css">
+</head>
+
+
+<body>
+
+  <main class="page">
+
+   
+
+
+    <!-- STEP 1 -->
+
+    <section class="section">
+
+      <h2 class="section-title">
+        Step 1: Select Payment Account
+      </h2>
+
+      <p class="section-subtitle">
+        Choose an account to transfer your funds to
+      </p>
+
+
+      <div
+        id="accountGrid"
+        class="account-grid"
+      >
+
+        <div
+          class="loading-state"
+          style="grid-column:1/-1;"
+        >
+
+          <span class="spinner"></span>
+
+          Loading payment accounts...
+
+        </div>
+
+      </div>
+
+
+      <div
+        id="accountDetailCard"
+        class="account-detail-card hidden"
+      >
+
+        <div
+          id="detailHeading"
+          class="detail-heading"
+        >
+          Account Details
+        </div>
+
+
+        <div class="detail-grid">
+
+
+          <div class="detail-item">
+
+            <div class="detail-label">
+              Account Name
+            </div>
+
+            <div
+              id="detailAccountName"
+              class="detail-value"
+            >
+              —
+            </div>
+
+          </div>
+
+
+          <div class="detail-item">
+
+            <div class="detail-label">
+              Bank / Wallet
+            </div>
+
+            <div
+              id="detailBankName"
+              class="detail-value detail-bank"
+            >
+              —
+            </div>
+
+          </div>
+
+
+          <div
+            class="detail-item"
+            style="grid-column:1/-1;"
+          >
+
+            <div class="detail-label">
+              Account Number
+            </div>
+
+
+            <div class="account-number-row">
+
+              <div
+                id="detailAccountNumber"
+                class="account-number"
+              >
+                —
+              </div>
+
+
+              <button
+                type="button"
+                id="copyAccountButton"
+                class="copy-button"
+              >
+
+                <span>
+                  ▣
+                </span>
+
+                <span id="copyAccountText">
+                  Copy
+                </span>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <div class="detail-note">
+
+            <span class="info-circle">
+              i
+            </span>
+
+            <span>
+              Use this account number to transfer the exact amount you want to fund.
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+    <!-- STEP 2 -->
+
+    <section class="amount-section">
+
+      <h2 class="amount-title">
+        Step 2: Enter Amount
+      </h2>
+
+      <p class="amount-subtitle">
+        Enter the amount you have transferred
+      </p>
+
+
+      <div class="amount-box">
+
+        <div class="amount-prefix">
+          ₦
+        </div>
+
+
+        <input
+          id="amountInput"
+          class="amount-input"
+          type="number"
+          inputmode="decimal"
+          min="1"
+          step="0.01"
+          placeholder="Enter amount"
+          autocomplete="off"
+        >
+
+      </div>
+
+    </section>
+
+
+    <!-- STEP 3 -->
+
+    <section class="contact-section">
+
+      <h2 class="contact-title">
+        Step 3: Send Payment Details
+      </h2>
+
+      <p class="contact-subtitle">
+        After payment, send your details and receipt for verification
+      </p>
+
+
+      <div
+        id="contactList"
+        class="contact-list"
+      >
+
+        <div class="loading-state">
+
+          <span class="spinner"></span>
+
+          Loading contact options...
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- HOW MANUAL FUNDING WORKS -->
+
+    <section class="info-card">
+
+      <div class="info-card-row">
+
+        <div
+          class="info-shield"
+          aria-hidden="true"
+        >
+          🛡
+        </div>
+
+
+        <div>
+
+          <div class="info-card-title">
+            How Manual Funding Works
+          </div>
+
+
+          <div class="steps">
+
+            <div class="step">
+
+              <span class="step-number">
+                1.
+              </span>
+
+              <span>
+                Select an account and transfer the amount you want.
+              </span>
+
+            </div>
+
+
+            <div class="step">
+
+              <span class="step-number">
+                2.
+              </span>
+
+              <span>
+                Enter the amount you transferred above.
+              </span>
+
+            </div>
+
+
+            <div class="step">
+
+              <span class="step-number">
+                3.
+              </span>
+
+              <span>
+                Send your email/phone and payment receipt through WhatsApp or Telegram.
+              </span>
+
+            </div>
+
+
+            <div class="step">
+
+              <span class="step-number">
+                4.
+              </span>
+
+              <span>
+                We will verify and credit your wallet.
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+ 
+
+    <div
+      id="pageError"
+      class="error-state hidden"
+    ></div>
+
+  </main>
+
+
+  <!-- YOUR EXISTING USER SESSION SYSTEM -->
+
+  <script src="theme.js" defer></script>
+
+  <script src="user-session.js"></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    /*
+     * ==========================================================
+     * MANUAL FUNDING CONFIGURATION
+     * ==========================================================
+     *
+     * ONLY TWO SOCIAL MEDIA TYPES ARE USED:
+     *
+     * 1. WhatsApp
+     * 2. Telegram
+     *
+     * Put your iPost/Postimages IMAGE URL for each logo
+     * in the "icon" field below.
+     *
+     * Example:
+     *
+     * icon:
+     * "https://i.postimg.cc/xxxxx/whatsapp.png"
+     *
+     * The "type" must remain:
+     *
+     * whatsapp
+     * telegram
+     *
+     * The actual contact URLs are still controlled by
+     * the admin backend.
+     */
+
+    const socialMedia = [
+
+      {
+        type:
+          "whatsapp",
+
+        label:
+          "WhatsApp",
+
+        icon:
+        "https://i.postimg.cc/QdZgRM86/file-000000009ddc81f4bf49093e5b78cfdb.png "
+
+      },
+
+
+      {
+        type:
+          "telegram",
+
+        label:
+          "Telegram",
+
+        icon:
+          "PASTE_YOUR_TELEGRAM_IPOST_IMAGE_LINK_HERE"
+
+      }
+
+    ];
+
+
+    /*
+     * ----------------------------------------------------------
+     * API
+     * ----------------------------------------------------------
+     */
+    const API_ROOT =
+      (window.FUNSUB_API_BASE);
+
+
+    const MANUAL_FUNDING_URL =
+      `${API_ROOT}/api/manual-funding`;
+
+
+    let accounts =
+      [];
+
+
+    let contacts =
+      [];
+
+
+    let selectedAccountId =
+      null;
+
+
+    /*
+     * ----------------------------------------------------------
+     * SAME TOKEN METHOD USED BY YOUR OTHER USER PAGES
+     * ----------------------------------------------------------
+     */
+    function getToken() {
+
+      return (
+        localStorage.getItem(
+          "funsub_token"
+        ) || ""
+      );
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * ESCAPE HTML
+     * ----------------------------------------------------------
+     */
+    function escapeHtml(
+      value
+    ){
+
+      return String(
+        value ??
+        ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+
+    }
+
+
+    function cleanString(
+      value
+    ){
+
+      return String(
+        value ??
+        ""
+      ).trim();
+
+    }
+
+
+    function firstLetter(
+      value
+    ){
+
+      const text =
+        cleanString(
+          value
+        );
+
+
+      return (
+        text.charAt(0)
+          .toUpperCase() ||
+        "F"
+      );
+
+    }
+
+
+    function isActiveAccount(
+      account
+    ){
+
+      return (
+        account?.is_active !== false
+      );
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * RESPONSE UNWRAPPER
+     * ----------------------------------------------------------
+     */
+    function unwrapResponse(
+      response
+    ){
+
+      let current =
+        response;
+
+
+      for(
+        let i = 0;
+        i < 3;
+        i++
+      ){
+
+        if(
+          current &&
+          typeof current ===
+            "object" &&
+          current.data &&
+          typeof current.data ===
+            "object" &&
+          !Array.isArray(
+            current.data
+          )
+        ){
+
+          current =
+            current.data;
+
+        }else{
+
+          break;
+
+        }
+
+      }
+
+
+      return current || {};
+
+    }
+
+
+    function extractAccounts(
+      response
+    ){
+
+      const root =
+        unwrapResponse(
+          response
+        );
+
+
+      if(
+        Array.isArray(
+          root.accounts
+        )
+      ){
+
+        return root.accounts;
+
+      }
+
+
+      if(
+        Array.isArray(
+          root.payment_accounts
+        )
+      ){
+
+        return root.payment_accounts;
+
+      }
+
+
+      if(
+        Array.isArray(
+          response?.accounts
+        )
+      ){
+
+        return response.accounts;
+
+      }
+
+
+      if(
+        Array.isArray(
+          response?.data?.accounts
+        )
+      ){
+
+        return response.data.accounts;
+
+      }
+
+
+      return [];
+
+    }
+
+
+    function extractContacts(
+      response
+    ){
+
+      const root =
+        unwrapResponse(
+          response
+        );
+
+
+      if(
+        Array.isArray(
+          root.contacts
+        )
+      ){
+
+        return root.contacts;
+
+      }
+
+
+      if(
+        Array.isArray(
+          root.contact_links
+        )
+      ){
+
+        return root.contact_links;
+
+      }
+
+
+      if(
+        Array.isArray(
+          response?.contacts
+        )
+      ){
+
+        return response.contacts;
+
+      }
+
+
+      if(
+        Array.isArray(
+          response?.data?.contacts
+        )
+      ){
+
+        return response.data.contacts;
+
+      }
+
+
+      return [];
+
+    }
+    /*
+     * ----------------------------------------------------------
+     * AUTHENTICATED API REQUEST
+     * ----------------------------------------------------------
+     *
+     * This follows your electricity page exactly:
+     *
+     * localStorage.getItem("funsub_token")
+     *
+     * Authorization:
+     * Bearer <token>
+     */
+    async function authenticatedFetch(
+      url,
+      options = {}
+    ){
+
+      const token =
+        getToken();
+
+
+      if(!token){
+
+        throw new Error(
+          "Authentication token is missing."
+        );
+
+      }
+
+
+      const headers = {
+
+        Accept:
+          "application/json",
+
+        ...(options.headers ||
+          {}),
+
+        Authorization:
+          `Bearer ${token}`
+
+      };
+
+
+      const response =
+        await fetch(
+          url,
+          {
+
+            ...options,
+
+            headers
+
+          }
+        );
+
+
+      const data =
+        await response
+          .json()
+          .catch(
+            () => ({})
+          );
+
+
+      if(
+        response.status ===
+          401 ||
+        response.status ===
+          403
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.data?.message ||
+          "Your session has expired. Please log in again."
+        );
+
+      }
+
+
+      if(
+        !response.ok
+      ){
+
+        throw new Error(
+          data?.message ||
+          data?.data?.message ||
+          "Unable to load manual funding information."
+        );
+
+      }
+
+
+      return data;
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * LOAD MANUAL FUNDING
+     * ----------------------------------------------------------
+     */
+    async function loadManualFunding(){
+
+      const accountGrid =
+        document.getElementById(
+          "accountGrid"
+        );
+
+
+      const contactList =
+        document.getElementById(
+          "contactList"
+        );
+
+
+      const pageError =
+        document.getElementById(
+          "pageError"
+        );
+
+
+      try{
+
+        pageError.classList.add(
+          "hidden"
+        );
+
+
+        accountGrid.innerHTML = `
+
+          <div
+            class="loading-state"
+            style="grid-column:1/-1;"
+          >
+
+            <span class="spinner"></span>
+
+            Loading payment accounts...
+
+          </div>
+
+        `;
+
+
+        contactList.innerHTML = `
+
+          <div class="loading-state">
+
+            <span class="spinner"></span>
+
+            Loading contact options...
+
+          </div>
+
+        `;
+
+
+        /*
+         * AUTHENTICATED REQUEST
+         */
+        const response =
+          await authenticatedFetch(
+            MANUAL_FUNDING_URL
+          );
+
+
+        accounts =
+          extractAccounts(
+            response
+          );
+
+
+        contacts =
+          extractContacts(
+            response
+          );
+
+
+        /*
+         * Backend should already return only active
+         * records. This additional filter keeps the
+         * user page defensive.
+         */
+        accounts =
+          accounts.filter(
+            account =>
+              isActiveAccount(
+                account
+              )
+          );
+
+
+        contacts =
+          contacts.filter(
+            contact =>
+              contact?.is_active !== false
+          );
+
+
+        /*
+         * ONLY WHATSAPP AND TELEGRAM ARE ALLOWED
+         *
+         * Any accidental third contact type returned
+         * by the backend will not be displayed.
+         */
+        contacts =
+          contacts.filter(
+            contact => {
+
+              const type =
+                cleanString(
+                  contact?.type
+                ).toLowerCase();
+
+
+              return (
+                type === "whatsapp" ||
+                type === "telegram"
+              );
+
+            }
+          );
+
+
+        /*
+         * Preserve existing selection when possible.
+         */
+        const selectionStillExists =
+          selectedAccountId &&
+          accounts.some(
+            account =>
+              String(
+                account.id
+              ) ===
+              String(
+                selectedAccountId
+              )
+          );
+
+
+        if(
+          !selectionStillExists
+        ){
+
+          selectedAccountId =
+            accounts.length
+              ? accounts[0].id
+              : null;
+
+        }
+
+
+        renderAccounts();
+
+        renderContacts();
+
+
+      }catch(error){
+
+        console.error(
+          "MANUAL FUNDING LOAD ERROR:",
+          error
+        );
+
+
+        accounts = [];
+
+        contacts = [];
+
+
+        accountGrid.innerHTML = `
+
+          <div
+            class="no-contact"
+            style="grid-column:1/-1;"
+          >
+
+            Unable to load payment accounts.
+
+          </div>
+
+        `;
+
+
+        contactList.innerHTML = `
+
+          <div class="no-contact">
+
+            Contact options could not be loaded.
+
+            Please try again later.
+
+          </div>
+
+        `;
+
+
+        pageError.textContent =
+          error?.message ||
+          "Unable to load manual funding information.";
+
+
+        pageError.classList.remove(
+          "hidden"
+        );
+
+      }
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * RENDER ACCOUNT GRID
+     * ----------------------------------------------------------
+     */
+    function renderAccounts(){
+
+      const grid =
+        document.getElementById(
+          "accountGrid"
+        );
+
+
+      if(!accounts.length){
+
+        grid.innerHTML = `
+
+          <div
+            class="no-contact"
+            style="grid-column:1/-1;"
+          >
+
+            No payment account is currently available.
+
+            Please check again later.
+
+          </div>
+
+        `;
+
+
+        document.getElementById(
+          "accountDetailCard"
+        ).classList.add(
+          "hidden"
+        );
+
+
+        return;
+
+      }
+
+
+      grid.innerHTML =
+        accounts
+          .map(
+            account => {
+
+              const selected =
+                String(
+                  account.id
+                ) ===
+                String(
+                  selectedAccountId
+                );
+
+
+              const bank =
+                cleanString(
+                  account.bank_name
+                ) ||
+                "Payment Account";
+
+
+              const logo =
+                cleanString(
+                  account.logo_url
+                );
+
+
+              return `
+
+                <button
+                  type="button"
+                  class="account-card ${
+                    selected
+                      ? "selected"
+                      : ""
+                  }"
+                  data-select-account="${escapeHtml(
+                    account.id
+                  )}"
+                  aria-pressed="${
+                    selected
+                      ? "true"
+                      : "false"
+                  }"
+                >
+
+                  <div
+                    class="account-logo-wrap"
+                  >
+
+                    ${
+                      logo
+
+                        ? `
+
+                          <img
+                            class="account-logo"
+                            src="${escapeHtml(
+                              logo
+                            )}"
+                            alt="${escapeHtml(
+                              bank
+                            )} logo"
+                            onerror="
+                              this.style.display='none';
+                              this.nextElementSibling.style.display='grid';
+                            "
+                          >
+
+                          <div
+                            class="account-fallback"
+                            style="display:none;"
+                          >
+                            ${escapeHtml(
+                              firstLetter(
+                                bank
+                              )
+                            )}
+                          </div>
+
+                        `
+
+                        : `
+
+                          <div
+                            class="account-fallback"
+                          >
+                            ${escapeHtml(
+                              firstLetter(
+                                bank
+                              )
+                            )}
+                          </div>
+
+                        `
+
+                    }
+
+                  </div>
+
+
+                  <div class="account-name">
+
+                    ${escapeHtml(
+                      bank
+                    )}
+
+                  </div>
+
+
+                  <div class="account-status">
+
+                    <span class="status-dot"></span>
+
+                    Active
+
+                  </div>
+
+                </button>
+
+              `;
+
+            }
+          )
+          .join("");
+
+
+      renderSelectedAccount();
+
+    }
+    /*
+     * ----------------------------------------------------------
+     * SELECTED ACCOUNT
+     * ----------------------------------------------------------
+     */
+    function getSelectedAccount(){
+
+      return accounts.find(
+        account =>
+          String(
+            account.id
+          ) ===
+          String(
+            selectedAccountId
+          )
+      ) || null;
+
+    }
+
+
+    function renderSelectedAccount(){
+
+      const account =
+        getSelectedAccount();
+
+
+      const detailCard =
+        document.getElementById(
+          "accountDetailCard"
+        );
+
+
+      if(!account){
+
+        detailCard.classList.add(
+          "hidden"
+        );
+
+        return;
+
+      }
+
+
+      const bank =
+        cleanString(
+          account.bank_name
+        ) ||
+        "Payment Account";
+
+
+      document.getElementById(
+        "detailHeading"
+      ).textContent =
+        `${bank} Account Details`;
+
+
+      document.getElementById(
+        "detailAccountName"
+      ).textContent =
+        cleanString(
+          account.account_name
+        ) ||
+        "—";
+
+
+      document.getElementById(
+        "detailBankName"
+      ).textContent =
+        bank;
+
+
+      document.getElementById(
+        "detailAccountNumber"
+      ).textContent =
+        cleanString(
+          account.account_number
+        ) ||
+        "—";
+
+
+      const copyButton =
+        document.getElementById(
+          "copyAccountButton"
+        );
+
+
+      copyButton.disabled =
+        !cleanString(
+          account.account_number
+        );
+
+
+      copyButton.classList.remove(
+        "copied"
+      );
+
+
+      document.getElementById(
+        "copyAccountText"
+      ).textContent =
+        "Copy";
+
+
+      detailCard.classList.remove(
+        "hidden"
+      );
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT CONFIGURATION
+     * ----------------------------------------------------------
+     *
+     * The icon comes from the TWO entries in socialMedia.
+     */
+    function getSocialConfig(
+      type
+    ){
+
+      const normalized =
+        cleanString(
+          type
+        ).toLowerCase();
+
+
+      return (
+        socialMedia.find(
+          item =>
+            item.type ===
+            normalized
+        ) || null
+      );
+
+    }
+
+
+    function getContactClass(
+      type
+    ){
+
+      return (
+        cleanString(
+          type
+        ).toLowerCase() ===
+        "telegram"
+      )
+        ? "telegram"
+        : "whatsapp";
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT ICON
+     * ----------------------------------------------------------
+     */
+    function renderContactIcon(
+      type
+    ){
+
+      const config =
+        getSocialConfig(
+          type
+        );
+
+
+      if(
+        config &&
+        config.icon &&
+        !config.icon.startsWith(
+          "PASTE_YOUR_"
+        )
+      ){
+
+        return `
+
+          <img
+            src="${escapeHtml(
+              config.icon
+            )}"
+            alt="${escapeHtml(
+              config.label
+            )}"
+            onerror="
+              this.style.display='none';
+              this.nextElementSibling.style.display='block';
+            "
+          >
+
+          <span
+            class="contact-icon-fallback"
+            style="display:none;"
+          >
+            ${escapeHtml(
+              firstLetter(
+                config.label
+              )
+            )}
+          </span>
+
+        `;
+
+      }
+
+
+      const label =
+        config?.label ||
+        type;
+
+
+      return `
+
+        <span
+          class="contact-icon-fallback"
+        >
+          ${escapeHtml(
+            firstLetter(
+              label
+            )
+          )}
+        </span>
+
+      `;
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT DISPLAY URL
+     * ----------------------------------------------------------
+     */
+    function displayContactUrl(
+      value
+    ){
+
+      const url =
+        cleanString(
+          value
+        );
+
+
+      if(!url){
+
+        return "";
+
+      }
+
+
+      try{
+
+        const parsed =
+          new URL(
+            url
+          );
+
+
+        let display =
+          parsed.hostname;
+
+
+        if(
+          parsed.pathname &&
+          parsed.pathname !==
+            "/"
+        ){
+
+          display +=
+            parsed.pathname;
+
+        }
+
+
+        return display;
+
+      }catch(_){
+
+        return url;
+
+      }
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * FUNDING AMOUNT
+     * ----------------------------------------------------------
+     */
+    function getFundingAmount(){
+
+      const value =
+        Number(
+          document.getElementById(
+            "amountInput"
+          ).value
+        );
+
+
+      if(
+        !Number.isFinite(
+          value
+        ) ||
+        value <= 0
+      ){
+
+        return null;
+
+      }
+
+
+      return value;
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT MESSAGE
+     * ----------------------------------------------------------
+     */
+    function buildContactMessage(){
+
+      const account =
+        getSelectedAccount();
+
+
+      const amount =
+        getFundingAmount();
+
+
+      const amountText =
+        amount === null
+
+          ? "Not entered"
+
+          : `₦${amount.toLocaleString(
+              "en-NG",
+              {
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+              }
+            )}`;
+
+
+      return [
+
+        "Hello FunSub Admin,",
+
+        "",
+
+        "I have made a manual wallet funding transfer.",
+
+        `Account: ${
+          cleanString(
+            account?.bank_name
+          ) ||
+          "Not selected"
+        }`,
+
+        `Account Number: ${
+          cleanString(
+            account?.account_number
+          ) ||
+          "Not available"
+        }`,
+
+        `Amount: ${
+          amountText
+        }`,
+
+        "",
+
+        "I will send my payment receipt and my account email/phone for verification.",
+
+        "",
+
+        "Thank you."
+
+      ].join(
+        "\n"
+      );
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT URL
+     * ----------------------------------------------------------
+     */
+    function buildContactUrl(
+      contact
+    ){
+
+      const original =
+        cleanString(
+          contact?.url
+        );
+
+
+      if(!original){
+
+        return "#";
+
+      }
+
+
+      const type =
+        cleanString(
+          contact?.type
+        ).toLowerCase();
+
+
+      /*
+       * WhatsApp and Telegram receive the prepared
+       * funding message.
+       */
+      if(
+        type === "whatsapp" ||
+        type === "telegram"
+      ){
+
+        try{
+
+          const url =
+            new URL(
+              original
+            );
+
+
+          url.searchParams.set(
+            "text",
+            buildContactMessage()
+          );
+
+
+          return url.toString();
+
+        }catch(_){
+
+          return original;
+
+        }
+
+      }
+
+
+      return original;
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * RENDER CONTACT LINKS
+     * ----------------------------------------------------------
+     */
+    function renderContacts(){
+
+      const list =
+        document.getElementById(
+          "contactList"
+        );
+
+
+      if(!contacts.length){
+
+        list.innerHTML = `
+
+          <div class="no-contact">
+
+            The administrator has not configured WhatsApp or Telegram yet.
+
+            Please check again later.
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      list.innerHTML =
+        contacts
+          .map(
+            contact => {
+
+              const type =
+                cleanString(
+                  contact?.type
+                ).toLowerCase();
+
+
+              /*
+               * Only these two are accepted.
+               */
+              if(
+                type !== "whatsapp" &&
+                type !== "telegram"
+              ){
+
+                return "";
+
+              }
+
+
+              const social =
+                getSocialConfig(
+                  type
+                );
+
+
+              const label =
+                social?.label ||
+                (
+                  type === "whatsapp"
+                    ? "WhatsApp"
+                    : "Telegram"
+                );
+
+
+              const href =
+                buildContactUrl(
+                  contact
+                );
+
+
+              const displayUrl =
+                displayContactUrl(
+                  contact?.url
+                );
+
+
+              return `
+
+                <a
+                  class="contact-button ${getContactClass(
+                    type
+                  )}"
+                  href="${escapeHtml(
+                    href
+                  )}"
+                  ${
+                    href !== "#"
+                      ? `
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      `
+                      : ""
+                  }
+                  data-contact-link="true"
+                  data-contact-type="${escapeHtml(
+                    type
+                  )}"
+                >
+
+                  <span
+                    class="contact-icon"
+                    aria-hidden="true"
+                  >
+
+                    ${renderContactIcon(
+                      type
+                    )}
+
+                  </span>
+
+
+                  <span class="contact-content">
+
+                    <span class="contact-main">
+                      ${escapeHtml(
+                        label
+                      )}
+                    </span>
+
+
+                    <span class="contact-sub">
+                      Send payment details & receipt
+                    </span>
+
+                  </span>
+
+
+                  <span
+                    class="contact-arrow"
+                    aria-hidden="true"
+                  >
+                    ›
+                  </span>
+
+                </a>
+
+              `;
+
+            }
+          )
+          .join("");
+
+    }
+
+
+    /*
+     * ----------------------------------------------------------
+     * COPY ACCOUNT NUMBER
+     * ----------------------------------------------------------
+     */
+    async function copyAccountNumber(){
+
+      const account =
+        getSelectedAccount();
+
+
+      const accountNumber =
+        cleanString(
+          account?.account_number
+        );
+
+
+      if(!accountNumber){
+
+        return;
+
+      }
+
+
+      const button =
+        document.getElementById(
+          "copyAccountButton"
+        );
+
+
+      const text =
+        document.getElementById(
+          "copyAccountText"
+        );
+
+
+      try{
+
+        if(
+          navigator.clipboard &&
+          window.isSecureContext
+        ){
+
+          await navigator.clipboard.writeText(
+            accountNumber
+          );
+
+        }else{
+
+          const temporary =
+            document.createElement(
+              "textarea"
+            );
+
+
+          temporary.value =
+            accountNumber;
+
+
+          temporary.style.position =
+            "fixed";
+
+
+          temporary.style.left =
+            "-99999px";
+
+
+          temporary.style.opacity =
+            "0";
+
+
+          document.body.appendChild(
+            temporary
+          );
+
+
+          temporary.focus();
+
+          temporary.select();
+
+
+          document.execCommand(
+            "copy"
+          );
+
+
+          temporary.remove();
+
+        }
+
+
+        button.classList.add(
+          "copied"
+        );
+
+
+        text.textContent =
+          "Copied";
+
+
+        setTimeout(
+          () => {
+
+            button.classList.remove(
+              "copied"
+            );
+
+
+            text.textContent =
+              "Copy";
+
+          },
+          1800
+        );
+
+
+      }catch(error){
+
+        console.error(
+          "ACCOUNT COPY ERROR:",
+          error
+        );
+
+
+        text.textContent =
+          "Failed";
+
+
+        setTimeout(
+          () => {
+
+            text.textContent =
+              "Copy";
+
+          },
+          1800
+        );
+
+      }
+
+    }
+    /*
+     * ----------------------------------------------------------
+     * ACCOUNT SELECTION
+     * ----------------------------------------------------------
+     */
+    document.addEventListener(
+      "click",
+      event => {
+
+        const accountCard =
+          event.target.closest(
+            "[data-select-account]"
+          );
+
+
+        if(!accountCard){
+
+          return;
+
+        }
+
+
+        event.preventDefault();
+
+
+        const accountId =
+          accountCard.dataset.selectAccount;
+
+
+        const exists =
+          accounts.some(
+            account =>
+              String(
+                account.id
+              ) ===
+              String(
+                accountId
+              )
+          );
+
+
+        if(!exists){
+
+          return;
+
+        }
+
+
+        selectedAccountId =
+          accountId;
+
+
+        renderAccounts();
+
+
+        /*
+         * Rebuild WhatsApp/Telegram prepared links
+         * because the selected account may have changed.
+         */
+        renderContacts();
+
+      }
+    );
+
+
+    /*
+     * ----------------------------------------------------------
+     * COPY ACCOUNT NUMBER
+     * ----------------------------------------------------------
+     */
+    document.getElementById(
+      "copyAccountButton"
+    ).addEventListener(
+      "click",
+      copyAccountNumber
+    );
+
+
+    /*
+     * ----------------------------------------------------------
+     * AMOUNT CHANGES
+     * ----------------------------------------------------------
+     *
+     * Rebuild the contact links so the amount included
+     * in the WhatsApp / Telegram message is always current.
+     */
+    document.getElementById(
+      "amountInput"
+    ).addEventListener(
+      "input",
+      event => {
+
+        const value =
+          Number(
+            event.target.value
+          );
+
+
+        if(
+          Number.isFinite(
+            value
+          ) &&
+          value < 0
+        ){
+
+          event.target.value =
+            "";
+
+        }
+
+
+        renderContacts();
+
+      }
+    );
+
+
+    /*
+     * ----------------------------------------------------------
+     * CONTACT VALIDATION
+     * ----------------------------------------------------------
+     */
+    document.addEventListener(
+      "click",
+      event => {
+
+        const contact =
+          event.target.closest(
+            "[data-contact-link]"
+          );
+
+
+        if(!contact){
+
+          return;
+
+        }
+
+
+        const account =
+          getSelectedAccount();
+
+
+        if(!account){
+
+          event.preventDefault();
+
+
+          alert(
+            "Please select a payment account first."
+          );
+
+
+          return;
+
+        }
+
+
+        const amount =
+          getFundingAmount();
+
+
+        if(amount === null){
+
+          event.preventDefault();
+
+
+          alert(
+            "Please enter the amount you transferred first."
+          );
+
+
+          return;
+
+        }
+
+
+        const href =
+          contact.getAttribute(
+            "href"
+          );
+
+
+        if(
+          !href ||
+          href === "#"
+        ){
+
+          event.preventDefault();
+
+
+          alert(
+            "This contact option is not configured correctly."
+          );
+
+        }
+
+      }
+    );
+
+
+    /*
+     * ----------------------------------------------------------
+     * REFRESH WHEN PAGE RETURNS TO FOREGROUND
+     * ----------------------------------------------------------
+     */
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+
+        if(
+          !document.hidden
+        ){
+
+          loadManualFunding();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      event => {
+
+        if(
+          event.persisted
+        ){
+
+          loadManualFunding();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * ----------------------------------------------------------
+     * INITIAL LOAD
+     * ----------------------------------------------------------
+     */
+    loadManualFunding();
+
+  </script>
+
+</body>
+
+</html>
