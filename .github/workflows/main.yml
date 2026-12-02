@@ -1,5 +1,4 @@
-
-name: Apply FunSub Wallet Funding Patch
+name: Apply FunSub Flutterwave Funding Update
 
 on:
   workflow_dispatch:
@@ -8,250 +7,116 @@ permissions:
   contents: write
 
 jobs:
-  apply-wallet-funding-patch:
+  apply-flutterwave-update:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. CHECKOUT REPOSITORY
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. FIND AND VALIDATE PATCH ZIP
-      - name: Find and validate wallet-funding-only ZIP
-        id: zip
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          echo "======================================"
-          echo "FUNSUB WALLET-FUNDING PATCH VALIDATION"
-          echo "======================================"
-
-          ZIP_FILE=""
-
-          mapfile -d '' CANDIDATES < <(
-            find . -maxdepth 1 -type f \
-              -iname 'FUNSUB-wallet-funding-only-patch*.zip' \
-              -print0 | sort -z
-          )
-
-          if [ "${#CANDIDATES[@]}" -eq 0 ]; then
-            echo "ERROR: Wallet-funding patch ZIP not found."
-            echo "Upload FUNSUB-wallet-funding-only-patch.zip to repository root."
-            echo ""
-            echo "Available ZIP files:"
-            find . -maxdepth 1 -type f -iname '*.zip' -print || true
-            exit 1
-          fi
-
-          EXPECTED_FILES=(
-            "Backend/server.js"
-            "Backend/.env.example"
-            "Backend/services/walletFunding.js"
-            "Backend/tests/walletFunding.test.js"
-            "onlinefund.html"
-            "fund.html"
-            "FUNSUB-WALLET-FUNDING-FIX-README.txt"
-          )
-
-          for candidate in "${CANDIDATES[@]}"; do
-            echo ""
-            echo "Checking: $candidate"
-
-            if ! unzip -tq "$candidate"; then
-              echo "Invalid ZIP: $candidate"
-              continue
-            fi
-
-            mapfile -t ENTRIES < <(unzip -Z1 "$candidate")
-
-            if [ "${#ENTRIES[@]}" -ne "${#EXPECTED_FILES[@]}" ]; then
-              echo "Wrong number of files in $candidate."
-              continue
-            fi
-
-            MATCH=true
-
-            for expected in "${EXPECTED_FILES[@]}"; do
-              if ! printf '%s\n' "${ENTRIES[@]}" | grep -Fxq "$expected"; then
-                echo "Missing required file: $expected"
-                MATCH=false
-                break
-              fi
-            done
-
-            if [ "$MATCH" = true ]; then
-              ZIP_FILE="$candidate"
-              break
-            fi
-          done
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: No valid wallet-funding-only patch ZIP found."
-            echo "The full-project ZIP is not accepted by this workflow."
-            exit 1
-          fi
-
-          echo ""
-          echo "Selected patch: $ZIP_FILE"
-          echo "Size: $(stat -c%s "$ZIP_FILE") bytes"
-          echo "SHA-256: $(sha256sum "$ZIP_FILE" | awk '{print $1}')"
-
-          echo "zip_file=$ZIP_FILE" >> "$GITHUB_OUTPUT"
-
-      # 3. EXTRACT ONLY THE WALLET-FUNDING FILES
-      - name: Apply wallet-funding patch
-        env:
-          ZIP_FILE: ${{ steps.zip.outputs.zip_file }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          TEMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TEMP_DIR"' EXIT
-
-          unzip -q "$ZIP_FILE" -d "$TEMP_DIR"
-
-          PATCH_FILES=(
-            "Backend/server.js"
-            "Backend/.env.example"
-            "Backend/services/walletFunding.js"
-            "Backend/tests/walletFunding.test.js"
-            "onlinefund.html"
-            "fund.html"
-            "FUNSUB-WALLET-FUNDING-FIX-README.txt"
-          )
-
-          echo "Applying wallet-funding patch files..."
-
-          for file in "${PATCH_FILES[@]}"; do
-
-            if [ ! -f "$TEMP_DIR/$file" ]; then
-              echo "ERROR: Missing patch file: $file"
-              exit 1
-            fi
-
-            mkdir -p "$(dirname "$file")"
-
-            cp "$TEMP_DIR/$file" "$file"
-
-            echo "Applied: $file"
-          done
-
-          echo ""
-          echo "Wallet-funding files applied successfully."
-          echo "Other project files were not extracted or overwritten."
-
-      # 4. UPDATE FRONTEND CACHE VERSION
-      - name: Update funding page cache versions
+      - name: Validate and apply Flutterwave files
         shell: bash
         env:
           CACHE_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
 
-          node <<'NODE'
+          ZIP_FILE="FUNSUB-Flutterwave-onlinefund-update.zip"
+
+          echo "======================================"
+          echo "FUNSUB FLUTTERWAVE UPDATE"
+          echo "======================================"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: $ZIP_FILE not found in repository root."
+            exit 1
+          fi
+
+          echo "Checking ZIP integrity..."
+          unzip -tq "$ZIP_FILE"
+
+          mapfile -t ZIP_ENTRIES < <(
+            unzip -Z1 "$ZIP_FILE" | sort
+          )
+
+          EXPECTED_ENTRIES="$(printf '%s\n' \
+            "Backend/server.js" \
+            "onlinefund.html" | sort)"
+
+          ACTUAL_ENTRIES="$(printf '%s\n' "${ZIP_ENTRIES[@]}")"
+
+          if [ "$ACTUAL_ENTRIES" != "$EXPECTED_ENTRIES" ]; then
+            echo "ERROR: ZIP does not contain the expected two files."
+            printf '%s\n' "${ZIP_ENTRIES[@]}"
+            exit 1
+          fi
+
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+
+          unzip -q "$ZIP_FILE" -d "$TEMP_DIR"
+
+          test -s "$TEMP_DIR/Backend/server.js"
+          test -s "$TEMP_DIR/onlinefund.html"
+
+          echo "Checking backend JavaScript..."
+          node --check "$TEMP_DIR/Backend/server.js"
+
+          echo "Checking frontend JavaScript..."
+          node - "$TEMP_DIR/onlinefund.html" "$CACHE_VERSION" <<'NODE'
           const fs = require("fs");
+          const vm = require("vm");
 
-          const version = String(
-            process.env.CACHE_VERSION || ""
-          ).trim();
+          const file = process.argv[2];
+          const version = process.argv[3];
 
-          if (!version) {
-            throw new Error("Missing cache version.");
-          }
+          let html = fs.readFileSync(file, "utf8");
 
-          const files = [
-            "onlinefund.html",
-            "fund.html"
+          const scripts = [
+            ...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)
           ];
 
-          for (const file of files) {
-            if (!fs.existsSync(file)) {
-              throw new Error(`Missing file: ${file}`);
-            }
-
-            const original = fs.readFileSync(file, "utf8");
-
-            const updated = original.replace(
-              /api-config\.js(?:\?v=[^"' >]*)?/g,
-              `api-config.js?v=${version}`
-            );
-
-            if (
-              updated === original &&
-              !original.includes(`api-config.js?v=${version}`)
-            ) {
-              throw new Error(
-                `Could not update API cache version in ${file}`
-              );
-            }
-
-            fs.writeFileSync(file, updated, "utf8");
-
-            console.log(`Updated cache version: ${file}`);
+          if (!scripts.length) {
+            throw new Error("No inline JavaScript found in onlinefund.html");
           }
+
+          scripts.forEach((match, index) => {
+            new vm.Script(match[1], {
+              filename: `onlinefund-inline-${index}.js`
+            });
+          });
+
+          html = html.replace(
+            /api-config\.js(?:\?v=[^"' >]*)?/g,
+            `api-config.js?v=${version}`
+          );
+
+          fs.writeFileSync(file, html, "utf8");
+
+          console.log("Frontend JavaScript and cache version verified.");
           NODE
 
-      # 5. VERIFY BACKEND FILES AND RUN TESTS
-      - name: Verify wallet-funding patch
-        shell: bash
-        run: |
-          set -euo pipefail
+          echo "Applying the two files..."
 
-          echo "======================================"
-          echo "WALLET-FUNDING VERIFICATION"
-          echo "======================================"
+          mkdir -p Backend
 
-          test -s Backend/server.js
-          test -s Backend/.env.example
-          test -s Backend/services/walletFunding.js
-          test -s Backend/tests/walletFunding.test.js
-          test -s onlinefund.html
-          test -s fund.html
-
-          echo "Checking JavaScript syntax..."
-
-          node --check Backend/server.js
-          node --check Backend/services/walletFunding.js
-          node --check Backend/tests/walletFunding.test.js
-
-          echo ""
-          echo "Running wallet-funding tests..."
-
-          node --test Backend/tests/walletFunding.test.js
-
-          echo ""
-          echo "Wallet-funding verification successful."
-
-      # 6. CHECK PATCH CHANGES
-      - name: Check Git changes
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          git diff --check
-
-          echo "Changed files:"
-          git status --short
-
-      # 7. REMOVE UPLOADED PATCH ZIP
-      - name: Remove uploaded patch archive
-        env:
-          ZIP_FILE: ${{ steps.zip.outputs.zip_file }}
-        shell: bash
-        run: |
-          set -euo pipefail
+          cp "$TEMP_DIR/Backend/server.js" Backend/server.js
+          cp "$TEMP_DIR/onlinefund.html" onlinefund.html
 
           rm -f "$ZIP_FILE"
 
-          echo "Patch ZIP removed after successful application."
+          node --check Backend/server.js
+          git diff --check
 
-      # 8. COMMIT CHANGES TO GITHUB
-      - name: Commit wallet-funding patch
+          echo ""
+          echo "Flutterwave update applied successfully."
+
+          git status --short
+
+      - name: Commit updated files
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Apply FunSub wallet funding fix"
+          commit_message: "Fix FunSub Flutterwave wallet funding"
           commit_user_name: github-actions[bot]
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
           
