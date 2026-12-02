@@ -20,10 +20,6 @@ const { createMySubWalletGateway } = require("./services/mySubWalletGateway");
 const { createVtuProviderManager } = require("./services/vtuProviderManager");
 const { createProviderDebugLogger, redactText } = require("./services/providerDebugLogger");
 const { extractProviderArray } = require("./services/providerResponseParser");
-const {
-  buildWalletFundingQuote,
-  validateFlutterwaveFundingTransaction
-} = require('./services/walletFunding');
 const { loadDataPlansForProvider } = require("./services/dataPlanProviderRouter");
 const createReferralModule =
   require("./fera");
@@ -571,15 +567,17 @@ async function uploadKycSelfie(
   );
 }
 async function timeoutStaleFundingIntents() {
+  const expirySeconds = flutterwaveFundingExpirySeconds();
   try {
     const result = await pool.query(
       `
       SELECT id, user_id, tx_ref, amount, status, meta, created_at
       FROM payment_intents
       WHERE status IN ('initiated', 'pending', 'processing')
-        AND created_at < NOW() - INTERVAL '1 hour'
+        AND created_at <= NOW() - make_interval(secs => $1::double precision)
       ORDER BY created_at ASC
-      `
+      `,
+      [expirySeconds]
     );
 
     if (!result.rows.length) return;
@@ -626,7 +624,7 @@ async function timeoutStaleFundingIntents() {
               )
           WHERE id = $1
           `,
-          [current.id, 'Funding timeout after 1 hour']
+          [current.id, `Funding timeout after ${expirySeconds} seconds`]
         );
 
         await client.query(
@@ -670,7 +668,7 @@ setInterval(() => {
   timeoutStaleFundingIntents().catch((err) => {
     console.error('INTERVAL FUNDING TIMEOUT ERROR:', err?.message || err);
   });
-}, 5 * 60 * 1000);
+}, 30 * 1000);
 
 function buildCloudinarySignature(
   params,
@@ -962,6 +960,112 @@ function getDefaultMarkupPercent(serviceType) {
   return Number.isFinite(SERVICE_MARKUP_DEFAULTS[key]) ? SERVICE_MARKUP_DEFAULTS[key] : DEFAULT_MARKUP_PERCENT;
 }
 
+function flutterwaveFundingExpirySeconds() {
+  const configured = Number(FLW_VA_EXPIRY);
+  return Number.isFinite(configured) && configured > 0
+    ? Math.floor(configured)
+    : 3600;
+}
+
+function roundFundingMoney(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.round((number + Number.EPSILON) * 100) / 100;
+}
+
+function calculateFlutterwaveFundingAmounts(requestedAmount) {
+  const requested = roundFundingMoney(requestedAmount);
+  const feePercent = Math.max(0, Number(FLW_WALLET_FEE_PERCENT) || 0);
+  const feeAmount = roundFundingMoney((requested * feePercent) / 100);
+  const payableAmount = roundFundingMoney(requested + feeAmount);
+
+  return {
+    requestedAmount: requested,
+    feePercent: roundFundingMoney(feePercent),
+    feeAmount,
+    payableAmount
+  };
+}
+
+function getFundingIntentMeta(intent) {
+  return normalizeMeta(intent?.meta);
+}
+
+function buildFundingSessionPayload(intent, existing = false) {
+  const meta = getFundingIntentMeta(intent);
+  const virtualAccount = meta.virtualAccount || meta.virtual_account || {};
+  const account = virtualAccount.data || virtualAccount;
+  const expirySeconds = flutterwaveFundingExpirySeconds();
+  const createdAtMs = new Date(intent.created_at).getTime();
+  const expiresAt = meta.expires_at || new Date(
+    (Number.isFinite(createdAtMs) ? createdAtMs : Date.now()) + expirySeconds * 1000
+  ).toISOString();
+
+  return {
+    reference: intent.tx_ref,
+    amount: roundFundingMoney(meta.requested_amount),
+    requested_amount: roundFundingMoney(meta.requested_amount),
+    fee_percent: roundFundingMoney(meta.fee_percent),
+    fee_amount: roundFundingMoney(meta.fee_amount),
+    payable_amount: roundFundingMoney(meta.payable_amount || intent.amount),
+    account_number: account.account_number || account.accountNumber || null,
+    bank_name: account.bank_name || account.bankName || null,
+    account_name: account.account_name || account.accountName || meta.account_name || null,
+    expiry_date: account.expiry_date || meta.expiry_date || expiresAt,
+    expires_at: expiresAt,
+    account_type: meta.accountType || 'dynamic',
+    status: intent.status,
+    existing
+  };
+}
+
+async function expireUserFundingIntents(client, userId, expirySeconds) {
+  const expired = await client.query(
+    `UPDATE payment_intents
+     SET status = 'funding timeout',
+         updated_at = NOW(),
+         meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object(
+           'timeout_reason', 'Funding timeout after ' || $2::text || ' seconds',
+           'expired_at', NOW()
+         )
+     WHERE user_id = $1
+       AND provider = 'flutterwave'
+       AND status IN ('initiated', 'pending', 'processing')
+       AND created_at <= NOW() - make_interval(secs => $2::double precision)
+     RETURNING tx_ref`,
+    [userId, expirySeconds]
+  );
+
+  const references = expired.rows.map((row) => row.tx_ref).filter(Boolean);
+  if (references.length) {
+    await client.query(
+      `UPDATE transactions
+       SET status = 'funding timeout',
+           description = 'Funding timeout',
+           updated_at = NOW()
+       WHERE user_id = $1
+         AND reference = ANY($2::text[])
+         AND status IN ('initiated', 'pending', 'processing')`,
+      [userId, references]
+    );
+  }
+
+  return references;
+}
+
+function applyWalletFundingFee(grossAmount) {
+  const gross = toNumber(grossAmount, 0);
+  const feePercent = FLW_WALLET_FEE_PERCENT;
+  const feeAmount = (gross * feePercent) / 100;
+  const netAmount = gross - feeAmount;
+
+  return {
+    grossAmount: Number(gross.toFixed(2)),
+    feePercent: Number(feePercent.toFixed(2)),
+    feeAmount: Number(feeAmount.toFixed(2)),
+    netAmount: Number(netAmount.toFixed(2))
+  };
+}
 function ensureHttpUrl(value, name) {
   if (!/^https?:\/\//i.test(value)) {
     throw new Error(`${name} is invalid: ${value}`);
@@ -3683,8 +3787,22 @@ function requireDebugAccess(req, res, next) {
   next();
 }
 
-async function processFundingSuccess({ reference, flutterwaveData = {}, rawWebhook = null }) {
+async function applyWalletCreditWithFee(userId, grossAmount) {
+  const fee = applyWalletFundingFee(grossAmount);
+
+  await query(
+    `UPDATE wallets
+     SET balance = balance + $2, updated_at = NOW()
+     WHERE user_id = $1`,
+    [userId, Number(fee.netAmount).toFixed(2)]
+  );
+
+  return fee;
+}
+
+async function processFundingSuccess({ reference, amount, flutterwaveData = {}, rawWebhook = null }) {
   const client = await pool.connect();
+  let notification = null;
 
   try {
     await client.query('BEGIN');
@@ -3702,109 +3820,158 @@ async function processFundingSuccess({ reference, flutterwaveData = {}, rawWebho
       return { ok: false, reason: 'Payment intent not found' };
     }
 
-    if (String(intent.status).toLowerCase() === 'successful') {
+    const currentStatus = String(intent.status || '').toLowerCase();
+    if (currentStatus === 'successful') {
       await client.query('COMMIT');
       return { ok: true, alreadyProcessed: true };
     }
 
-    let intentMeta = {};
-    try {
-      intentMeta = typeof intent.meta === 'string'
-        ? JSON.parse(intent.meta)
-        : (intent.meta || {});
-    } catch {
-      intentMeta = {};
+    if (['failed', 'cancelled', 'canceled'].includes(currentStatus)) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'Funding intent is not payable' };
     }
 
-    const quote = {
-      requestedAmount: Number(intentMeta.requested_amount || intent.amount || 0),
-      payableAmount: Number(intentMeta.payable_amount || intent.amount || 0)
-    };
-    const validation = validateFlutterwaveFundingTransaction(
-      flutterwaveData,
-      reference,
-      quote
+    const intentMeta = getFundingIntentMeta(intent);
+    const requestedAmount = roundFundingMoney(intentMeta.requested_amount);
+    const payableAmount = roundFundingMoney(intentMeta.payable_amount || intent.amount);
+    const providerAmount = roundFundingMoney(flutterwaveData.amount);
+    const chargedAmount = roundFundingMoney(
+      flutterwaveData.charged_amount !== undefined && flutterwaveData.charged_amount !== null
+        ? flutterwaveData.charged_amount
+        : (amount !== undefined && amount !== null ? amount : flutterwaveData.amount)
     );
+    const currency = String(flutterwaveData.currency || intent.currency || 'NGN').toUpperCase();
+    const providerStatus = normalizeStatusValue(flutterwaveData.status || '');
 
-    if (!validation.ok) {
+    if (!requestedAmount || requestedAmount <= 0 || !payableAmount || payableAmount <= 0) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'Funding intent amounts are invalid' };
+    }
+
+    const expectedBaseKobo = Math.round(requestedAmount * 100);
+    const expectedChargeKobo = Math.round(payableAmount * 100);
+    const actualBaseKobo = Math.round(providerAmount * 100);
+    const actualChargeKobo = Math.round(chargedAmount * 100);
+    const amountMatches = actualBaseKobo === expectedBaseKobo;
+    const chargeMatches = actualChargeKobo === expectedChargeKobo;
+    const currencyMatches = currency === 'NGN';
+    const statusMatches = SUCCESS_STATUSES.has(providerStatus) ||
+      providerStatus === 'successful' || providerStatus === 'completed';
+
+    const expiryAt = new Date(intent.created_at).getTime() + flutterwaveFundingExpirySeconds() * 1000;
+    const paymentAt = Date.parse(flutterwaveData.created_at || '');
+    const paymentWasBeforeExpiry = Number.isFinite(paymentAt) && paymentAt <= expiryAt;
+    const expiredBeforePayment = Date.now() > expiryAt && !paymentWasBeforeExpiry;
+    const paidAfterTimeout = currentStatus === 'funding timeout' && !paymentWasBeforeExpiry;
+
+    if (!statusMatches || !currencyMatches || !amountMatches || !chargeMatches || expiredBeforePayment || paidAfterTimeout) {
+      const reason = !statusMatches
+        ? 'provider_status_not_successful'
+        : !currencyMatches
+          ? 'currency_mismatch'
+          : (!amountMatches || !chargeMatches)
+            ? 'amount_mismatch'
+            : 'funding_account_expired';
       const failureMeta = {
         ...intentMeta,
-        funding_failure_reason: validation.reason,
-        expected_requested_amount: quote.requestedAmount,
-        expected_payable_amount: quote.payableAmount,
-        actual_amount: validation.actualAmount ?? Number(flutterwaveData.amount || 0),
-        actual_charged_amount: validation.actualChargedAmount ?? Number(
-          flutterwaveData.charged_amount ?? flutterwaveData.amount_charged ?? 0
-        ),
-        flutterwave_transaction_id: flutterwaveData.id || null,
+        verification: {
+          reason,
+          expectedAmount: requestedAmount,
+          actualAmount: providerAmount,
+          expectedChargedAmount: payableAmount,
+          actualChargedAmount: chargedAmount,
+          currency,
+          providerStatus,
+          flutterwaveTransactionId: flutterwaveData.id || null,
+          providerCreatedAt: flutterwaveData.created_at || null
+        },
         flutterwaveData,
         rawWebhook
       };
 
-      await client.query(
-        `UPDATE payment_intents
-         SET status = 'failed',
-             meta = $2,
-             updated_at = NOW()
-         WHERE tx_ref = $1`,
-        [reference, JSON.stringify(failureMeta)]
-      );
-      await client.query(
-        `UPDATE transactions
-         SET status = 'failed',
-             description = $2,
-             meta = $3,
-             updated_at = NOW()
-         WHERE reference = $1`,
-        [reference, 'Wallet funding payment did not match the required amount', JSON.stringify(failureMeta)]
-      );
+      if (reason === 'funding_account_expired') {
+        await client.query(
+          `UPDATE payment_intents
+           SET status = 'funding timeout', updated_at = NOW(), meta = $2
+           WHERE tx_ref = $1`,
+          [reference, JSON.stringify(failureMeta)]
+        );
+        await client.query(
+          `UPDATE transactions
+           SET status = 'funding timeout', description = 'Funding timeout', meta = $3, updated_at = NOW()
+           WHERE reference = $1 AND user_id = $2`,
+          [reference, intent.user_id, JSON.stringify(failureMeta)]
+        );
+      } else if (reason === 'amount_mismatch' || reason === 'currency_mismatch') {
+        // A rejected/underpaid attempt does not release the virtual account.
+        // The account remains reserved until a valid matching payment or its expiry.
+        await client.query(
+          `UPDATE payment_intents
+           SET updated_at = NOW(),
+               meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('last_payment_validation', $2::jsonb)
+           WHERE tx_ref = $1`,
+          [reference, JSON.stringify(failureMeta.verification)]
+        );
+        await client.query(
+          `UPDATE transactions
+           SET meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('last_payment_validation', $3::jsonb),
+               updated_at = NOW()
+           WHERE reference = $1 AND user_id = $2`,
+          [reference, intent.user_id, JSON.stringify(failureMeta.verification)]
+        );
+      }
 
       await client.query('COMMIT');
-      return { ok: false, reason: validation.reason };
+      return { ok: false, reason: reason.replaceAll('_', ' ') };
     }
 
-    const creditedAmount = validation.amount;
-    const chargedAmount = validation.chargedAmount;
-    const feeAmount = Number((chargedAmount - creditedAmount).toFixed(2));
-
-    // Atomic upsert ensures the wallet exists and the credit is committed with the intent.
+    // Ensure the wallet exists and update it in the same transaction as the payment intent.
     await client.query(
-      `INSERT INTO wallets (id, user_id, balance, currency, created_at, updated_at)
-       VALUES ($1, $2, $3, 'NGN', NOW(), NOW())
-       ON CONFLICT (user_id)
-       DO UPDATE SET
-         balance = wallets.balance + EXCLUDED.balance,
-         updated_at = NOW()`,
-      [uid('wal_'), intent.user_id, creditedAmount.toFixed(2)]
+      `INSERT INTO wallets (id, user_id, balance, currency)
+       VALUES ($1, $2, 0, 'NGN')
+       ON CONFLICT (user_id) DO NOTHING`,
+      [uid('wal_'), intent.user_id]
     );
+
+    const creditedAmount = requestedAmount;
+    const walletUpdate = await client.query(
+      `UPDATE wallets
+       SET balance = balance + $2,
+           updated_at = NOW()
+       WHERE user_id = $1`,
+      [intent.user_id, creditedAmount.toFixed(2)]
+    );
+    if (walletUpdate.rowCount !== 1) {
+      throw new Error('Wallet balance could not be updated');
+    }
 
     const successfulMeta = {
       ...intentMeta,
-      flutterwave_transaction_id: flutterwaveData.id || null,
       flutterwaveData,
       rawWebhook,
-      provider_amount: creditedAmount,
-      charged_amount: chargedAmount,
-      credited_amount: creditedAmount,
-      fee_amount: feeAmount,
-      payable_amount: quote.payableAmount
+      paidAmount: providerAmount,
+      chargedAmount,
+      creditedAmount,
+      feeAmount: roundFundingMoney(intentMeta.fee_amount),
+      payableAmount,
+      verifiedAt: new Date().toISOString()
     };
 
     await client.query(
       `UPDATE payment_intents
        SET status = 'successful',
            verified_at = NOW(),
-           meta = $2,
-           updated_at = NOW()
+           updated_at = NOW(),
+           meta = $2
        WHERE tx_ref = $1`,
       [reference, JSON.stringify(successfulMeta)]
     );
 
-    await client.query(
+    const transactionUpdate = await client.query(
       `UPDATE transactions
        SET status = 'success',
            amount = $2,
-           description = 'Wallet funding successful',
+           description = 'Wallet funded',
            meta = $3,
            updated_at = NOW()
        WHERE reference = $1
@@ -3812,21 +3979,27 @@ async function processFundingSuccess({ reference, flutterwaveData = {}, rawWebho
       [reference, creditedAmount.toFixed(2), JSON.stringify(successfulMeta), intent.user_id]
     );
 
-    await client.query(
-      `INSERT INTO notifications
-       (id, user_id, title, message, meta, is_read, is_system, created_at)
-       VALUES ($1, $2, $3, $4, $5, false, true, NOW())`,
-      [
-        uid('not_'),
-        intent.user_id,
-        'Wallet funded',
-        `₦${creditedAmount.toFixed(2)} has been added to your wallet`,
-        JSON.stringify({ reference, creditedAmount, chargedAmount, feeAmount })
-      ]
-    );
+    if (transactionUpdate.rowCount === 0) {
+      await client.query(
+        `INSERT INTO transactions
+         (id, user_id, type, category, amount, currency, status, reference, description, meta, created_at)
+         VALUES ($1, $2, 'funding', 'wallet', $3, 'NGN', 'success', $4, 'Wallet funded', $5, NOW())`,
+        [uid('tx_'), intent.user_id, creditedAmount.toFixed(2), reference, JSON.stringify(successfulMeta)]
+      );
+    }
 
     await client.query('COMMIT');
-    return { ok: true, creditedAmount, chargedAmount, payableAmount: quote.payableAmount };
+    notification = {
+      userId: intent.user_id,
+      creditedAmount,
+      reference,
+      providerAmount,
+      chargedAmount,
+      feeAmount: roundFundingMoney(intentMeta.fee_amount),
+      payableAmount
+    };
+
+    return { ok: true, creditedAmount, payableAmount, chargedAmount };
   } catch (err) {
     try {
       await client.query('ROLLBACK');
@@ -3834,6 +4007,22 @@ async function processFundingSuccess({ reference, flutterwaveData = {}, rawWebho
     throw err;
   } finally {
     client.release();
+    if (notification) {
+      addNotification(
+        notification.userId,
+        'Wallet funded',
+        `₦${notification.creditedAmount.toFixed(2)} has been added to your wallet`,
+        {
+          reference: notification.reference,
+          creditedAmount: notification.creditedAmount,
+          paidAmount: notification.providerAmount,
+          chargedAmount: notification.chargedAmount,
+          feeAmount: notification.feeAmount,
+          payableAmount: notification.payableAmount
+        },
+        true
+      ).catch((err) => console.error('FLUTTERWAVE FUNDING NOTIFICATION ERROR:', err?.message || err));
+    }
   }
 }
 
@@ -3957,6 +4146,19 @@ function getDefaultMarkupPercent(serviceType) {
   return Number.isFinite(SERVICE_MARKUP_DEFAULTS[key]) ? SERVICE_MARKUP_DEFAULTS[key] : DEFAULT_MARKUP_PERCENT;
 }
 
+function applyWalletFundingFee(grossAmount) {
+  const gross = toNumber(grossAmount, 0);
+  const feePercent = FLW_WALLET_FEE_PERCENT;
+  const feeAmount = (gross * feePercent) / 100;
+  const netAmount = gross - feeAmount;
+
+  return {
+    grossAmount: Number(gross.toFixed(2)),
+    feePercent: Number(feePercent.toFixed(2)),
+    feeAmount: Number(feeAmount.toFixed(2)),
+    netAmount: Number(netAmount.toFixed(2))
+  };
+}
 function ensureHttpUrl(value, name) {
   if (!/^https?:\/\//i.test(value)) {
     throw new Error(`${name} is invalid: ${value}`);
@@ -7253,41 +7455,117 @@ app.get('/api/wallet/balance', requireAuth, async (req, res) => {
     return respondError(res, 500, 'Server error');
   }
 });
-app.get('/api/wallet/fund/quote', requireAuth, async (req, res) => {
+app.get('/api/wallet/fund/config', requireAuth, (req, res) => {
+  return respondOk(res, {
+    fee_percent: roundFundingMoney(FLW_WALLET_FEE_PERCENT),
+    minimum_amount: 100,
+    currency: 'NGN',
+    expiry_seconds: flutterwaveFundingExpirySeconds()
+  }, 'Wallet funding configuration loaded');
+});
+
+app.get('/api/wallet/fund/active', requireAuth, async (req, res) => {
+  const client = await pool.connect();
   try {
-    const requestedAmount = toNumber(req.query?.amount, 0);
-    const quote = buildWalletFundingQuote(requestedAmount, FLW_WALLET_FEE_PERCENT);
+    await client.query('BEGIN');
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtext($1), hashtext('flutterwave-wallet-funding'))",
+      [String(req.user.id)]
+    );
+
+    const expirySeconds = flutterwaveFundingExpirySeconds();
+    await expireUserFundingIntents(client, req.user.id, expirySeconds);
+
+    const activeResult = await client.query(
+      `SELECT * FROM payment_intents
+       WHERE user_id = $1
+         AND provider = 'flutterwave'
+         AND status IN ('initiated', 'pending', 'processing')
+         AND created_at > NOW() - make_interval(secs => $2::double precision)
+       ORDER BY created_at DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [req.user.id, expirySeconds]
+    );
+
+    const activeIntent = activeResult.rows[0] || null;
+    await client.query('COMMIT');
+
+    if (!activeIntent) {
+      return respondOk(res, { active: false }, 'No active funding account');
+    }
 
     return respondOk(res, {
-      requested_amount: quote.requestedAmount,
-      fee_percent: quote.feePercent,
-      fee_amount: quote.feeAmount,
-      payable_amount: quote.payableAmount,
-      currency: 'NGN'
-    }, 'Wallet funding quote loaded');
+      active: true,
+      ...buildFundingSessionPayload(activeIntent, true)
+    }, 'Active funding account loaded');
   } catch (err) {
-    return respondError(res, 400, err?.message || 'Unable to calculate funding fee');
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    console.error('FLUTTERWAVE ACTIVE FUNDING LOAD ERROR:', err?.message || err);
+    return respondError(res, 500, 'Unable to load active funding account');
+  } finally {
+    client.release();
   }
 });
 
 app.post('/api/wallet/fund/initiate', requireAuth, async (req, res) => {
+  const client = await pool.connect();
   try {
-    const requestedAmount = toNumber(
-      req.body?.requested_amount ?? req.body?.amount,
-      0
+    const requestedAmount = roundFundingMoney(
+      toNumber(req.body?.requested_amount ?? req.body?.requestedAmount ?? req.body?.amount, 0)
     );
-    const quote = buildWalletFundingQuote(requestedAmount, FLW_WALLET_FEE_PERCENT);
 
-    console.log('[WALLET_FUNDING] initiation_requested', JSON.stringify({
-      timestamp: new Date().toISOString(),
-      userId: req.user?.id || null,
-      requestedAmount: quote.requestedAmount,
-      feePercent: quote.feePercent,
-      feeAmount: quote.feeAmount,
-      payableAmount: quote.payableAmount
-    }));
+    if (!Number.isFinite(requestedAmount) || requestedAmount < 100) {
+      return respondError(res, 400, 'Minimum funding amount is 100');
+    }
 
-    const userResult = await query(
+    if (FLW_ACCOUNT_TYPE !== 'dynamic') {
+      return respondError(res, 400, 'Wallet funding requires FLW_ACCOUNT_TYPE=dynamic for one-hour account expiry');
+    }
+
+    if (!FLW_SECRET_KEY) {
+      return respondError(res, 503, 'Flutterwave is not configured. Set FLW_SECRET_KEY in Render.');
+    }
+
+    const amounts = calculateFlutterwaveFundingAmounts(requestedAmount);
+    const expirySeconds = flutterwaveFundingExpirySeconds();
+
+    await client.query('BEGIN');
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtext($1), hashtext('flutterwave-wallet-funding'))",
+      [String(req.user.id)]
+    );
+
+    await expireUserFundingIntents(client, req.user.id, expirySeconds);
+
+    const activeResult = await client.query(
+      `SELECT * FROM payment_intents
+       WHERE user_id = $1
+         AND provider = 'flutterwave'
+         AND status IN ('initiated', 'pending', 'processing')
+         AND created_at > NOW() - make_interval(secs => $2::double precision)
+       ORDER BY created_at DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [req.user.id, expirySeconds]
+    );
+
+    const activeIntent = activeResult.rows[0] || null;
+    if (activeIntent) {
+      await client.query('COMMIT');
+      const activePayload = buildFundingSessionPayload(activeIntent, true);
+      const isSameAmount = Math.round(activePayload.requested_amount * 100) === Math.round(amounts.requestedAmount * 100);
+      return respondOk(res, {
+        ...activePayload,
+        active: true,
+        requested_amount: activePayload.requested_amount,
+        same_requested_amount: isSameAmount
+      }, isSameAmount
+        ? 'Your existing virtual account is still active. Use the same account.'
+        : `You already have an active funding account for ₦${activePayload.requested_amount.toLocaleString('en-NG')}. Use that account or wait for it to expire.`);
+    }
+
+    const userResult = await client.query(
       `SELECT id, full_name, email, phone
        FROM users
        WHERE id = $1
@@ -7295,228 +7573,167 @@ app.post('/api/wallet/fund/initiate', requireAuth, async (req, res) => {
       [req.user.id]
     );
     const user = userResult.rows[0];
-    if (!user) return respondError(res, 404, 'User not found');
-
-    await ensureWallet(user.id);
+    if (!user) {
+      await client.query('ROLLBACK');
+      return respondError(res, 404, 'User not found');
+    }
 
     const reference = flutterwaveTxRef('fund');
-
-    // Flutterwave's VA receives the wallet amount. Flutterwave's returned
-    // charged amount includes the fee paid by the customer.
     const virtualAccount = await flutterwaveCreateVirtualAccount({
-      amount: quote.requestedAmount,
+      amount: amounts.payableAmount,
       user,
       reference
     });
 
-    const providerAccountAmount = toNumber(
-      virtualAccount?.amount ?? virtualAccount?.data?.amount,
-      0
-    );
-    if (
-      providerAccountAmount > 0 &&
-      Math.round(providerAccountAmount * 100) !== Math.round(quote.payableAmount * 100)
-    ) {
-      console.error('[WALLET_FUNDING] flutterwave_account_amount_mismatch', JSON.stringify({
-        reference,
-        configuredPayableAmount: quote.payableAmount,
-        providerAccountAmount
-      }));
-      return respondError(
-        res,
-        502,
-        'Flutterwave account amount does not match the funding fee configured on the server. Please contact support.'
-      );
+    const accountNumber = virtualAccount?.account_number || virtualAccount?.data?.account_number || null;
+    const bankName = virtualAccount?.bank_name || virtualAccount?.data?.bank_name || null;
+    const accountName = virtualAccount?.account_name || virtualAccount?.data?.account_name || user.full_name || user.email || 'Wallet funding';
+
+    if (!accountNumber || !bankName) {
+      throw new Error('Flutterwave did not return a complete virtual account number and bank name');
     }
 
-    const accountNumber =
-      virtualAccount?.account_number ||
-      virtualAccount?.data?.account_number ||
-      null;
-    const bankName =
-      virtualAccount?.bank_name ||
-      virtualAccount?.data?.bank_name ||
-      null;
-    const accountName =
-      virtualAccount?.account_name ||
-      virtualAccount?.data?.account_name ||
-      user.full_name ||
-      user.email ||
-      'Wallet funding';
-    const expiryDate =
-      virtualAccount?.expiry_date ||
-      virtualAccount?.data?.expiry_date ||
-      null;
-
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + expirySeconds * 1000).toISOString();
     const intentMeta = {
       purpose: 'wallet_funding',
-      requested_amount: quote.requestedAmount,
-      fee_percent: quote.feePercent,
-      fee_amount: quote.feeAmount,
-      payable_amount: quote.payableAmount,
-      accountType: FLW_ACCOUNT_TYPE === 'static' ? 'static' : 'dynamic',
+      requested_amount: amounts.requestedAmount,
+      fee_percent: amounts.feePercent,
+      fee_amount: amounts.feeAmount,
+      payable_amount: amounts.payableAmount,
+      accountType: 'dynamic',
+      account_name: accountName,
+      expires_at: expiresAt,
       virtualAccount
     };
 
-    await query(
+    const intentInsert = await client.query(
       `INSERT INTO payment_intents
        (id, user_id, tx_ref, amount, currency, provider, status, meta, created_at)
-       VALUES ($1, $2, $3, $4, 'NGN', 'flutterwave', 'initiated', $5, NOW())`,
+       VALUES ($1, $2, $3, $4, 'NGN', 'flutterwave', 'initiated', $5, $6)
+       RETURNING *`,
+      [uid('pit_'), user.id, reference, amounts.payableAmount.toFixed(2), JSON.stringify(intentMeta), createdAt]
+    );
+    const intent = intentInsert.rows[0];
+
+    await client.query(
+      `INSERT INTO transactions
+       (id, user_id, type, category, amount, currency, status, reference, description, meta, created_at)
+       VALUES ($1, $2, 'funding', 'wallet', $3, 'NGN', 'pending', $4, 'Wallet funding initiated', $5, $6)`,
       [
-        uid('pit_'),
-        user.id,
-        reference,
-        quote.requestedAmount.toFixed(2),
-        JSON.stringify(intentMeta)
+        uid('tx_'), user.id, amounts.requestedAmount.toFixed(2), reference,
+        JSON.stringify({
+          provider: 'flutterwave',
+          accountType: 'dynamic',
+          requested_amount: amounts.requestedAmount,
+          fee_percent: amounts.feePercent,
+          fee_amount: amounts.feeAmount,
+          payable_amount: amounts.payableAmount,
+          expires_at: expiresAt
+        }),
+        createdAt
       ]
     );
 
-    await addTransaction({
-      userId: user.id,
-      type: 'funding',
-      category: 'wallet',
-      amount: quote.requestedAmount.toFixed(2),
-      status: 'pending',
+    await client.query('COMMIT');
+
+    console.log('[FUNSUB_FLUTTERWAVE_FUNDING]', JSON.stringify({
+      event: 'virtual_account.created',
       reference,
-      description: 'Wallet funding initiated',
-      meta: {
-        provider: 'flutterwave',
-        accountType: FLW_ACCOUNT_TYPE === 'static' ? 'static' : 'dynamic',
-        virtualAccount,
-        requested_amount: quote.requestedAmount,
-        fee_percent: quote.feePercent,
-        fee_amount: quote.feeAmount,
-        payable_amount: quote.payableAmount
-      }
-    });
+      userId: String(user.id),
+      requestedAmount: amounts.requestedAmount,
+      payableAmount: amounts.payableAmount,
+      expiresAt
+    }));
 
     return respondOk(res, {
-      reference,
-      amount: quote.requestedAmount.toFixed(2),
-      requested_amount: quote.requestedAmount.toFixed(2),
-      fee_percent: quote.feePercent,
-      fee_amount: quote.feeAmount.toFixed(2),
-      payable_amount: quote.payableAmount.toFixed(2),
+      ...buildFundingSessionPayload(intent, false),
       account_number: accountNumber,
       bank_name: bankName,
       account_name: accountName,
-      expiry_date: expiryDate,
-      account_type: FLW_ACCOUNT_TYPE === 'static' ? 'static' : 'dynamic'
+      active: true
     }, 'Funding details generated');
   } catch (err) {
-    console.error('[WALLET_FUNDING] initiation_failed', JSON.stringify({
-      timestamp: new Date().toISOString(),
-      errorName: err?.name || 'Error',
-      upstreamStatus: Number(err?.response?.status || 0) || null,
-      message: String(err?.response?.data?.message || err?.message || 'Unable to initiate funding').slice(0, 240)
-    }));
-    return respondError(res, 500, err?.message || 'Unable to initiate funding');
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    console.error('FLUTTERWAVE FUND INITIATE ERROR:', err?.response?.data?.message || err?.message || err);
+    return respondError(res, err?.response?.status && err.response.status >= 400 ? 502 : 500, err?.message || 'Unable to initiate funding');
+  } finally {
+    client.release();
   }
 });
 
 app.get('/api/wallet/fund/status/:reference', requireAuth, async (req, res) => {
+  const client = await pool.connect();
   try {
     const reference = String(req.params.reference || '').trim();
-    if (!reference) {
-      return respondError(res, 400, 'reference is required');
-    }
+    if (!reference) return respondError(res, 400, 'reference is required');
 
-    const intentResult = await query(
+    await client.query('BEGIN');
+    const intentResult = await client.query(
       `SELECT * FROM payment_intents
        WHERE tx_ref = $1 AND user_id = $2
-       LIMIT 1`,
+       LIMIT 1
+       FOR UPDATE`,
       [reference, req.user.id]
     );
+    let intent = intentResult.rows[0] || null;
 
-    const transactionResult = await query(
-      `SELECT * FROM transactions
-       WHERE reference = $1 AND user_id = $2
-       LIMIT 1`,
-      [reference, req.user.id]
-    );
-
-    const wallet = await ensureWallet(req.user.id);
-
-    const intent = intentResult.rows[0] || null;
-    const transaction = transactionResult.rows[0] || null;
-
-    return respondOk(
-      res,
-      {
-        reference,
-        intent,
-        transaction,
-        wallet: {
-          id: wallet.id,
-          balance: Number(wallet.balance).toFixed(2),
-          currency: wallet.currency
-        }
-      },
-      'Funding status loaded'
-    );
-  } catch (err) {
-    console.error(err);
-    return respondError(res, 500, 'Unable to load funding status');
-  }
-});
-/**
- * Optional: frontend can poll this route to know whether the transfer has been matched.
- */
-app.get('/api/wallet/fund/status/:reference', requireAuth, async (req, res) => {
-  try {
-    const reference = String(req.params.reference || '').trim();
-    if (!reference) {
-      return respondError(res, 400, 'reference is required');
+    if (intent && ['initiated', 'pending', 'processing'].includes(String(intent.status || '').toLowerCase())) {
+      const expirySeconds = flutterwaveFundingExpirySeconds();
+      const expired = await client.query(
+        `UPDATE payment_intents
+         SET status = 'funding timeout', updated_at = NOW(),
+             meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('timeout_reason', 'Funding timeout after ' || $2::text || ' seconds', 'expired_at', NOW())
+         WHERE id = $1
+           AND created_at <= NOW() - make_interval(secs => $2::double precision)
+         RETURNING *`,
+        [intent.id, expirySeconds]
+      );
+      if (expired.rows[0]) {
+        intent = expired.rows[0];
+        await client.query(
+          `UPDATE transactions
+           SET status = 'funding timeout', description = 'Funding timeout', updated_at = NOW()
+           WHERE reference = $1 AND user_id = $2 AND status IN ('initiated', 'pending', 'processing')`,
+          [reference, req.user.id]
+        );
+      }
     }
 
-    const intentResult = await query(
-      `SELECT * FROM payment_intents
-       WHERE tx_ref = $1 AND user_id = $2
-       LIMIT 1`,
+    const transactionResult = await client.query(
+      `SELECT * FROM transactions WHERE reference = $1 AND user_id = $2 LIMIT 1`,
       [reference, req.user.id]
     );
-
-    const transactionResult = await query(
-      `SELECT * FROM transactions
-       WHERE reference = $1 AND user_id = $2
-       LIMIT 1`,
-      [reference, req.user.id]
+    const walletResult = await client.query(
+      `SELECT id, balance, currency FROM wallets WHERE user_id = $1 LIMIT 1`,
+      [req.user.id]
     );
+    await client.query('COMMIT');
 
-    const wallet = await ensureWallet(req.user.id);
-
-    const intent = intentResult.rows[0] || null;
-    const transaction = transactionResult.rows[0] || null;
-
-    return respondOk(
-      res,
-      {
-        reference,
-        intent,
-        transaction,
-        wallet: {
-          id: wallet.id,
-          balance: Number(wallet.balance).toFixed(2),
-          currency: wallet.currency
-        }
-      },
-      'Funding status loaded'
-    );
+    return respondOk(res, {
+      reference,
+      intent,
+      transaction: transactionResult.rows[0] || null,
+      wallet: walletResult.rows[0] ? {
+        id: walletResult.rows[0].id,
+        balance: Number(walletResult.rows[0].balance).toFixed(2),
+        currency: walletResult.rows[0].currency
+      } : null
+    }, 'Funding status loaded');
   } catch (err) {
-    console.error(err);
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    console.error('FLUTTERWAVE FUND STATUS ERROR:', err?.message || err);
     return respondError(res, 500, 'Unable to load funding status');
+  } finally {
+    client.release();
   }
 });
-
-/**
- * Flutterwave webhook for virtual account payments.
- */
 
 app.get('/api/wallet/fund/verify/:transactionId', requireAuth, async (req, res) => {
   try {
     const transactionId = String(req.params.transactionId || '').trim();
-    if (!transactionId) {
-      return respondError(res, 400, 'transactionId is required');
+    if (!/^\d+$/.test(transactionId)) {
+      return respondError(res, 400, 'A valid Flutterwave transaction ID is required');
     }
 
     const data = await flutterwaveVerify(transactionId);
@@ -7524,46 +7741,32 @@ app.get('/api/wallet/fund/verify/:transactionId', requireAuth, async (req, res) 
 
     const providerStatus = normalizeStatusValue(data.status || data.tx_status || '');
     const txRef = String(data.tx_ref || data.reference || '').trim();
-
-    if (!txRef) {
-      return respondError(res, 400, 'Missing transaction reference');
-    }
+    if (!txRef) return respondError(res, 400, 'Missing transaction reference');
 
     const intentResult = await query(
-      `SELECT * FROM payment_intents
-       WHERE tx_ref = $1 AND user_id = $2
-       LIMIT 1`,
+      `SELECT * FROM payment_intents WHERE tx_ref = $1 AND user_id = $2 LIMIT 1`,
       [txRef, req.user.id]
     );
-
-    const intent = intentResult.rows[0];
-    if (!intent) return respondError(res, 404, 'Payment intent not found');
+    if (!intentResult.rows[0]) return respondError(res, 404, 'Payment intent not found');
 
     if (SUCCESS_STATUSES.has(providerStatus) || providerStatus === 'completed' || providerStatus === 'successful') {
       const result = await processFundingSuccess({
         reference: txRef,
+        amount: data.charged_amount ?? data.amount,
         flutterwaveData: data,
         rawWebhook: { source: 'manual_verify' }
       });
-
-      if (!result.ok) {
-        return respondError(res, 400, result.reason || 'Unable to complete funding');
-      }
-
-      return respondOk(res, {
-        verified: true,
-        amount: result.creditedAmount,
-        paid_amount: result.chargedAmount,
-        reference: txRef
-      }, 'Payment verified and wallet funded');
+      if (!result.ok) return respondError(res, 400, result.reason || 'Unable to complete funding');
+      return respondOk(res, { verified: true, amount: data.amount, charged_amount: data.charged_amount, reference: txRef }, 'Payment verified and wallet funded');
     }
 
     return respondError(res, 400, `Payment status is ${providerStatus || 'unknown'}`);
   } catch (err) {
-    console.error('FLW VERIFY ERROR:', err?.response?.data || err?.message || err);
-    return respondError(res, 500, err?.message || 'Unable to verify payment');
+    console.error('FLUTTERWAVE VERIFY ERROR:', err?.response?.data?.message || err?.message || err);
+    return respondError(res, 500, 'Unable to verify payment');
   }
 });
+
 /* CABLE TV */
 app.get("/api/services/cable/options", requireAuth, async (req, res) => {
   try {
@@ -8168,117 +8371,125 @@ app.get('/api/webhooks/flutterwave', (req, res) => {
 app.post('/api/webhooks/flutterwave', async (req, res) => {
   try {
     const body = req.body || {};
-    const data = body.data || body;
     const eventType = String(body.event || body.event_type || body.type || '').trim().toLowerCase();
-    const reference = String(
-      data.tx_ref ||
-      data.reference ||
-      data.meta?.reference ||
-      body.tx_ref ||
-      body.reference ||
-      ''
-    ).trim();
-    const transactionId = String(data.id || data.transaction_id || '').trim();
+    const data = body.data || body;
 
     console.log('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
       event: 'flutterwave.webhook.received',
       timestamp: new Date().toISOString(),
       eventType: eventType || null,
       hasVerificationHash: Boolean(req.headers['verif-hash']),
-      hasReference: Boolean(reference),
-      hasTransactionId: Boolean(transactionId),
       bodyFieldNames: Object.keys(body).slice(0, 20),
-      dataFieldNames: Object.keys(data || {}).slice(0, 25)
+      dataFieldNames: Object.keys(data || {}).slice(0, 20)
     }));
 
     if (!isValidFlutterwaveWebhook(req)) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] Flutterwave webhook hash rejected');
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.rejected',
+        reason: 'invalid_signature',
+        timestamp: new Date().toISOString()
+      }));
       return res.status(401).json({ success: false, message: 'Invalid webhook signature' });
     }
 
-    if (eventType && !['charge.completed', 'transfer.completed', 'wallet.funding'].includes(eventType)) {
+    if (eventType && !['charge.completed', 'wallet.funding'].includes(eventType)) {
       return res.status(200).json({ received: true, ignored: true });
     }
 
-    if (!reference || !transactionId) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] Missing Flutterwave reference or transaction ID');
-      return res.status(200).json({ received: true, processed: false, reason: 'Missing transaction reference or ID' });
+    const reference = String(
+      data.tx_ref || data.reference || data.meta?.reference ||
+      body.tx_ref || body.reference || ''
+    ).trim();
+    const transactionId = String(data.id || '').trim();
+
+    if (!reference || !/^\d+$/.test(transactionId)) {
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.ignored',
+        reason: !reference ? 'missing_reference' : 'missing_transaction_id'
+      }));
+      return res.status(200).json({ received: true, ignored: true });
     }
 
     const intentResult = await query(
-      `SELECT tx_ref, status
-       FROM payment_intents
-       WHERE tx_ref = $1
+      `SELECT tx_ref, status FROM payment_intents
+       WHERE tx_ref = $1 AND provider = 'flutterwave'
        LIMIT 1`,
       [reference]
     );
     if (!intentResult.rows[0]) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] No local payment intent for reference');
-      return res.status(200).json({ received: true, processed: false, reason: 'Payment intent not found' });
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.ignored',
+        reason: 'payment_intent_not_found',
+        reference
+      }));
+      return res.status(200).json({ received: true, ignored: true });
     }
 
-    // Never credit from the webhook body alone. Ask Flutterwave directly for
-    // the transaction, then validate its reference, status, currency and amounts.
-    const verifiedTransaction = await flutterwaveVerify(transactionId);
-    if (!verifiedTransaction) {
-      throw new Error('Flutterwave transaction verification returned no transaction');
+    // Never credit from the notification body alone. Fetch the transaction from Flutterwave.
+    const verifiedData = await flutterwaveVerify(transactionId);
+    if (!verifiedData) {
+      throw new Error('Flutterwave transaction verification returned no data');
     }
 
-    const verifiedId = String(verifiedTransaction.id || '').trim();
-    if (verifiedId && verifiedId !== transactionId) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] Verified transaction ID mismatch');
-      return res.status(200).json({ received: true, processed: false, reason: 'Transaction ID mismatch' });
-    }
-
-    const verifiedReference = String(
-      verifiedTransaction.tx_ref || verifiedTransaction.reference || ''
-    ).trim();
+    const verifiedReference = String(verifiedData.tx_ref || verifiedData.reference || '').trim();
     if (verifiedReference !== reference) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] Verified transaction reference mismatch');
-      return res.status(200).json({ received: true, processed: false, reason: 'Transaction reference mismatch' });
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.rejected',
+        reason: 'verified_reference_mismatch',
+        reference
+      }));
+      return res.status(200).json({ received: true, ignored: true });
+    }
+
+    const providerStatus = normalizeStatusValue(verifiedData.status || verifiedData.tx_status || '');
+    if (!SUCCESS_STATUSES.has(providerStatus) && providerStatus !== 'successful' && providerStatus !== 'completed') {
+      return res.status(200).json({ received: true, ignored: true });
+    }
+
+    if (String(verifiedData.currency || '').toUpperCase() !== 'NGN') {
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.rejected',
+        reason: 'currency_mismatch',
+        reference,
+        currency: String(verifiedData.currency || '').toUpperCase()
+      }));
+      return res.status(200).json({ received: true, processed: false });
     }
 
     const result = await processFundingSuccess({
       reference,
-      flutterwaveData: verifiedTransaction,
-      rawWebhook: {
-        source: 'flutterwave_webhook',
-        eventType,
-        transactionId
-      }
+      amount: verifiedData.charged_amount ?? verifiedData.amount,
+      flutterwaveData: verifiedData,
+      rawWebhook: body
     });
 
     if (!result.ok) {
-      console.warn('[FUNSUB_WEBHOOK_DEBUG] Funding was not credited', JSON.stringify({
+      console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+        event: 'flutterwave.webhook.not_credited',
         reference,
-        reason: result.reason || 'validation_failed'
+        reason: result.reason
       }));
-      // An amount mismatch is final for this one-time VA intent. Acknowledge
-      // the webhook, but do not credit the wallet.
-      return res.status(200).json({ received: true, processed: false, reason: result.reason });
+      return res.status(200).json({ received: true, processed: false });
     }
 
     clearPendingRequery(reference);
-
     console.log('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
-      event: 'flutterwave.wallet_funding.processed',
+      event: 'flutterwave.webhook.processed',
       reference,
-      creditedAmount: result.creditedAmount,
-      chargedAmount: result.chargedAmount,
-      alreadyProcessed: Boolean(result.alreadyProcessed)
+      alreadyProcessed: Boolean(result.alreadyProcessed),
+      creditedAmount: result.creditedAmount || null,
+      chargedAmount: result.chargedAmount || null
     }));
 
     return res.status(200).json({ received: true, processed: true });
   } catch (err) {
-    console.error('[FUNSUB_WEBHOOK_DEBUG] Flutterwave webhook processing error', JSON.stringify({
-      timestamp: new Date().toISOString(),
+    console.error('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
+      event: 'flutterwave.webhook.error',
       errorName: err?.name || 'Error',
-      upstreamStatus: Number(err?.response?.status || 0) || null,
-      message: String(err?.response?.data?.message || err?.message || 'Webhook error').slice(0, 240)
+      errorMessage: err?.response?.data?.message || err?.message || 'Unknown error'
     }));
-    // Non-200 tells Flutterwave that delivery failed, so its configured retry
-    // mechanism can redeliver after a temporary verification/API/database error.
-    return res.status(500).json({ success: false, message: 'Webhook processing failed' });
+    // A 500 tells Flutterwave to retry after a temporary verification/database failure.
+    return res.status(500).json({ success: false, message: 'Webhook processing failed; retry requested' });
   }
 });
 

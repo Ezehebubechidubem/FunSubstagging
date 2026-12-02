@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46948940349-1"></script>
+  <script src="api-config.js?v=46966252630-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -436,9 +436,9 @@
         <label for="amountInput">Amount</label>
         <input id="amountInput" type="number" min="100" step="1" placeholder="5000" />
 
-        <div class="fee-preview" id="feePreview">Funding fee will be calculated from the current platform setting.</div>
+        <div class="fee-preview" id="feePreview">Funding fee: ₦0.00</div>
         <div class="fee-note" id="feeNote">
-          Enter the amount you want added to your wallet. The current fee and exact amount to pay will be fetched securely from the server.
+          The current fee is loaded from the server. The server calculates and validates the total you must pay.
         </div>
 
         <div class="muted-note">Enter the amount you want to fund. Tap Generate Account to create your payment details.</div>
@@ -509,7 +509,9 @@
 <script src="user-session.js"></script>
 <script src="theme.js" defer></script>
 <script>
-  const API_ROOT = (window.FUNSUB_API_BASE);
+  const API_ROOT = String(
+    window.FUNSUB_API_BASE || window.FUNSUB_BACKEND_URL || ''
+  ).replace(/\/+$/, '');
   const tokenKey = 'funsub_token';
   const userKey = 'funsub_user';
 
@@ -517,7 +519,6 @@
   const toast = document.getElementById('toast');
   const toastTitle = document.getElementById('toastTitle');
   const toastMessage = document.getElementById('toastMessage');
-
   const amountInput = document.getElementById('amountInput');
   const generateBtn = document.getElementById('generateBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -536,13 +537,18 @@
   const feePreview = document.getElementById('feePreview');
   const feeNote = document.getElementById('feeNote');
 
+  let fundingConfig = {
+    feePercent: null,
+    minimumAmount: 100,
+    expirySeconds: 3600
+  };
   let currentFundingSession = null;
   let fundingPollTimer = null;
   let countdownTimer = null;
   let countdownEndsAt = null;
-  let feeQuoteTimer = null;
-  let feeQuoteRequestId = 0;
-  let fundingResumeCheck = null;
+  let fundingPollInFlight = false;
+  let fundingRequestInFlight = false;
+  let hasLoadedFundingConfig = false;
 
   function getToken() {
     return localStorage.getItem(tokenKey) || '';
@@ -569,9 +575,7 @@
     toastMessage.textContent = message;
     toast.classList.add('show');
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2200);
+    window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
   function setStatus(message, type = 'info') {
@@ -580,66 +584,71 @@
   }
 
   function money(value) {
-    const num = Number(value || 0);
-    return `₦${num.toLocaleString('en-NG', {
-      minimumFractionDigits: 0,
+    const number = Number(value || 0);
+    return `₦${number.toLocaleString('en-NG', {
+      minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
       maximumFractionDigits: 2
     })}`;
   }
 
-  function safe(v, fallback = '—') {
-    const s = String(v ?? '').trim();
-    return s || fallback;
+  function safe(value, fallback = '—') {
+    const text = String(value ?? '').trim();
+    return text || fallback;
   }
 
-  async function updateFeePreview() {
+  function calculateFundingCharge(requestedAmount) {
+    const base = Number(requestedAmount || 0);
+    const percent = Number(fundingConfig.feePercent || 0);
+    const fee = Math.round((base * percent / 100 + Number.EPSILON) * 100) / 100;
+    const payable = Math.round((base + fee + Number.EPSILON) * 100) / 100;
+    return {
+      requestedAmount: base,
+      feePercent: percent,
+      feeAmount: fee,
+      payableAmount: payable
+    };
+  }
+
+  function updateFeePreview() {
     const requestedAmount = Number(amountInput.value || 0);
-    const requestId = ++feeQuoteRequestId;
-
-    if (feeQuoteTimer) clearTimeout(feeQuoteTimer);
-
     if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) {
-      feePreview.textContent = 'Funding fee will be calculated from the current platform setting.';
-      feeNote.textContent = 'Enter the amount you want added to your wallet. The exact amount to pay will be shown here.';
+      feePreview.textContent = 'Funding fee: ₦0.00';
+      feeNote.textContent = hasLoadedFundingConfig
+        ? `The current funding fee is ${fundingConfig.feePercent}% and is controlled by the server.`
+        : 'Loading the current funding fee from the server…';
       return;
     }
 
-    if (requestedAmount < 100) {
-      feePreview.textContent = 'Minimum funding amount is ₦100.';
-      feeNote.textContent = 'Enter at least ₦100 to calculate your funding total.';
+    if (!hasLoadedFundingConfig || fundingConfig.feePercent === null) {
+      feePreview.textContent = 'Funding fee is loading…';
+      feeNote.textContent = 'The server will provide the current funding fee before an account is generated.';
       return;
     }
 
-    feePreview.textContent = 'Checking the current funding fee...';
-    feeNote.textContent = 'The server calculates the fee. The app does not set or store a fee percentage.';
+    const charge = calculateFundingCharge(requestedAmount);
+    feePreview.textContent = `To fund ${money(charge.requestedAmount)}, pay ${money(charge.payableAmount)} (fee ${money(charge.feeAmount)})`;
+    feeNote.textContent = `Fee rate: ${charge.feePercent}%. The server validates the exact amount before crediting your wallet.`;
+  }
 
-    feeQuoteTimer = setTimeout(async () => {
-      try {
-        const { res, data } = await apiFetch(
-          `${API_ROOT}/api/wallet/fund/quote?amount=${encodeURIComponent(requestedAmount)}`
-        );
-
-        if (requestId !== feeQuoteRequestId) return;
-        if (!res.ok) {
-          feePreview.textContent = data?.message || 'Unable to load the funding fee.';
-          feeNote.textContent = 'Please try again. No payment account has been created yet.';
-          return;
-        }
-
-        const feePercent = Number(data?.fee_percent || 0);
-        const feeAmount = Number(data?.fee_amount || 0);
-        const payableAmount = Number(data?.payable_amount || 0);
-        const requested = Number(data?.requested_amount || requestedAmount);
-
-        feePreview.textContent = `To add ${money(requested)} to your wallet, pay exactly ${money(payableAmount)} (fee ${money(feeAmount)}).`;
-        feeNote.textContent = `Current server fee: ${feePercent}%. A payment that does not match the required charge will not be credited.`;
-      } catch (err) {
-        if (requestId !== feeQuoteRequestId) return;
-        console.error(err);
-        feePreview.textContent = 'Unable to load the funding fee.';
-        feeNote.textContent = 'Check your connection and try again.';
+  async function apiFetch(url, options = {}) {
+    if (!API_ROOT) throw new Error('Backend URL is missing. Check api-config.js?v=46966252630-1.');
+    const token = getToken();
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
       }
-    }, 250);
+    });
+
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { rawResponse: text };
+    }
+    return { res: response, data };
   }
 
   async function copyText(text, label = 'Copied') {
@@ -651,64 +660,58 @@
     }
   }
 
-  function renderFundingDetails(details = {}) {
-    const hasAny = Boolean(
-      details.account_number ||
-      details.account_name ||
-      details.bank_name ||
-      details.reference ||
-      details.expires_at
-    );
-
-    if (!hasAny) {
-      detailsCard.style.display = 'none';
-      return;
-    }
-
-    detailsCard.style.display = 'block';
-
-    const requestedAmount = Number(
-      details.requested_amount ??
-      details.amount ??
-      0
-    );
-
-    const feeAmount = Number(
-      details.fee_amount ??
-      details.feeAmount ??
-      0
-    );
-
-    const payableAmount = Number(
-      details.payable_amount ??
-      details.gross_amount ??
-      details.total_amount ??
-      details.amount_due ??
-      details.amount ??
-      (requestedAmount + feeAmount)
-    );
-
-    detailAmount.textContent = money(payableAmount);
-    detailBank.textContent = safe(details.bank_name || details.bank || details.provider_bank);
-    detailAccountName.textContent = safe(details.account_name || details.accountName || details.customer_name);
-    detailAccountNumber.textContent = safe(details.account_number || details.accountNumber || details.virtual_account_number);
-    detailReferenceNote.textContent = `Reference: ${safe(details.reference || details.tx_ref || details.txRef)}`;
-
-    verifyBox.style.display = 'block';
-    verifyText.textContent = 'Waiting for payment confirmation...';
-
-    if (details.expires_at) {
-      countdownEndsAt = new Date(details.expires_at).getTime();
-    } else {
-      countdownEndsAt = Date.now() + (60 * 60 * 1000);
-    }
-
-    startCountdown();
+  function stopPolling() {
+    if (fundingPollTimer) clearInterval(fundingPollTimer);
+    fundingPollTimer = null;
+    fundingPollInFlight = false;
   }
 
   function stopCountdown() {
     if (countdownTimer) clearInterval(countdownTimer);
     countdownTimer = null;
+  }
+
+  function renderFundingDetails(details = {}) {
+    const hasAccount = Boolean(details.account_number || details.accountNumber);
+    if (!hasAccount) {
+      detailsCard.style.display = 'none';
+      return;
+    }
+
+    currentFundingSession = {
+      ...details,
+      reference: details.reference || details.tx_ref || null,
+      requested_amount: Number(details.requested_amount ?? details.amount ?? 0),
+      fee_percent: Number(details.fee_percent ?? fundingConfig.feePercent ?? 0),
+      fee_amount: Number(details.fee_amount ?? details.feeAmount ?? 0),
+      payable_amount: Number(details.payable_amount ?? details.amount ?? 0),
+      expires_at: details.expires_at || details.expiry_date || null
+    };
+
+    amountInput.value = String(currentFundingSession.requested_amount || '');
+    detailsCard.style.display = 'block';
+    detailAmount.textContent = money(currentFundingSession.payable_amount);
+    detailBank.textContent = safe(details.bank_name || details.bank || details.provider_bank);
+    detailAccountName.textContent = safe(details.account_name || details.accountName || details.customer_name);
+    detailAccountNumber.textContent = safe(details.account_number || details.accountNumber || details.virtual_account_number);
+    detailReferenceNote.textContent = `Reference: ${safe(currentFundingSession.reference)}`;
+    verifyBox.style.display = 'block';
+
+    if (currentFundingSession.expires_at) {
+      const expiryTime = new Date(currentFundingSession.expires_at).getTime();
+      countdownEndsAt = Number.isFinite(expiryTime)
+        ? expiryTime
+        : Date.now() + fundingConfig.expirySeconds * 1000;
+    } else {
+      countdownEndsAt = Date.now() + fundingConfig.expirySeconds * 1000;
+    }
+
+    verifyText.textContent = details.existing
+      ? 'Your previous virtual account is still active. Use this same account.'
+      : 'Waiting for payment confirmation…';
+
+    updateFeePreview();
+    startCountdown();
   }
 
   function startCountdown() {
@@ -726,13 +729,10 @@
       const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
       const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
       const seconds = String(totalSeconds % 60).padStart(2, '0');
-
       countdownValue.textContent = `${hours}:${minutes}:${seconds}`;
 
       if (remaining <= 0) {
-        countdownNote.textContent = 'This account has expired';
-        stopPolling();
-        stopCountdown();
+        countdownNote.textContent = 'Account expiry reached. Checking final payment status…';
       } else {
         countdownNote.textContent = 'Account valid and waiting for payment';
       }
@@ -742,167 +742,163 @@
     countdownTimer = setInterval(updateCountdown, 1000);
   }
 
-  async function apiFetch(url, options = {}) {
-    const token = getToken();
-    const res = await fetch(url, {
-      ...options,
-      headers: {
-        ...(options.headers || {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      }
-    });
-
-    const text = await res.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = { rawResponse: text };
+  async function loadFundingConfig() {
+    const { res, data } = await apiFetch(`${API_ROOT}/api/wallet/fund/config`);
+    if (!res.ok || data?.success !== true) {
+      throw new Error(data?.message || 'Unable to load wallet funding configuration');
     }
 
-    return { res, data };
-  }
+    fundingConfig = {
+      feePercent: Number(data.fee_percent ?? 0),
+      minimumAmount: Number(data.minimum_amount ?? 100),
+      expirySeconds: Number(data.expiry_seconds ?? 3600)
+    };
 
-  function stopPolling() {
-    if (fundingPollTimer) clearInterval(fundingPollTimer);
-    fundingPollTimer = null;
-    if (fundingResumeCheck) {
-      window.removeEventListener('focus', fundingResumeCheck);
-      document.removeEventListener('visibilitychange', fundingResumeCheck);
-      fundingResumeCheck = null;
+    if (!Number.isFinite(fundingConfig.feePercent) || fundingConfig.feePercent < 0) {
+      throw new Error('Invalid wallet funding fee configuration');
     }
+    if (!Number.isFinite(fundingConfig.expirySeconds) || fundingConfig.expirySeconds <= 0) {
+      fundingConfig.expirySeconds = 3600;
+    }
+
+    hasLoadedFundingConfig = true;
+    generateBtn.disabled = false;
+    updateFeePreview();
   }
 
-  async function pollFundingStatus(reference, payableAmount) {
+  function handleFundingSuccess(data) {
     stopPolling();
+    stopCountdown();
+    const fundedAmount = Number(data?.transaction?.amount || currentFundingSession?.requested_amount || 0);
+    const amountText = Number.isFinite(fundedAmount) ? money(fundedAmount) : 'Your wallet';
+    verifyText.textContent = `${amountText} funded successfully`;
+    countdownNote.textContent = 'Payment confirmed';
+    setStatus(`${amountText} funded successfully. Updating your wallet…`, 'success');
+    showToast('Success', `${amountText} funded successfully`);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1600);
+  }
 
-    const token = getToken();
-    if (!token || !reference) return;
+  async function checkFundingStatus(reference) {
+    if (fundingPollInFlight || !reference) return;
+    fundingPollInFlight = true;
+    try {
+      const { res, data } = await apiFetch(
+        `${API_ROOT}/api/wallet/fund/status/${encodeURIComponent(reference)}`
+      );
+      if (!res.ok) return;
 
-    let pollInFlight = false;
-    let terminalStatus = false;
-    const checkStatus = async () => {
-      if (pollInFlight || terminalStatus) return;
-      pollInFlight = true;
+      const intentStatus = String(data?.intent?.status || '').toLowerCase();
+      const transactionStatus = String(data?.transaction?.status || '').toLowerCase();
 
-      try {
-        const { res, data } = await apiFetch(
-          `${API_ROOT}/api/wallet/fund/status/${encodeURIComponent(reference)}`
-        );
-
-        if (!res.ok) return;
-
-        const intentStatus = String(data?.intent?.status || '').toLowerCase();
-        const txStatus = String(data?.transaction?.status || '').toLowerCase();
-
-        if (intentStatus === 'successful' || txStatus === 'success') {
-          terminalStatus = true;
-          stopPolling();
-          stopCountdown();
-
-          const fundedAmount = Number(data?.transaction?.amount || data?.intent?.meta?.requested_amount || 0);
-          const amountText = Number.isFinite(fundedAmount)
-            ? `₦${fundedAmount.toLocaleString('en-NG')}`
-            : 'Your wallet';
-
-          verifyText.textContent = `${amountText} funded successfully`;
-          setStatus(`${amountText} funded successfully`, 'success');
-          showToast('Success', `${amountText} funded successfully`);
-
-          setTimeout(() => {
-            window.location.href = 'dashboard.html';
-          }, 1800);
-          return;
-        }
-
-        if (['failed', 'amount_mismatch', 'amount mismatch', 'funding timeout'].includes(intentStatus) ||
-            ['failed', 'amount_mismatch', 'amount mismatch', 'funding timeout'].includes(txStatus)) {
-          terminalStatus = true;
-          stopPolling();
-          stopCountdown();
-          const failureMessage = 'The payment amount did not match the required amount. Your wallet has not been credited.';
-          verifyText.textContent = failureMessage;
-          setStatus(failureMessage, 'error');
-          showToast('Funding not credited', failureMessage);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        pollInFlight = false;
+      if (intentStatus === 'successful' || transactionStatus === 'success') {
+        handleFundingSuccess(data);
+        return;
       }
-    };
 
-    fundingResumeCheck = () => {
-      if (!document.hidden) checkStatus();
-    };
-    window.addEventListener('focus', fundingResumeCheck);
-    document.addEventListener('visibilitychange', fundingResumeCheck);
+      if (intentStatus === 'funding timeout' || transactionStatus === 'funding timeout') {
+        stopPolling();
+        stopCountdown();
+        countdownValue.textContent = '00:00:00';
+        countdownNote.textContent = 'This account has expired. You can now generate a new account.';
+        verifyText.textContent = 'This funding account expired without a confirmed payment.';
+        setStatus('The one-hour funding window has expired. You can generate another account.', 'info');
+        showToast('Funding expired', 'You can now generate another virtual account');
+        return;
+      }
 
-    await checkStatus();
-    if (!terminalStatus && fundingPollTimer === null) {
-      fundingPollTimer = setInterval(checkStatus, 3000);
+      if (intentStatus === 'failed' || transactionStatus === 'failed') {
+        stopPolling();
+        stopCountdown();
+        verifyText.textContent = 'The payment amount did not match the required amount.';
+        setStatus('Payment was not credited because the amount did not match.', 'error');
+      }
+    } catch (error) {
+      console.error('Funding status check failed:', error?.message || error);
+    } finally {
+      fundingPollInFlight = false;
+    }
+  }
+
+  function startPolling(reference) {
+    stopPolling();
+    if (!getToken() || !reference) return;
+    checkFundingStatus(reference);
+    fundingPollTimer = setInterval(() => checkFundingStatus(reference), 3000);
+  }
+
+  async function loadActiveFundingSession() {
+    const { res, data } = await apiFetch(`${API_ROOT}/api/wallet/fund/active`);
+    if (!res.ok || data?.success !== true) {
+      throw new Error(data?.message || 'Unable to check existing funding account');
+    }
+
+    if (data.active) {
+      renderFundingDetails({ ...data, existing: true });
+      setStatus('You already have an active virtual account. Continue with this same account.', 'info');
+      startPolling(currentFundingSession.reference);
+    } else {
+      setStatus('Ready', 'info');
     }
   }
 
   async function initiateFunding() {
-    const requestedAmount = Number(amountInput.value || 0);
-    if (!Number.isFinite(requestedAmount) || requestedAmount < 100) {
-      setStatus('Minimum funding amount is 100', 'error');
+    if (fundingRequestInFlight) return;
+    if (!hasLoadedFundingConfig) {
+      setStatus('Funding configuration has not loaded. Please try again.', 'error');
       return;
     }
 
+    const requestedAmount = Number(amountInput.value || 0);
+    if (!Number.isFinite(requestedAmount) || requestedAmount < fundingConfig.minimumAmount) {
+      setStatus(`Minimum funding amount is ${money(fundingConfig.minimumAmount)}`, 'error');
+      return;
+    }
+
+    fundingRequestInFlight = true;
+    generateBtn.disabled = true;
     showLoader();
-    setStatus('Creating funding details...', 'info');
+    setStatus('Creating or retrieving your virtual account…', 'info');
 
     try {
+      // The server calculates the fee from FLW_WALLET_FEE_PERCENT in Render.
+      // The browser sends only the amount the user wants credited.
       const { res, data } = await apiFetch(`${API_ROOT}/api/wallet/fund/initiate`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        // The browser sends only the amount to credit. The server calculates
-        // the fee using FLW_WALLET_FEE_PERCENT from the Render environment.
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requested_amount: requestedAmount })
       });
 
-      if (!res.ok) {
-        setStatus(data?.message || 'Unable to initiate funding', 'error');
-        showToast('Error', data?.message || 'Unable to initiate funding');
-        hideLoader();
+      if (!res.ok || data?.success !== true) {
+        setStatus(data?.message || 'Unable to create funding details', 'error');
+        showToast('Error', data?.message || 'Unable to create funding details');
         return;
       }
 
-      currentFundingSession = {
-        requested_amount: Number(data?.requested_amount || requestedAmount),
-        fee_percent: Number(data?.fee_percent || 0),
-        fee_amount: Number(data?.fee_amount || 0),
-        payable_amount: Number(data?.payable_amount || 0),
-        reference: data?.reference || data?.tx_ref || data?.txRef || null,
-        bank_name: data?.bank_name || data?.bankName || null,
-        account_name: data?.account_name || data?.accountName || null,
-        account_number: data?.account_number || data?.accountNumber || null,
-        expiry_date: data?.expiry_date || data?.expires_at || null
-      };
-
-      if (!currentFundingSession.payable_amount || !currentFundingSession.reference) {
-        throw new Error('The server did not return complete funding details.');
+      renderFundingDetails(data);
+      if (data.existing || data.same_requested_amount === false) {
+        setStatus(data.message || 'Your existing virtual account is still active. Use the same account.', 'info');
+        showToast('Existing account', 'Your active account has been kept');
+      } else {
+        setStatus('Funding details ready. Pay the exact amount shown and wait for confirmation.', 'success');
+        showToast('Success', 'Virtual account ready');
       }
 
-      renderFundingDetails(currentFundingSession);
-      setStatus('Funding details ready. Pay the exact amount shown and wait for automatic confirmation.', 'success');
-      showToast('Success', 'Funding session created');
+      if (currentFundingSession?.reference) {
+        startPolling(currentFundingSession.reference);
+      }
+    } catch (error) {
+      console.error('Funding initiation failed:', error?.message || error);
+      setStatus(error?.message || 'Unable to initiate funding', 'error');
+      showToast('Error', error?.message || 'Unable to initiate funding');
+    } finally {
       hideLoader();
-
-      pollFundingStatus(currentFundingSession.reference, currentFundingSession.payable_amount);
-    } catch (err) {
-      console.error(err);
-      hideLoader();
-      setStatus(err?.message || 'Unable to initiate funding', 'error');
-      showToast('Error', err?.message || 'Unable to initiate funding');
+      fundingRequestInFlight = false;
+      generateBtn.disabled = false;
     }
   }
 
   function clearFundingUI() {
+    // This only clears the page display. It does not cancel the server-side account.
     currentFundingSession = null;
     amountInput.value = '';
     detailsCard.style.display = 'none';
@@ -912,11 +908,8 @@
     countdownEndsAt = null;
     stopCountdown();
     stopPolling();
-    if (feeQuoteTimer) clearTimeout(feeQuoteTimer);
-    feeQuoteRequestId += 1;
     updateFeePreview();
-    setStatus('Ready', 'info');
-    showToast('Cleared', 'Funding details cleared');
+    setStatus('Display cleared. Any active server-side account remains reserved until it is paid or expires.', 'info');
   }
 
   copyAccountBtn.addEventListener('click', () => {
@@ -929,20 +922,32 @@
   generateBtn.addEventListener('click', initiateFunding);
   clearBtn.addEventListener('click', clearFundingUI);
 
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     const token = getToken();
-    updateFeePreview();
+    generateBtn.disabled = true;
 
     if (!token) {
       setStatus('Please log in first', 'error');
       showToast('Error', 'Please log in first');
+      hideLoader();
       return;
     }
 
-    setStatus('Ready', 'info');
-    const user = getUser();
-    if (user?.full_name || user?.name || user?.username) {
-      // no visible greeting here
+    if (!API_ROOT) {
+      setStatus('Backend URL is missing. Check api-config.js?v=46966252630-1.', 'error');
+      hideLoader();
+      return;
+    }
+
+    try {
+      showLoader();
+      await loadFundingConfig();
+      await loadActiveFundingSession();
+    } catch (error) {
+      console.error('Wallet funding page initialization failed:', error?.message || error);
+      setStatus(error?.message || 'Unable to load wallet funding', 'error');
+    } finally {
+      hideLoader();
     }
   });
 
