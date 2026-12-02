@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46948940349-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -436,9 +436,9 @@
         <label for="amountInput">Amount</label>
         <input id="amountInput" type="number" min="100" step="1" placeholder="5000" />
 
-        <div class="fee-preview" id="feePreview">2% fee of ₦0 = ₦0</div>
+        <div class="fee-preview" id="feePreview">Funding fee will be calculated from the current platform setting.</div>
         <div class="fee-note" id="feeNote">
-          Enter the amount you want to fund. The app will add 2% fee and show the total you must pay for a successful transaction.
+          Enter the amount you want added to your wallet. The current fee and exact amount to pay will be fetched securely from the server.
         </div>
 
         <div class="muted-note">Enter the amount you want to fund. Tap Generate Account to create your payment details.</div>
@@ -540,6 +540,9 @@
   let fundingPollTimer = null;
   let countdownTimer = null;
   let countdownEndsAt = null;
+  let feeQuoteTimer = null;
+  let feeQuoteRequestId = 0;
+  let fundingResumeCheck = null;
 
   function getToken() {
     return localStorage.getItem(tokenKey) || '';
@@ -580,7 +583,7 @@
     const num = Number(value || 0);
     return `₦${num.toLocaleString('en-NG', {
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      maximumFractionDigits: 2
     })}`;
   }
 
@@ -589,31 +592,54 @@
     return s || fallback;
   }
 
-  function calculateFundingCharge(requestedAmount) {
-    const base = Number(requestedAmount || 0);
-    const fee = Math.round(base * 0.02);
-    const payable = base + fee;
-
-    return {
-      requestedAmount: base,
-      feeAmount: fee,
-      payableAmount: payable
-    };
-  }
-
-  function updateFeePreview() {
+  async function updateFeePreview() {
     const requestedAmount = Number(amountInput.value || 0);
+    const requestId = ++feeQuoteRequestId;
+
+    if (feeQuoteTimer) clearTimeout(feeQuoteTimer);
 
     if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) {
-      feePreview.textContent = '2% fee of ₦0 = ₦0';
-      feeNote.textContent = 'Enter the amount you want to fund. The app will add 2% fee and show the total you must pay for a successful transaction.';
+      feePreview.textContent = 'Funding fee will be calculated from the current platform setting.';
+      feeNote.textContent = 'Enter the amount you want added to your wallet. The exact amount to pay will be shown here.';
       return;
     }
 
-    const charge = calculateFundingCharge(requestedAmount);
+    if (requestedAmount < 100) {
+      feePreview.textContent = 'Minimum funding amount is ₦100.';
+      feeNote.textContent = 'Enter at least ₦100 to calculate your funding total.';
+      return;
+    }
 
-    feePreview.textContent = `To fund ${money(charge.requestedAmount)}, pay ${money(charge.payableAmount)} (fee ${money(charge.feeAmount)})`;
-    feeNote.textContent = `The amount sent will match the total payable amount: ${money(charge.payableAmount)}.`;
+    feePreview.textContent = 'Checking the current funding fee...';
+    feeNote.textContent = 'The server calculates the fee. The app does not set or store a fee percentage.';
+
+    feeQuoteTimer = setTimeout(async () => {
+      try {
+        const { res, data } = await apiFetch(
+          `${API_ROOT}/api/wallet/fund/quote?amount=${encodeURIComponent(requestedAmount)}`
+        );
+
+        if (requestId !== feeQuoteRequestId) return;
+        if (!res.ok) {
+          feePreview.textContent = data?.message || 'Unable to load the funding fee.';
+          feeNote.textContent = 'Please try again. No payment account has been created yet.';
+          return;
+        }
+
+        const feePercent = Number(data?.fee_percent || 0);
+        const feeAmount = Number(data?.fee_amount || 0);
+        const payableAmount = Number(data?.payable_amount || 0);
+        const requested = Number(data?.requested_amount || requestedAmount);
+
+        feePreview.textContent = `To add ${money(requested)} to your wallet, pay exactly ${money(payableAmount)} (fee ${money(feeAmount)}).`;
+        feeNote.textContent = `Current server fee: ${feePercent}%. A payment that does not match the required charge will not be credited.`;
+      } catch (err) {
+        if (requestId !== feeQuoteRequestId) return;
+        console.error(err);
+        feePreview.textContent = 'Unable to load the funding fee.';
+        feeNote.textContent = 'Check your connection and try again.';
+      }
+    }, 250);
   }
 
   async function copyText(text, label = 'Copied') {
@@ -740,6 +766,11 @@
   function stopPolling() {
     if (fundingPollTimer) clearInterval(fundingPollTimer);
     fundingPollTimer = null;
+    if (fundingResumeCheck) {
+      window.removeEventListener('focus', fundingResumeCheck);
+      document.removeEventListener('visibilitychange', fundingResumeCheck);
+      fundingResumeCheck = null;
+    }
   }
 
   async function pollFundingStatus(reference, payableAmount) {
@@ -748,7 +779,12 @@
     const token = getToken();
     if (!token || !reference) return;
 
-    fundingPollTimer = setInterval(async () => {
+    let pollInFlight = false;
+    let terminalStatus = false;
+    const checkStatus = async () => {
+      if (pollInFlight || terminalStatus) return;
+      pollInFlight = true;
+
       try {
         const { res, data } = await apiFetch(
           `${API_ROOT}/api/wallet/fund/status/${encodeURIComponent(reference)}`
@@ -760,10 +796,11 @@
         const txStatus = String(data?.transaction?.status || '').toLowerCase();
 
         if (intentStatus === 'successful' || txStatus === 'success') {
+          terminalStatus = true;
           stopPolling();
           stopCountdown();
 
-          const fundedAmount = Number(data?.transaction?.amount || payableAmount || 0);
+          const fundedAmount = Number(data?.transaction?.amount || data?.intent?.meta?.requested_amount || 0);
           const amountText = Number.isFinite(fundedAmount)
             ? `₦${fundedAmount.toLocaleString('en-NG')}`
             : 'Your wallet';
@@ -775,11 +812,36 @@
           setTimeout(() => {
             window.location.href = 'dashboard.html';
           }, 1800);
+          return;
+        }
+
+        if (['failed', 'amount_mismatch', 'amount mismatch', 'funding timeout'].includes(intentStatus) ||
+            ['failed', 'amount_mismatch', 'amount mismatch', 'funding timeout'].includes(txStatus)) {
+          terminalStatus = true;
+          stopPolling();
+          stopCountdown();
+          const failureMessage = 'The payment amount did not match the required amount. Your wallet has not been credited.';
+          verifyText.textContent = failureMessage;
+          setStatus(failureMessage, 'error');
+          showToast('Funding not credited', failureMessage);
         }
       } catch (err) {
         console.error(err);
+      } finally {
+        pollInFlight = false;
       }
-    }, 3000);
+    };
+
+    fundingResumeCheck = () => {
+      if (!document.hidden) checkStatus();
+    };
+    window.addEventListener('focus', fundingResumeCheck);
+    document.addEventListener('visibilitychange', fundingResumeCheck);
+
+    await checkStatus();
+    if (!terminalStatus && fundingPollTimer === null) {
+      fundingPollTimer = setInterval(checkStatus, 3000);
+    }
   }
 
   async function initiateFunding() {
@@ -788,8 +850,6 @@
       setStatus('Minimum funding amount is 100', 'error');
       return;
     }
-
-    const charge = calculateFundingCharge(requestedAmount);
 
     showLoader();
     setStatus('Creating funding details...', 'info');
@@ -800,12 +860,9 @@
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          amount: charge.payableAmount,
-          requested_amount: charge.requestedAmount,
-          fee_amount: charge.feeAmount,
-          gross_amount: charge.payableAmount
-        })
+        // The browser sends only the amount to credit. The server calculates
+        // the fee using FLW_WALLET_FEE_PERCENT from the Render environment.
+        body: JSON.stringify({ requested_amount: requestedAmount })
       });
 
       if (!res.ok) {
@@ -816,10 +873,10 @@
       }
 
       currentFundingSession = {
-        requested_amount: Number(data?.requested_amount || charge.requestedAmount),
-        fee_amount: Number(data?.fee_amount || charge.feeAmount),
-        gross_amount: Number(data?.gross_amount || data?.amount || charge.payableAmount),
-        payable_amount: Number(data?.payable_amount || data?.gross_amount || data?.amount || charge.payableAmount),
+        requested_amount: Number(data?.requested_amount || requestedAmount),
+        fee_percent: Number(data?.fee_percent || 0),
+        fee_amount: Number(data?.fee_amount || 0),
+        payable_amount: Number(data?.payable_amount || 0),
         reference: data?.reference || data?.tx_ref || data?.txRef || null,
         bank_name: data?.bank_name || data?.bankName || null,
         account_name: data?.account_name || data?.accountName || null,
@@ -827,19 +884,21 @@
         expiry_date: data?.expiry_date || data?.expires_at || null
       };
 
+      if (!currentFundingSession.payable_amount || !currentFundingSession.reference) {
+        throw new Error('The server did not return complete funding details.');
+      }
+
       renderFundingDetails(currentFundingSession);
-      setStatus('Funding details ready. Pay from your bank app and wait for confirmation.', 'success');
+      setStatus('Funding details ready. Pay the exact amount shown and wait for automatic confirmation.', 'success');
       showToast('Success', 'Funding session created');
       hideLoader();
 
-      if (currentFundingSession.reference) {
-        pollFundingStatus(currentFundingSession.reference, currentFundingSession.payable_amount);
-      }
+      pollFundingStatus(currentFundingSession.reference, currentFundingSession.payable_amount);
     } catch (err) {
       console.error(err);
       hideLoader();
-      setStatus('Unable to initiate funding', 'error');
-      showToast('Error', 'Unable to initiate funding');
+      setStatus(err?.message || 'Unable to initiate funding', 'error');
+      showToast('Error', err?.message || 'Unable to initiate funding');
     }
   }
 
@@ -853,6 +912,8 @@
     countdownEndsAt = null;
     stopCountdown();
     stopPolling();
+    if (feeQuoteTimer) clearTimeout(feeQuoteTimer);
+    feeQuoteRequestId += 1;
     updateFeePreview();
     setStatus('Ready', 'info');
     showToast('Cleared', 'Funding details cleared');
