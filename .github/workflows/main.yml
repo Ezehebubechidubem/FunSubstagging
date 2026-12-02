@@ -1,4 +1,5 @@
-name: Extract FunSub ZIP
+
+name: Apply FunSub Wallet Funding Patch
 
 on:
   workflow_dispatch:
@@ -7,376 +8,250 @@ permissions:
   contents: write
 
 jobs:
-  extract:
+  apply-wallet-funding-patch:
     runs-on: ubuntu-latest
 
     steps:
-      # ========================================
       # 1. CHECKOUT REPOSITORY
-      # ========================================
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ========================================
-      # 2. FIND AND VALIDATE ZIP
-      # ========================================
-      - name: Find and validate FunSub ZIP
+      # 2. FIND AND VALIDATE PATCH ZIP
+      - name: Find and validate wallet-funding-only ZIP
         id: zip
         shell: bash
         run: |
           set -euo pipefail
 
           echo "======================================"
-          echo "FUNSUB ZIP VALIDATION"
+          echo "FUNSUB WALLET-FUNDING PATCH VALIDATION"
           echo "======================================"
 
           ZIP_FILE=""
 
           mapfile -d '' CANDIDATES < <(
             find . -maxdepth 1 -type f \
-              \( -iname 'FunSub-provider-debug-build*.zip' \
-              -o -iname 'FunSub-GitHub-Pages-Fixed*.zip' \) \
+              -iname 'FUNSUB-wallet-funding-only-patch*.zip' \
               -print0 | sort -z
           )
 
           if [ "${#CANDIDATES[@]}" -eq 0 ]; then
-            echo "ERROR: No FunSub ZIP found in repository root."
+            echo "ERROR: Wallet-funding patch ZIP not found."
+            echo "Upload FUNSUB-wallet-funding-only-patch.zip to repository root."
             echo ""
             echo "Available ZIP files:"
-            find . -maxdepth 1 -type f -iname '*.zip' -print
+            find . -maxdepth 1 -type f -iname '*.zip' -print || true
             exit 1
           fi
+
+          EXPECTED_FILES=(
+            "Backend/server.js"
+            "Backend/.env.example"
+            "Backend/services/walletFunding.js"
+            "Backend/tests/walletFunding.test.js"
+            "onlinefund.html"
+            "fund.html"
+            "FUNSUB-WALLET-FUNDING-FIX-README.txt"
+          )
 
           for candidate in "${CANDIDATES[@]}"; do
             echo ""
             echo "Checking: $candidate"
 
-            if unzip -tq "$candidate" > /tmp/funsub-zip-test.log 2>&1; then
+            if ! unzip -tq "$candidate"; then
+              echo "Invalid ZIP: $candidate"
+              continue
+            fi
+
+            mapfile -t ENTRIES < <(unzip -Z1 "$candidate")
+
+            if [ "${#ENTRIES[@]}" -ne "${#EXPECTED_FILES[@]}" ]; then
+              echo "Wrong number of files in $candidate."
+              continue
+            fi
+
+            MATCH=true
+
+            for expected in "${EXPECTED_FILES[@]}"; do
+              if ! printf '%s\n' "${ENTRIES[@]}" | grep -Fxq "$expected"; then
+                echo "Missing required file: $expected"
+                MATCH=false
+                break
+              fi
+            done
+
+            if [ "$MATCH" = true ]; then
               ZIP_FILE="$candidate"
-              echo "VALID ZIP: $candidate"
               break
-            else
-              echo "INVALID ZIP: $candidate"
-              cat /tmp/funsub-zip-test.log
             fi
           done
 
           if [ -z "$ZIP_FILE" ]; then
-            echo ""
-            echo "ERROR: All available FunSub ZIP files are invalid."
-            echo "Please upload the original ZIP archive again."
+            echo "ERROR: No valid wallet-funding-only patch ZIP found."
+            echo "The full-project ZIP is not accepted by this workflow."
             exit 1
           fi
 
-          ZIP_SIZE=$(stat -c%s "$ZIP_FILE")
-          ZIP_SHA=$(sha256sum "$ZIP_FILE" | awk '{print $1}')
-
           echo ""
-          echo "Selected ZIP: $ZIP_FILE"
-          echo "File size: $ZIP_SIZE bytes"
-          echo "SHA-256: $ZIP_SHA"
+          echo "Selected patch: $ZIP_FILE"
+          echo "Size: $(stat -c%s "$ZIP_FILE") bytes"
+          echo "SHA-256: $(sha256sum "$ZIP_FILE" | awk '{print $1}')"
 
           echo "zip_file=$ZIP_FILE" >> "$GITHUB_OUTPUT"
 
-      # ========================================
-      # 3. CHECK BACKEND URL
-      # ========================================
-      - name: Validate backend URL
-        env:
-          FUNSUB_BACKEND_URL: ${{ vars.FUNSUB_BACKEND_URL }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ -z "${FUNSUB_BACKEND_URL:-}" ]; then
-            echo "ERROR: FUNSUB_BACKEND_URL is missing."
-            exit 1
-          fi
-
-          node <<'NODE'
-          const raw = String(
-            process.env.FUNSUB_BACKEND_URL || ""
-          ).trim();
-
-          let parsed;
-
-          try {
-            parsed = new URL(raw);
-          } catch {
-            throw new Error("Invalid FUNSUB_BACKEND_URL.");
-          }
-
-          if (parsed.protocol !== "https:") {
-            throw new Error("Backend URL must use HTTPS.");
-          }
-
-          if (
-            parsed.username ||
-            parsed.password ||
-            parsed.search ||
-            parsed.hash
-          ) {
-            throw new Error("Use only the backend base URL.");
-          }
-
-          if (/\/api\/?$/i.test(parsed.pathname)) {
-            throw new Error("Remove /api from the backend URL.");
-          }
-
-          console.log("Backend URL validation successful.");
-          console.log("Backend host:", parsed.host);
-          NODE
-
-      # ========================================
-      # 4. EXTRACT PROJECT
-      # ========================================
-      - name: Extract FunSub project
-        id: extract
+      # 3. EXTRACT ONLY THE WALLET-FUNDING FILES
+      - name: Apply wallet-funding patch
         env:
           ZIP_FILE: ${{ steps.zip.outputs.zip_file }}
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "======================================"
-          echo "EXTRACTING FUNSUB PROJECT"
-          echo "======================================"
-
           TEMP_DIR="$(mktemp -d)"
-          UNPACK_DIR="$TEMP_DIR/unpacked"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
 
-          mkdir -p "$UNPACK_DIR"
+          unzip -q "$ZIP_FILE" -d "$TEMP_DIR"
 
-          echo "Extracting: $ZIP_FILE"
-
-          unzip -q "$ZIP_FILE" -d "$UNPACK_DIR"
-
-          echo "ZIP extraction successful."
-
-          # Find the actual project directory.
-          SOURCE_DIR=""
-
-          while IFS= read -r -d '' config; do
-            candidate_dir="$(dirname "$config")"
-
-            if [ -f "$candidate_dir/index.html" ] &&
-               [ -f "$candidate_dir/Backend/server.js" ]; then
-
-              SOURCE_DIR="$candidate_dir"
-              break
-            fi
-
-          done < <(
-            find "$UNPACK_DIR" \
-              -maxdepth 6 \
-              -type f \
-              -name "api-config.js" \
-              -print0
+          PATCH_FILES=(
+            "Backend/server.js"
+            "Backend/.env.example"
+            "Backend/services/walletFunding.js"
+            "Backend/tests/walletFunding.test.js"
+            "onlinefund.html"
+            "fund.html"
+            "FUNSUB-WALLET-FUNDING-FIX-README.txt"
           )
 
-          if [ -z "$SOURCE_DIR" ]; then
-            echo "ERROR: Could not locate a complete FunSub project."
-            echo ""
-            echo "Expected files:"
-            echo "index.html"
-            echo "api-config.js"
-            echo "Backend/server.js"
-            echo ""
-            echo "Extracted files:"
-            find "$UNPACK_DIR" -maxdepth 4 -type f | head -100
-            exit 1
-          fi
+          echo "Applying wallet-funding patch files..."
 
-          echo "Project directory: $SOURCE_DIR"
+          for file in "${PATCH_FILES[@]}"; do
 
-          echo "Checking project files..."
+            if [ ! -f "$TEMP_DIR/$file" ]; then
+              echo "ERROR: Missing patch file: $file"
+              exit 1
+            fi
 
-          test -f "$SOURCE_DIR/index.html"
-          test -f "$SOURCE_DIR/api-config.js"
-          test -f "$SOURCE_DIR/Backend/server.js"
+            mkdir -p "$(dirname "$file")"
 
-          echo "Project structure verified."
+            cp "$TEMP_DIR/$file" "$file"
 
-          echo "Copying frontend and backend..."
-
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='node_modules/' \
-            "$SOURCE_DIR/" ./
-
-          rm -rf "$TEMP_DIR"
-
-          echo "Frontend and backend copied successfully."
-
-      # ========================================
-      # 5. GENERATE BACKEND CONFIGURATION
-      # ========================================
-      - name: Generate backend configuration
-        env:
-          FUNSUB_BACKEND_URL: ${{ vars.FUNSUB_BACKEND_URL }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          node <<'NODE'
-          const fs = require("fs");
-
-          const raw = String(
-            process.env.FUNSUB_BACKEND_URL || ""
-          ).trim();
-
-          const parsed = new URL(raw);
-
-          const pathname = parsed.pathname.replace(/\/+$/, "");
-
-          const backendURL = parsed.origin + pathname;
-
-          const config = `(function (window) {
-            "use strict";
-
-            var base = ${JSON.stringify(backendURL)};
-
-            window.FUNSUB_API_BASE = base;
-            window.FUNSUB_BACKEND_URL = base;
-            window.FUNSUB_API_CONFIG_LOADED = true;
-            window.FUNSUB_API_CONFIG_ERROR = "";
-
-          })(window);
-          `;
-
-          fs.writeFileSync(
-            "api-config.js",
-            config,
-            "utf8"
-          );
-
-          console.log("Backend configuration generated.");
-          console.log("Backend:", backendURL);
-          NODE
-
-          test -s api-config.js
-
-      # ========================================
-      # 6. UPDATE FRONTEND CACHE
-      # ========================================
-      - name: Update frontend cache versions
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          node <<'NODE'
-          const fs = require("fs");
-          const path = require("path");
-
-          const version =
-            `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`;
-
-          const skipDirectories = new Set([
-            ".git",
-            ".github",
-            "node_modules",
-            "Backend"
-          ]);
-
-          let updated = 0;
-
-          function walk(directory) {
-            const entries = fs.readdirSync(
-              directory,
-              { withFileTypes: true }
-            );
-
-            for (const entry of entries) {
-              const fullPath = path.join(
-                directory,
-                entry.name
-              );
-
-              if (entry.isDirectory()) {
-                if (skipDirectories.has(entry.name)) {
-                  continue;
-                }
-
-                walk(fullPath);
-                continue;
-              }
-
-              if (!entry.isFile()) {
-                continue;
-              }
-
-              if (!entry.name.toLowerCase().endsWith(".html")) {
-                continue;
-              }
-
-              const original = fs.readFileSync(
-                fullPath,
-                "utf8"
-              );
-
-              const changed = original.replace(
-                /api-config\.js(?:\?v=[^"' >]*)?/g,
-                `api-config.js?v=${version}`
-              );
-
-              if (changed !== original) {
-                fs.writeFileSync(
-                  fullPath,
-                  changed,
-                  "utf8"
-                );
-
-                updated++;
-
-                console.log("Updated:", fullPath);
-              }
-            }
-          }
-
-          walk(".");
-
-          if (updated === 0) {
-            throw new Error(
-              "No HTML pages referencing api-config.js were found."
-            );
-          }
-
-          console.log(
-            `Updated ${updated} HTML files.`
-          );
-          NODE
-
-      # ========================================
-      # 7. FINAL VERIFICATION
-      # ========================================
-      - name: Verify extracted project
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          echo "======================================"
-          echo "FINAL PROJECT VERIFICATION"
-          echo "======================================"
-
-          test -s api-config.js
-          test -f index.html
-          test -f Backend/server.js
-          test -f Backend/package.json
-
-          echo "Frontend: OK"
-          echo "Backend: OK"
-          echo "API configuration: OK"
+            echo "Applied: $file"
+          done
 
           echo ""
-          echo "FUNSUB PROJECT EXTRACTION COMPLETED."
+          echo "Wallet-funding files applied successfully."
+          echo "Other project files were not extracted or overwritten."
 
-      # ========================================
-      # 8. COMMIT TO GITHUB
-      # ========================================
-      - name: Commit extracted files
+      # 4. UPDATE FRONTEND CACHE VERSION
+      - name: Update funding page cache versions
+        shell: bash
+        env:
+          CACHE_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const version = String(
+            process.env.CACHE_VERSION || ""
+          ).trim();
+
+          if (!version) {
+            throw new Error("Missing cache version.");
+          }
+
+          const files = [
+            "onlinefund.html",
+            "fund.html"
+          ];
+
+          for (const file of files) {
+            if (!fs.existsSync(file)) {
+              throw new Error(`Missing file: ${file}`);
+            }
+
+            const original = fs.readFileSync(file, "utf8");
+
+            const updated = original.replace(
+              /api-config\.js(?:\?v=[^"' >]*)?/g,
+              `api-config.js?v=${version}`
+            );
+
+            if (
+              updated === original &&
+              !original.includes(`api-config.js?v=${version}`)
+            ) {
+              throw new Error(
+                `Could not update API cache version in ${file}`
+              );
+            }
+
+            fs.writeFileSync(file, updated, "utf8");
+
+            console.log(`Updated cache version: ${file}`);
+          }
+          NODE
+
+      # 5. VERIFY BACKEND FILES AND RUN TESTS
+      - name: Verify wallet-funding patch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "======================================"
+          echo "WALLET-FUNDING VERIFICATION"
+          echo "======================================"
+
+          test -s Backend/server.js
+          test -s Backend/.env.example
+          test -s Backend/services/walletFunding.js
+          test -s Backend/tests/walletFunding.test.js
+          test -s onlinefund.html
+          test -s fund.html
+
+          echo "Checking JavaScript syntax..."
+
+          node --check Backend/server.js
+          node --check Backend/services/walletFunding.js
+          node --check Backend/tests/walletFunding.test.js
+
+          echo ""
+          echo "Running wallet-funding tests..."
+
+          node --test Backend/tests/walletFunding.test.js
+
+          echo ""
+          echo "Wallet-funding verification successful."
+
+      # 6. CHECK PATCH CHANGES
+      - name: Check Git changes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git diff --check
+
+          echo "Changed files:"
+          git status --short
+
+      # 7. REMOVE UPLOADED PATCH ZIP
+      - name: Remove uploaded patch archive
+        env:
+          ZIP_FILE: ${{ steps.zip.outputs.zip_file }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -f "$ZIP_FILE"
+
+          echo "Patch ZIP removed after successful application."
+
+      # 8. COMMIT CHANGES TO GITHUB
+      - name: Commit wallet-funding patch
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Deploy updated FunSub frontend and backend"
+          commit_message: "Apply FunSub wallet funding fix"
           commit_user_name: github-actions[bot]
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          
