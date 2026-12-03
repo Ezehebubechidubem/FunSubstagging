@@ -91,6 +91,11 @@ const FLW_ACCOUNT_TYPE = String(process.env.FLW_ACCOUNT_TYPE || 'dynamic').toLow
 const FLW_VA_EXPIRY = Number(process.env.FLW_VA_EXPIRY || 3600);
 
 const pendingRequeryTimers = new Map();
+const flutterwaveFundingRequeryAt = new Map();
+const FLW_FUNDING_REQUERY_INTERVAL_MS = Math.max(
+  10000,
+  Number(process.env.FLW_FUNDING_REQUERY_INTERVAL_MS || 15000)
+);
 const ICAFE_REQUERY_DELAY_MS = Number(process.env.ICAFE_REQUERY_DELAY_MS || 15000);
 const ICAFE_REQUERY_MAX_ATTEMPTS = Number(process.env.ICAFE_REQUERY_MAX_ATTEMPTS || 6);
 const USER_JWT_EXPIRES_IN =
@@ -102,6 +107,7 @@ const FLW_CUSTOMER_URL = String(
 
 const SUCCESS_STATUSES = new Set([
   'successful',
+  'succeeded',
   'success',
   'completed',
   'complete',
@@ -1639,13 +1645,48 @@ function splitFullName(fullName = '') {
   return { first, last };
 }
 
+function safeFlutterwaveSignatureEquals(actual, expected) {
+  const actualBuffer = Buffer.from(String(actual || ''), 'utf8');
+  const expectedBuffer = Buffer.from(String(expected || ''), 'utf8');
+
+  return (
+    actualBuffer.length > 0 &&
+    actualBuffer.length === expectedBuffer.length &&
+    crypto.timingSafeEqual(actualBuffer, expectedBuffer)
+  );
+}
+
 function isValidFlutterwaveWebhook(req) {
-  if (!process.env.FLW_WEBHOOK_HASH) return true;
+  const secretHash = String(FLW_WEBHOOK_HASH || '').trim();
+  if (!secretHash) return false;
 
-  const got =
-    String(req.headers['verif-hash'] || req.headers['x-flw-secret-hash'] || '').trim();
+  // Flutterwave V4 uses HMAC-SHA256 over the exact raw JSON body,
+  // then sends the Base64 digest in `flutterwave-signature`.
+  const v4Signature = String(
+    req.headers['flutterwave-signature'] || ''
+  ).trim();
 
-  return got && got === process.env.FLW_WEBHOOK_HASH;
+  if (v4Signature) {
+    if (typeof req.rawBody !== 'string' || !req.rawBody.length) {
+      return false;
+    }
+
+    const expectedV4Signature = crypto
+      .createHmac('sha256', secretHash)
+      .update(req.rawBody, 'utf8')
+      .digest('base64');
+
+    return safeFlutterwaveSignatureEquals(v4Signature, expectedV4Signature);
+  }
+
+  // Keep compatibility with the older V3 `verif-hash` webhook header.
+  const v3Hash = String(
+    req.headers['verif-hash'] ||
+    req.headers['x-flw-secret-hash'] ||
+    ''
+  ).trim();
+
+  return safeFlutterwaveSignatureEquals(v3Hash, secretHash);
 }
 
 function createLivenessChallenge() {
@@ -4113,12 +4154,120 @@ async function flutterwaveVerify(transactionId) {
     throw new Error('FLW_BASE_URL is missing');
   }
 
-  const response = await axios.get(`${FLW_BASE_URL}/transactions/${transactionId}/verify`, {
+  const response = await axios.get(`${FLW_BASE_URL}/transactions/${encodeURIComponent(transactionId)}/verify`, {
     headers: flutterwaveHeaders(),
     timeout: 30000
   });
 
   return response.data?.data || null;
+}
+
+async function flutterwaveVerifyByReference(reference) {
+  if (!FLW_SECRET_KEY) {
+    throw new Error('Flutterwave secret key not set');
+  }
+  if (!FLW_BASE_URL) {
+    throw new Error('FLW_BASE_URL is missing');
+  }
+
+  const response = await axios.get(
+    `${FLW_BASE_URL}/transactions/verify_by_reference`,
+    {
+      headers: flutterwaveHeaders(),
+      params: { tx_ref: String(reference || '').trim() },
+      timeout: 30000
+    }
+  );
+
+  return response.data?.data || null;
+}
+
+async function reconcilePendingFlutterwaveFunding(reference, source = 'status_poll') {
+  const normalizedReference = String(reference || '').trim();
+  if (!normalizedReference) return;
+
+  const now = Date.now();
+  const lastCheck = Number(flutterwaveFundingRequeryAt.get(normalizedReference) || 0);
+  if (now - lastCheck < FLW_FUNDING_REQUERY_INTERVAL_MS) return;
+
+  flutterwaveFundingRequeryAt.set(normalizedReference, now);
+
+  // Bound the in-memory throttle map so it cannot grow forever.
+  if (flutterwaveFundingRequeryAt.size > 2000) {
+    const oldestAllowed = now - (FLW_FUNDING_REQUERY_INTERVAL_MS * 20);
+    for (const [key, timestamp] of flutterwaveFundingRequeryAt.entries()) {
+      if (timestamp < oldestAllowed) flutterwaveFundingRequeryAt.delete(key);
+    }
+  }
+
+  try {
+    const intentResult = await query(
+      `SELECT * FROM payment_intents
+       WHERE tx_ref = $1 AND provider = 'flutterwave'
+       LIMIT 1`,
+      [normalizedReference]
+    );
+    const intent = intentResult.rows[0];
+    if (!intent || String(intent.status || '').toLowerCase() === 'successful') {
+      flutterwaveFundingRequeryAt.delete(normalizedReference);
+      return;
+    }
+
+    if (['failed', 'cancelled', 'canceled'].includes(String(intent.status || '').toLowerCase())) {
+      return;
+    }
+
+    const verified = await flutterwaveVerifyByReference(normalizedReference);
+    if (!verified) return;
+
+    const verifiedReference = String(verified.tx_ref || verified.reference || '').trim();
+    const verifiedStatus = normalizeStatusValue(verified.status || verified.tx_status || '');
+    const currency = String(verified.currency || '').toUpperCase();
+
+    if (
+      verifiedReference !== normalizedReference ||
+      !SUCCESS_STATUSES.has(verifiedStatus) ||
+      currency !== 'NGN'
+    ) {
+      return;
+    }
+
+    const result = await processFundingSuccess({
+      reference: normalizedReference,
+      amount: verified.charged_amount ?? verified.amount,
+      flutterwaveData: verified,
+      rawWebhook: { source: `automatic_${source}_reconciliation` }
+    });
+
+    if (result.ok) {
+      clearPendingRequery(normalizedReference);
+      flutterwaveFundingRequeryAt.delete(normalizedReference);
+      console.log('[FUNSUB_FLUTTERWAVE_FUNDING]', JSON.stringify({
+        event: 'funding.reconciled_automatically',
+        source,
+        reference: normalizedReference,
+        alreadyProcessed: Boolean(result.alreadyProcessed),
+        creditedAmount: result.creditedAmount || null,
+        chargedAmount: result.chargedAmount || null
+      }));
+    } else {
+      console.warn('[FUNSUB_FLUTTERWAVE_FUNDING]', JSON.stringify({
+        event: 'funding.automatic_reconciliation_not_credited',
+        source,
+        reference: normalizedReference,
+        reason: result.reason || 'unknown'
+      }));
+    }
+  } catch (err) {
+    console.error('[FUNSUB_FLUTTERWAVE_FUNDING]', JSON.stringify({
+      event: 'funding.automatic_reconciliation_error',
+      source,
+      reference: normalizedReference,
+      errorName: err?.name || 'Error',
+      errorCode: err?.code || err?.response?.status || null,
+      errorMessage: err?.response?.data?.message || err?.message || 'Flutterwave verification failed'
+    }));
+  }
 }
 
 async function ensurePricingRule(serviceType) {
@@ -7710,6 +7859,22 @@ app.get('/api/wallet/fund/status/:reference', requireAuth, async (req, res) => {
     );
     await client.query('COMMIT');
 
+    // The browser already polls this endpoint every three seconds. If the
+    // webhook is delayed or unavailable, verify this reference with Flutterwave
+    // in the background (throttled) and let the next poll return the new balance.
+    if (intent && String(intent.status || '').toLowerCase() !== 'successful') {
+      setImmediate(() => {
+        reconcilePendingFlutterwaveFunding(reference, 'status_poll').catch((reconcileError) => {
+          console.error('[FUNSUB_FLUTTERWAVE_FUNDING]', JSON.stringify({
+            event: 'funding.status_poll_reconciliation_unhandled_error',
+            reference,
+            errorName: reconcileError?.name || 'Error',
+            errorMessage: reconcileError?.message || 'Reconciliation failed'
+          }));
+        });
+      });
+    }
+
     return respondOk(res, {
       reference,
       intent,
@@ -8370,23 +8535,29 @@ app.get('/api/webhooks/flutterwave', (req, res) => {
 
 app.post('/api/webhooks/flutterwave', async (req, res) => {
   try {
-    const body = req.body || {};
-    const eventType = String(body.event || body.event_type || body.type || '').trim().toLowerCase();
-    const data = body.data || body;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const data = body.data && typeof body.data === 'object' ? body.data : body;
+    const eventType = String(body.type || body.event || body.event_type || '').trim().toLowerCase();
+    const hasV4Signature = Boolean(req.headers['flutterwave-signature']);
 
     console.log('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
       event: 'flutterwave.webhook.received',
       timestamp: new Date().toISOString(),
       eventType: eventType || null,
+      webhookVersion: hasV4Signature ? 'v4' : 'v3-or-unknown',
+      hasV4Signature,
       hasVerificationHash: Boolean(req.headers['verif-hash']),
+      rawBodyPresent: typeof req.rawBody === 'string' && req.rawBody.length > 0,
       bodyFieldNames: Object.keys(body).slice(0, 20),
-      dataFieldNames: Object.keys(data || {}).slice(0, 20)
+      dataFieldNames: Object.keys(data || {}).slice(0, 30)
     }));
 
     if (!isValidFlutterwaveWebhook(req)) {
       console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
         event: 'flutterwave.webhook.rejected',
         reason: 'invalid_signature',
+        webhookVersion: hasV4Signature ? 'v4' : 'v3-or-unknown',
+        webhookSecretConfigured: Boolean(FLW_WEBHOOK_HASH),
         timestamp: new Date().toISOString()
       }));
       return res.status(401).json({ success: false, message: 'Invalid webhook signature' });
@@ -8397,17 +8568,23 @@ app.post('/api/webhooks/flutterwave', async (req, res) => {
     }
 
     const reference = String(
-      data.tx_ref || data.reference || data.meta?.reference ||
-      body.tx_ref || body.reference || ''
+      data.tx_ref ||
+      data.reference ||
+      data.meta?.tx_ref ||
+      data.meta?.reference ||
+      body.tx_ref ||
+      body.reference ||
+      ''
     ).trim();
     const transactionId = String(data.id || '').trim();
 
-    if (!reference || !/^\d+$/.test(transactionId)) {
+    if (!reference) {
       console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
-        event: 'flutterwave.webhook.ignored',
-        reason: !reference ? 'missing_reference' : 'missing_transaction_id'
+        event: 'flutterwave.webhook.retry_requested',
+        reason: 'missing_reference',
+        eventType
       }));
-      return res.status(200).json({ received: true, ignored: true });
+      return res.status(500).json({ success: false, message: 'Funding reference missing; retry requested' });
     }
 
     const intentResult = await query(
@@ -8418,44 +8595,60 @@ app.post('/api/webhooks/flutterwave', async (req, res) => {
     );
     if (!intentResult.rows[0]) {
       console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
-        event: 'flutterwave.webhook.ignored',
+        event: 'flutterwave.webhook.retry_requested',
         reason: 'payment_intent_not_found',
         reference
       }));
-      return res.status(200).json({ received: true, ignored: true });
+      return res.status(500).json({ success: false, message: 'Payment intent not found; retry requested' });
     }
 
-    // Never credit from the notification body alone. Fetch the transaction from Flutterwave.
-    const verifiedData = await flutterwaveVerify(transactionId);
+    // The application creates these NGN virtual accounts through Flutterwave V3.
+    // V3 notifications carry a numeric transaction id; V4 notifications carry
+    // a charge id such as chg_*. Verify V3-created VA payments by our tx_ref in
+    // either case so the same live API credentials can safely verify the charge.
+    const verifiedData = /^\d+$/.test(transactionId)
+      ? await flutterwaveVerify(transactionId)
+      : await flutterwaveVerifyByReference(reference);
+
     if (!verifiedData) {
       throw new Error('Flutterwave transaction verification returned no data');
     }
 
-    const verifiedReference = String(verifiedData.tx_ref || verifiedData.reference || '').trim();
+    const verifiedReference = String(
+      verifiedData.tx_ref || verifiedData.reference || ''
+    ).trim();
     if (verifiedReference !== reference) {
       console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
         event: 'flutterwave.webhook.rejected',
         reason: 'verified_reference_mismatch',
-        reference
+        reference,
+        verifiedReference: verifiedReference || null
       }));
-      return res.status(200).json({ received: true, ignored: true });
+      return res.status(400).json({ success: false, message: 'Verified payment reference mismatch' });
     }
 
-    const providerStatus = normalizeStatusValue(verifiedData.status || verifiedData.tx_status || '');
-    if (!SUCCESS_STATUSES.has(providerStatus) && providerStatus !== 'successful' && providerStatus !== 'completed') {
-      return res.status(200).json({ received: true, ignored: true });
+    const providerStatus = normalizeStatusValue(
+      verifiedData.status || verifiedData.tx_status || data.status || ''
+    );
+    if (!SUCCESS_STATUSES.has(providerStatus)) {
+      if (['pending', 'processing'].includes(providerStatus)) {
+        return res.status(500).json({ success: false, message: 'Payment is not final yet; retry requested' });
+      }
+      return res.status(200).json({ received: true, ignored: true, status: providerStatus || 'unknown' });
     }
 
-    if (String(verifiedData.currency || '').toUpperCase() !== 'NGN') {
+    if (String(verifiedData.currency || data.currency || '').toUpperCase() !== 'NGN') {
       console.warn('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
         event: 'flutterwave.webhook.rejected',
         reason: 'currency_mismatch',
         reference,
-        currency: String(verifiedData.currency || '').toUpperCase()
+        currency: String(verifiedData.currency || data.currency || '').toUpperCase()
       }));
-      return res.status(200).json({ received: true, processed: false });
+      return res.status(400).json({ success: false, message: 'Unexpected payment currency' });
     }
 
+    // processFundingSuccess validates both amount (wallet value) and
+    // charged_amount (the exact customer transfer), then credits only requested_amount.
     const result = await processFundingSuccess({
       reference,
       amount: verifiedData.charged_amount ?? verifiedData.amount,
@@ -8469,10 +8662,13 @@ app.post('/api/webhooks/flutterwave', async (req, res) => {
         reference,
         reason: result.reason
       }));
+      // The payment was verified but rejected by funding validation; acknowledge
+      // it so retries do not cause duplicate investigations/credits.
       return res.status(200).json({ received: true, processed: false });
     }
 
     clearPendingRequery(reference);
+    flutterwaveFundingRequeryAt.delete(reference);
     console.log('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
       event: 'flutterwave.webhook.processed',
       reference,
@@ -8486,6 +8682,7 @@ app.post('/api/webhooks/flutterwave', async (req, res) => {
     console.error('[FUNSUB_WEBHOOK_DEBUG]', JSON.stringify({
       event: 'flutterwave.webhook.error',
       errorName: err?.name || 'Error',
+      errorCode: err?.code || err?.response?.status || null,
       errorMessage: err?.response?.data?.message || err?.message || 'Unknown error'
     }));
     // A 500 tells Flutterwave to retry after a temporary verification/database failure.
