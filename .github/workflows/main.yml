@@ -1,5 +1,5 @@
 
-name: Apply FunSub Flutterwave V4 Webhook Fix
+name: Apply FunSub Flutterwave Final Payment Validation Fix
 
 on:
   workflow_dispatch:
@@ -12,94 +12,201 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ========================================
+      # 1. CHECKOUT REPOSITORY
+      # ========================================
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Flutterwave ZIP
+      # ========================================
+      # 2. FIND AND VALIDATE EXACT ZIP
+      # ========================================
+      - name: Find and validate Flutterwave ZIP
+        id: zip
         shell: bash
         run: |
           set -euo pipefail
 
-          ZIP_FILE="FUNSUB-Flutterwave-V4-webhook-fix.zip"
+          ZIP_FILE="FUNSUB-Flutterwave-final-payment-validation-fix.zip"
 
-          echo "Checking Flutterwave update..."
+          echo "======================================"
+          echo "FUNSUB FLUTTERWAVE FINAL FIX"
+          echo "======================================"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: $ZIP_FILE was not found in repository root."
+            echo "ERROR: Expected ZIP not found."
+            echo "Expected filename: $ZIP_FILE"
+            echo ""
+            echo "ZIP files currently in repository root:"
+            find . -maxdepth 1 -type f -iname '*.zip' -print
             exit 1
           fi
+
+          echo "Checking ZIP integrity..."
 
           unzip -tq "$ZIP_FILE"
 
-          mapfile -t ACTUAL < <(
-            unzip -Z1 "$ZIP_FILE" | sort
+          echo "Checking exact ZIP contents..."
+
+          mapfile -t ACTUAL_FILES < <(
+            unzip -Z1 "$ZIP_FILE" | LC_ALL=C sort
           )
 
-          EXPECTED="$(printf '%s\n' \
-            "Backend/server.js" \
-            "onlinefund.html" | sort)"
+          EXPECTED_FILES=(
+            "Backend/server.js"
+            "onlinefund.html"
+          )
 
-          ACTUAL_TEXT="$(printf '%s\n' "${ACTUAL[@]}")"
-
-          if [ "$ACTUAL_TEXT" != "$EXPECTED" ]; then
-            echo "ERROR: Unexpected ZIP contents."
-            printf '%s\n' "${ACTUAL[@]}"
+          if [ "${#ACTUAL_FILES[@]}" -ne "${#EXPECTED_FILES[@]}" ]; then
+            echo "ERROR: ZIP must contain exactly two files."
+            printf '%s\n' "${ACTUAL_FILES[@]}"
             exit 1
           fi
 
-          echo "ZIP validation successful."
+          for i in "${!EXPECTED_FILES[@]}"; do
+            if [ "${ACTUAL_FILES[$i]}" != "${EXPECTED_FILES[$i]}" ]; then
+              echo "ERROR: ZIP contents do not match."
+              echo "Expected: ${EXPECTED_FILES[$i]}"
+              echo "Found: ${ACTUAL_FILES[$i]}"
+              exit 1
+            fi
+          done
 
-      - name: Extract and validate updated files
+          echo "ZIP integrity: OK"
+          echo "Backend/server.js: FOUND"
+          echo "onlinefund.html: FOUND"
+
+          echo "ZIP_FILE=$ZIP_FILE" >> "$GITHUB_OUTPUT"
+
+      # ========================================
+      # 3. EXTRACT INTO TEMPORARY DIRECTORY
+      # ========================================
+      - name: Extract Flutterwave update
+        id: extract
+        env:
+          ZIP_FILE: ${{ steps.zip.outputs.ZIP_FILE }}
         shell: bash
         run: |
           set -euo pipefail
 
           TEMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TEMP_DIR"' EXIT
 
-          unzip -q FUNSUB-Flutterwave-V4-webhook-fix.zip \
-            -d "$TEMP_DIR"
+          echo "$TEMP_DIR" > "$RUNNER_TEMP/funsub-temp-dir"
+
+          echo "Extracting Flutterwave update..."
+
+          unzip -q "$ZIP_FILE" -d "$TEMP_DIR"
 
           test -s "$TEMP_DIR/Backend/server.js"
           test -s "$TEMP_DIR/onlinefund.html"
 
+          echo "Both files extracted successfully."
+
+      # ========================================
+      # 4. CHECK BACKEND SYNTAX
+      # ========================================
+      - name: Validate backend JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TEMP_DIR="$(cat "$RUNNER_TEMP/funsub-temp-dir")"
+
+          echo "Checking Backend/server.js..."
+
           node --check "$TEMP_DIR/Backend/server.js"
+
+          echo "Backend JavaScript syntax: OK"
+
+      # ========================================
+      # 5. CHECK FRONTEND JAVASCRIPT
+      # ========================================
+      - name: Validate onlinefund.html
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TEMP_DIR="$(cat "$RUNNER_TEMP/funsub-temp-dir")"
 
           node - "$TEMP_DIR/onlinefund.html" <<'NODE'
           const fs = require("fs");
           const vm = require("vm");
 
           const file = process.argv[2];
-          const html = fs.readFileSync(file, "utf8");
 
-          const scripts = [
-            ...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)
-          ];
-
-          if (!scripts.length) {
-            throw new Error("No inline JavaScript found.");
+          if (!fs.existsSync(file)) {
+            throw new Error("onlinefund.html not found");
           }
 
-          scripts.forEach((match, index) => {
-            new vm.Script(match[1], {
-              filename: `onlinefund-${index}.js`
-            });
-          });
+          const html = fs.readFileSync(file, "utf8");
 
-          console.log("Funding page JavaScript is valid.");
+          let checked = 0;
+
+          const scripts = html.matchAll(
+            /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
+          );
+
+          for (const match of scripts) {
+            const attributes = match[1] || "";
+
+            if (/\bsrc\s*=/i.test(attributes)) {
+              continue;
+            }
+
+            if (/\btype\s*=\s*["']module["']/i.test(attributes)) {
+              continue;
+            }
+
+            checked++;
+
+            new vm.Script(match[2], {
+              filename: `onlinefund-inline-${checked}.js`
+            });
+          }
+
+          if (checked === 0) {
+            throw new Error("No inline JavaScript was validated");
+          }
+
+          console.log(
+            `Validated ${checked} inline JavaScript block(s).`
+          );
           NODE
 
-          test -s Backend/server.js
+          echo "Funding page validation: OK"
 
-          cp "$TEMP_DIR/Backend/server.js" Backend/server.js
-          cp "$TEMP_DIR/onlinefund.html" onlinefund.html
-
-          echo "Both files applied successfully."
-
-      - name: Update funding page cache
+      # ========================================
+      # 6. APPLY ONLY THE TWO FILES
+      # ========================================
+      - name: Apply updated FUNSUB files
         shell: bash
+        run: |
+          set -euo pipefail
+
+          TEMP_DIR="$(cat "$RUNNER_TEMP/funsub-temp-dir")"
+
+          echo "Applying Backend/server.js..."
+
+          mkdir -p Backend
+
+          cp "$TEMP_DIR/Backend/server.js" \
+             Backend/server.js
+
+          echo "Applying onlinefund.html..."
+
+          cp "$TEMP_DIR/onlinefund.html" \
+             onlinefund.html
+
+          echo ""
+          echo "Both replacement files applied."
+
+      # ========================================
+      # 7. UPDATE FUNDING PAGE CACHE
+      # ========================================
+      - name: Update frontend cache version
         env:
           CACHE_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
         run: |
           set -euo pipefail
 
@@ -107,7 +214,14 @@ jobs:
           const fs = require("fs");
 
           const file = "onlinefund.html";
-          const version = process.env.CACHE_VERSION;
+
+          const version = String(
+            process.env.CACHE_VERSION || ""
+          ).trim();
+
+          if (!version) {
+            throw new Error("Cache version is missing.");
+          }
 
           let html = fs.readFileSync(file, "utf8");
 
@@ -120,39 +234,68 @@ jobs:
             updated === html &&
             !html.includes(`api-config.js?v=${version}`)
           ) {
-            throw new Error("Could not update API cache version.");
+            throw new Error(
+              "Could not update onlinefund.html cache version."
+            );
           }
 
           fs.writeFileSync(file, updated, "utf8");
 
-          console.log("Funding page cache updated.");
+          console.log("Funding page cache version updated.");
           NODE
 
-      - name: Final verification
+      # ========================================
+      # 8. FINAL VERIFICATION
+      # ========================================
+      - name: Final project verification
         shell: bash
         run: |
           set -euo pipefail
 
-          node --check Backend/server.js
+          echo "======================================"
+          echo "FINAL VERIFICATION"
+          echo "======================================"
 
           test -s Backend/server.js
           test -s onlinefund.html
+          test -f Backend/package.json
+
+          node --check Backend/server.js
 
           git diff --check
 
-          echo "Backend: OK"
+          echo "Backend server: OK"
           echo "Funding page: OK"
-          echo "Final verification successful."
+          echo "Backend package: OK"
 
-      - name: Remove uploaded ZIP
+          echo ""
+          echo "Changed project files:"
+
+          git diff --name-only
+
+          echo ""
+          echo "FUNSUB FLUTTERWAVE UPDATE READY."
+
+      # ========================================
+      # 9. CLEAN TEMPORARY FILES
+      # ========================================
+      - name: Clean temporary extraction
+        if: always()
         shell: bash
         run: |
-          rm -f FUNSUB-Flutterwave-V4-webhook-fix.zip
+          if [ -f "$RUNNER_TEMP/funsub-temp-dir" ]; then
+            TEMP_DIR="$(cat "$RUNNER_TEMP/funsub-temp-dir")"
+            rm -rf "$TEMP_DIR"
+            rm -f "$RUNNER_TEMP/funsub-temp-dir"
+          fi
 
-      - name: Commit changes
+      # ========================================
+      # 10. COMMIT UPDATED FILES
+      # ========================================
+      - name: Commit Flutterwave changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Fix FunSub Flutterwave V4 wallet funding"
+          commit_message: "Fix FUNSUB Flutterwave final payment validation"
           commit_user_name: github-actions[bot]
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
           
