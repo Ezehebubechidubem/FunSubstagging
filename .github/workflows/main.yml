@@ -1,4 +1,5 @@
-name: Apply FunSub Flutterwave Funding Update
+
+name: Apply FunSub Flutterwave V4 Webhook Fix
 
 on:
   workflow_dispatch:
@@ -7,116 +8,151 @@ permissions:
   contents: write
 
 jobs:
-  apply-flutterwave-update:
+  apply-flutterwave-fix:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate and apply Flutterwave files
+      - name: Validate Flutterwave ZIP
         shell: bash
-        env:
-          CACHE_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
 
-          ZIP_FILE="FUNSUB-Flutterwave-onlinefund-update.zip"
+          ZIP_FILE="FUNSUB-Flutterwave-V4-webhook-fix.zip"
 
-          echo "======================================"
-          echo "FUNSUB FLUTTERWAVE UPDATE"
-          echo "======================================"
+          echo "Checking Flutterwave update..."
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: $ZIP_FILE not found in repository root."
+            echo "ERROR: $ZIP_FILE was not found in repository root."
             exit 1
           fi
 
-          echo "Checking ZIP integrity..."
           unzip -tq "$ZIP_FILE"
 
-          mapfile -t ZIP_ENTRIES < <(
+          mapfile -t ACTUAL < <(
             unzip -Z1 "$ZIP_FILE" | sort
           )
 
-          EXPECTED_ENTRIES="$(printf '%s\n' \
+          EXPECTED="$(printf '%s\n' \
             "Backend/server.js" \
             "onlinefund.html" | sort)"
 
-          ACTUAL_ENTRIES="$(printf '%s\n' "${ZIP_ENTRIES[@]}")"
+          ACTUAL_TEXT="$(printf '%s\n' "${ACTUAL[@]}")"
 
-          if [ "$ACTUAL_ENTRIES" != "$EXPECTED_ENTRIES" ]; then
-            echo "ERROR: ZIP does not contain the expected two files."
-            printf '%s\n' "${ZIP_ENTRIES[@]}"
+          if [ "$ACTUAL_TEXT" != "$EXPECTED" ]; then
+            echo "ERROR: Unexpected ZIP contents."
+            printf '%s\n' "${ACTUAL[@]}"
             exit 1
           fi
+
+          echo "ZIP validation successful."
+
+      - name: Extract and validate updated files
+        shell: bash
+        run: |
+          set -euo pipefail
 
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
 
-          unzip -q "$ZIP_FILE" -d "$TEMP_DIR"
+          unzip -q FUNSUB-Flutterwave-V4-webhook-fix.zip \
+            -d "$TEMP_DIR"
 
           test -s "$TEMP_DIR/Backend/server.js"
           test -s "$TEMP_DIR/onlinefund.html"
 
-          echo "Checking backend JavaScript..."
           node --check "$TEMP_DIR/Backend/server.js"
 
-          echo "Checking frontend JavaScript..."
-          node - "$TEMP_DIR/onlinefund.html" "$CACHE_VERSION" <<'NODE'
+          node - "$TEMP_DIR/onlinefund.html" <<'NODE'
           const fs = require("fs");
           const vm = require("vm");
 
           const file = process.argv[2];
-          const version = process.argv[3];
-
-          let html = fs.readFileSync(file, "utf8");
+          const html = fs.readFileSync(file, "utf8");
 
           const scripts = [
             ...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)
           ];
 
           if (!scripts.length) {
-            throw new Error("No inline JavaScript found in onlinefund.html");
+            throw new Error("No inline JavaScript found.");
           }
 
           scripts.forEach((match, index) => {
             new vm.Script(match[1], {
-              filename: `onlinefund-inline-${index}.js`
+              filename: `onlinefund-${index}.js`
             });
           });
 
-          html = html.replace(
-            /api-config\.js(?:\?v=[^"' >]*)?/g,
-            `api-config.js?v=${version}`
-          );
-
-          fs.writeFileSync(file, html, "utf8");
-
-          console.log("Frontend JavaScript and cache version verified.");
+          console.log("Funding page JavaScript is valid.");
           NODE
 
-          echo "Applying the two files..."
-
-          mkdir -p Backend
+          test -s Backend/server.js
 
           cp "$TEMP_DIR/Backend/server.js" Backend/server.js
           cp "$TEMP_DIR/onlinefund.html" onlinefund.html
 
-          rm -f "$ZIP_FILE"
+          echo "Both files applied successfully."
+
+      - name: Update funding page cache
+        shell: bash
+        env:
+          CACHE_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const file = "onlinefund.html";
+          const version = process.env.CACHE_VERSION;
+
+          let html = fs.readFileSync(file, "utf8");
+
+          const updated = html.replace(
+            /api-config\.js(?:\?v=[^"' >]*)?/g,
+            `api-config.js?v=${version}`
+          );
+
+          if (
+            updated === html &&
+            !html.includes(`api-config.js?v=${version}`)
+          ) {
+            throw new Error("Could not update API cache version.");
+          }
+
+          fs.writeFileSync(file, updated, "utf8");
+
+          console.log("Funding page cache updated.");
+          NODE
+
+      - name: Final verification
+        shell: bash
+        run: |
+          set -euo pipefail
 
           node --check Backend/server.js
+
+          test -s Backend/server.js
+          test -s onlinefund.html
+
           git diff --check
 
-          echo ""
-          echo "Flutterwave update applied successfully."
+          echo "Backend: OK"
+          echo "Funding page: OK"
+          echo "Final verification successful."
 
-          git status --short
+      - name: Remove uploaded ZIP
+        shell: bash
+        run: |
+          rm -f FUNSUB-Flutterwave-V4-webhook-fix.zip
 
-      - name: Commit updated files
+      - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Fix FunSub Flutterwave wallet funding"
+          commit_message: "Fix FunSub Flutterwave V4 wallet funding"
           commit_user_name: github-actions[bot]
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
           
