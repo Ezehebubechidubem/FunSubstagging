@@ -3893,7 +3893,16 @@ async function processFundingSuccess({ reference, amount, flutterwaveData = {}, 
     const expectedChargeKobo = Math.round(payableAmount * 100);
     const actualBaseKobo = Math.round(providerAmount * 100);
     const actualChargeKobo = Math.round(chargedAmount * 100);
-    const amountMatches = actualBaseKobo === expectedBaseKobo;
+
+    // Flutterwave's verified NGN virtual-account response can report `amount`
+    // as the full account transfer (for example, 102.00) rather than the
+    // wallet's requested amount (100.00). The authoritative full-transfer
+    // field is `charged_amount`; that MUST exactly match the intent's payable
+    // amount. Accept `amount` when it is either the requested wallet amount or
+    // the full payable amount, while crediting requestedAmount only.
+    const amountMatches =
+      actualBaseKobo === expectedBaseKobo ||
+      actualBaseKobo === expectedChargeKobo;
     const chargeMatches = actualChargeKobo === expectedChargeKobo;
     const currencyMatches = currency === 'NGN';
     const statusMatches = SUCCESS_STATUSES.has(providerStatus) ||
