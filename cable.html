@@ -573,9 +573,39 @@
         width:100%;
       }
     }
-  .provider-fallback-mark{display:grid;place-items:center;width:100%;height:100%;min-height:48px;border-radius:10px;background:linear-gradient(145deg,#fff4c7,#f2d36e);color:#654900;font-weight:900;font-size:18px} 
+  .provider-fallback-mark{display:grid;place-items:center;width:100%;height:100%;min-height:48px;border-radius:10px;background:linear-gradient(145deg,#fff4c7,#f2d36e);color:#654900;font-weight:900;font-size:18px}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+<style id="funsub-gold-provider-selection">
+  .provider-grid .provider-card,
+  .platform-grid .platform-card {
+    border: 2px solid var(--border);
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .provider-grid .provider-card:hover,
+  .provider-grid .provider-card:focus-visible,
+  .provider-grid .provider-card.active,
+  .platform-grid .platform-card:hover,
+  .platform-grid .platform-card:focus-visible,
+  .platform-grid .platform-card.active {
+    border-color: var(--gold) !important;
+    background: var(--gold-soft) !important;
+    box-shadow: 0 0 0 3px rgba(212,175,55,.18), 0 8px 18px rgba(212,175,55,.13) !important;
+  }
+
+  .provider-grid .provider-card:hover,
+  .platform-grid .platform-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .provider-grid .provider-card:active,
+  .platform-grid .platform-card:active {
+    transform: translateY(0) scale(.985);
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -591,22 +621,22 @@
       <div class="provider-grid" id="providerGrid">
         <div class="provider-card active" data-provider="dstv" data-label="DStv">
           <img src="images/providers/dstv.svg" alt="DStv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/dstv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));}">
-          
+
         </div>
 
         <div class="provider-card" data-provider="gotv" data-label="GOtv">
           <img src="images/providers/gotv.svg" alt="GOtv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/gotv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));}">
-       
+
         </div>
 
         <div class="provider-card" data-provider="startimes" data-label="Startimes">
           <img src="images/providers/startimes.svg" alt="StarTimes" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/startimes.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));}">
-        
+
         </div>
 
         <div class="provider-card" data-provider="showmax" data-label="Showmax">
           <img src="images/providers/showmax.svg" alt="Showmax" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/showmax.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));}">
-         
+
         </div>
       </div>
 

@@ -726,7 +726,7 @@
       .receipt-footer{padding-top:9px;font-size:10px}
       .modal-close-btn{top:12px;right:12px;width:38px;height:38px;font-size:20px}
     }
-  
+
     .tx-logo-fallback-text{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:linear-gradient(145deg,#fff4c7,#f3d77b);color:#684900;font-size:12px;font-weight:900;letter-spacing:.02em}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
@@ -1017,18 +1017,96 @@
     return normalizeStatus(tx?.category || tx?.type || meta?.serviceType || meta?.category);
   }
 
+  function isWalletFundingTransaction(tx) {
+    const meta = getMeta(tx);
+    const serviceText = [
+      tx?.category, tx?.type, meta?.category, meta?.serviceType,
+      meta?.purpose, meta?.transactionPurpose, meta?.transaction_type,
+      meta?.description, tx?.description
+    ].filter(Boolean).join(" ").toLowerCase();
+    const normalized = serviceText.replace(/[^a-z0-9]/g, "");
+
+    // A betting deposit is a service purchase, not a wallet deposit.
+    if (/betting|bet9ja|sportybet|1xbet/.test(normalized)) return false;
+    if (/airtime|datapurchase|cabletv|electricity|rechargepin|datapin/.test(normalized)) return false;
+
+    const reference = String(meta?.reference || meta?.tx_ref || tx?.reference || "").toLowerCase();
+    return /wallet|walletfund|walletdeposit|virtualaccount|deposit|funding|topup/.test(normalized)
+      || /^fund[-_]/.test(reference);
+  }
+
   function getActorInfo(tx) {
-    const resolved = window.FUNSUB_PROVIDER_LOGOS
+    const meta = getMeta(tx);
+    let resolved = window.FUNSUB_PROVIDER_LOGOS
       ? window.FUNSUB_PROVIDER_LOGOS.forTransaction(tx)
-      : { label: "Transaction", logo: "images/providers/transaction.svg" };
+      : { key: "transaction", label: "Transaction", logo: "images/providers/transaction.svg" };
+
+    const walletFunding = isWalletFundingTransaction(tx);
+    if (walletFunding && window.FUNSUB_PROVIDER_LOGOS) {
+      const declaredMethod = String(
+        meta?.gateway || meta?.gatewayName || meta?.gateway_name ||
+        meta?.payment_gateway || meta?.paymentGateway || meta?.provider || ""
+      ).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      if (/manual/.test(declaredMethod)) {
+        resolved = window.FUNSUB_PROVIDER_LOGOS.resolve("manualfunding");
+      } else if (/banktransfer/.test(declaredMethod)) {
+        resolved = window.FUNSUB_PROVIDER_LOGOS.resolve("banktransfer");
+      } else {
+        // FUNSUB wallet funding currently uses Flutterwave. The transfer method
+        // (bank_transfer) is not the payment gateway and must not replace its logo.
+        resolved = window.FUNSUB_PROVIDER_LOGOS.resolve("flutterwave");
+      }
+    }
+
     const category = getCategory(tx);
     const networkMode = /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
     return {
+      key: resolved.key || "transaction",
       label: resolved.label || "Transaction",
       logo: resolved.logo || "images/providers/transaction.svg",
       isNetwork: networkMode,
+      isWalletFunding: walletFunding,
       fallbackLogo: "images/providers/transaction.svg"
     };
+  }
+
+  function handleTransactionLogoError(img) {
+    if (!img) return;
+    const key = String(img.dataset.logoKey || "").toLowerCase();
+    const flutterwaveAlternates = [
+      "images/providers/flutterwave.png",
+      "images/providers/flutterwave.jpg",
+      "images/providers/flutterwave-logo.svg",
+      "images/providers/flutterwave-logo.png",
+      "images/providers/flutter-wave.svg",
+      "images/providers/flutter-wave.png",
+      "images/providers/Flutterwave.svg",
+      "images/providers/Flutterwave.png",
+      "images/flutterwave.svg",
+      "images/flutterwave.png",
+      "images/flutterwave.jpg"
+    ];
+
+    if (key === "flutterwave") {
+      const attempt = Number(img.dataset.logoAttempt || 0);
+      if (attempt < flutterwaveAlternates.length) {
+        img.dataset.logoAttempt = String(attempt + 1);
+        img.src = flutterwaveAlternates[attempt];
+        return;
+      }
+    }
+
+    if (img.dataset.genericFallback !== "1" && !/transaction\.svg(?:[?#].*)?$/i.test(img.getAttribute("src") || "")) {
+      img.dataset.genericFallback = "1";
+      img.src = "images/providers/transaction.svg";
+      return;
+    }
+
+    const fallback = document.createElement("span");
+    fallback.className = "tx-logo-fallback-text";
+    fallback.textContent = String(img.alt || "TX").replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "TX";
+    img.replaceWith(fallback);
   }
 
   function getServiceLabel(tx) {
@@ -1150,10 +1228,10 @@
       .replace(/'/g, '&#039;');
   }
 
-  function detailItem(label, value, { logo = '', text = '', copyValue = '', statusKey = '' } = {}) {
+  function detailItem(label, value, { logo = '', text = '', copyValue = '', statusKey = '', logoKey = '' } = {}) {
     const logoHtml = logo || text ? `
       <span class="provider-mini">
-        ${logo ? `<img src="${logo}" alt="${escapeHtml(text || label)}" onerror="this.onerror=null;this.src='images/providers/transaction.svg';">` : ''}
+        ${logo ? `<img src="${logo}" data-logo-key="${escapeHtml(logoKey)}" alt="${escapeHtml(text || label)}" onerror="handleTransactionLogoError(this);">` : ''}
         ${text ? `<span>${escapeHtml(text)}</span>` : ''}
       </span>` : '';
 
@@ -1205,7 +1283,7 @@
         <div class="tx-left">
           <div class="tx-logo">
             ${actor.logo
-              ? `<img src="${actor.logo}" alt="${escapeHtml(actor.label)}" onerror="this.onerror=null;this.src='images/providers/transaction.svg';">`
+              ? `<img src="${actor.logo}" data-logo-key="${escapeHtml(actor.key)}" alt="${escapeHtml(actor.label)}" onerror="handleTransactionLogoError(this);">`
               : `<span class="tx-logo-fallback-text">${escapeHtml((actor.label || 'TX').replace(/[^a-z0-9]/gi,'').slice(0,2).toUpperCase())}</span>`}
           </div>
           <div class="tx-meta">
@@ -1248,30 +1326,35 @@
     rows.push(detailItem('Request ID', requestId, { copyValue: requestId }));
 
     if (category.includes('airtime')) {
-      rows.push(detailItem('Network', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Network', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
       rows.push(detailItem('Phone Number', phone));
     } else if (category.includes('data')) {
-      rows.push(detailItem('Network', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Network', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
       rows.push(detailItem('Phone Number', phone));
     } else if (category === 'cable_tv' || category === 'cable') {
-      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
       rows.push(detailItem('Customer Name', meta.customer_name || meta.customerName || '—'));
       rows.push(detailItem('Smartcard / IUC', meta.customer_id || meta.smartcard_number || meta.account_number || '—'));
       rows.push(detailItem('Package', meta.packageDisplay || meta.packageName || meta.plan_name || '—'));
       rows.push(detailItem('Subscription Type', (meta.subscription_type_label || meta.subscription_type || 'renew').replace(/_/g, ' ')));
     } else if (category === 'betting') {
-      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
       rows.push(detailItem('Betting ID', meta.customer_id || meta.customerId || '—'));
     } else if (category === 'electricity') {
-      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
       rows.push(detailItem('Customer Name', meta.customer_name || meta.customerName || '—'));
       rows.push(detailItem('Meter Number', meta.meter_number || meta.meterNumber || meta.customer_id || '—'));
       if (meta.token) rows.push(detailItem('Token', meta.token));
-    } else if (category.includes('wallet') || category.includes('fund')) {
-      rows.push(detailItem('Payment Method', prettyName(meta.gateway || meta.provider || 'Flutterwave')));
+    } else if (actor.isWalletFunding || category.includes('wallet') || category.includes('fund')) {
+      const paymentMethodLabel = actor.label || prettyName(meta.gateway || meta.provider || 'Flutterwave');
+      rows.push(detailItem('Payment Method', '', {
+        logo: actor.logo,
+        text: paymentMethodLabel,
+        logoKey: actor.key
+      }));
       rows.push(detailItem('Phone Number', phone));
     } else {
-      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label }));
+      rows.push(detailItem('Provider', '', { logo: actor.logo, text: actor.label, logoKey: actor.key }));
     }
 
     if (before !== undefined && after !== undefined) {

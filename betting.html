@@ -76,6 +76,36 @@
 .bet-provider-fallback{width:46px;height:46px;margin-bottom:6px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#fff4c7,#f2d36e);color:#674b00;font-weight:900;font-size:12px;letter-spacing:.02em}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+<style id="funsub-gold-provider-selection">
+  .provider-grid .provider-card,
+  .platform-grid .platform-card {
+    border: 2px solid var(--border);
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .provider-grid .provider-card:hover,
+  .provider-grid .provider-card:focus-visible,
+  .provider-grid .provider-card.active,
+  .platform-grid .platform-card:hover,
+  .platform-grid .platform-card:focus-visible,
+  .platform-grid .platform-card.active {
+    border-color: var(--gold) !important;
+    background: var(--gold-soft) !important;
+    box-shadow: 0 0 0 3px rgba(212,175,55,.18), 0 8px 18px rgba(212,175,55,.13) !important;
+  }
+
+  .provider-grid .provider-card:hover,
+  .platform-grid .platform-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .provider-grid .provider-card:active,
+  .platform-grid .platform-card:active {
+    transform: translateY(0) scale(.985);
+  }
+</style>
+
 </head>
 
 <body>
