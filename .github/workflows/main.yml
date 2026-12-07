@@ -27,7 +27,7 @@ jobs:
           PATCH_DIR="${RUNNER_TEMP}/funsub-frontend-polish"
 
           if [ ! -f "$ARCHIVE" ]; then
-            echo "ERROR: $ARCHIVE was not found in the repository root."
+            echo "ERROR: $ARCHIVE was not found."
             exit 1
           fi
 
@@ -55,16 +55,22 @@ jobs:
             FUNSUB-LOGO-FILENAME-MAP.txt
           )
 
-          echo "Checking all required files..."
+          echo "Checking required files..."
 
           for file in "${FILES[@]}"; do
             if [ ! -f "$PATCH_DIR/$file" ]; then
-              echo "ERROR: Missing file in ZIP: $file"
+              echo "ERROR: Missing file: $file"
               exit 1
             fi
           done
 
-          echo "Extracting updated files..."
+          echo "Cleaning reported trailing whitespace..."
+
+          sed -i '660s/[[:blank:]]*$//' "$PATCH_DIR/electricity.html"
+          sed -i '55s/[[:blank:]]*$//' "$PATCH_DIR/index.html"
+          sed -i '868s/[[:blank:]]*$//' "$PATCH_DIR/register.html"
+
+          echo "Copying updated files..."
 
           for file in "${FILES[@]}"; do
             cp -f "$PATCH_DIR/$file" "$GITHUB_WORKSPACE/$file"
@@ -73,12 +79,14 @@ jobs:
 
           cd "$GITHUB_WORKSPACE"
 
-          git diff --check
-
           node --check provider-logos.js
           node --check sw.js
 
-          echo "FUNSUB frontend files extracted successfully."
+          echo "Checking Git whitespace..."
+
+          git diff --check
+
+          echo "All validation checks passed."
 
       - name: Commit updated files
         shell: bash
@@ -107,11 +115,11 @@ jobs:
             FUNSUB-LOGO-FILENAME-MAP.txt
 
           if git diff --cached --quiet; then
-            echo "No file changes to commit."
+            echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "Polish FUNSUB frontend and fix provider logo mapping"
+          git commit -m "Polish FUNSUB frontend and fix logo mappings"
 
           git push
 
