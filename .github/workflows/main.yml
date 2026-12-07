@@ -1,94 +1,74 @@
-name: Apply FUNSUB Frontend Polish
+name: Apply FUNSUB UI Fixes
 
 on:
   workflow_dispatch:
 
   push:
     paths:
-      - "FUNSUB-Frontend-Polish-Dec-07.zip"
+      - "FUNSUB-UI-Fixes-Dec-07.zip"
 
 permissions:
   contents: write
 
 jobs:
-  extract-and-update:
+  apply-ui-fixes:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate and extract FUNSUB update
+      - name: Validate and extract the exact update files
         shell: bash
         run: |
           set -euo pipefail
 
-          ARCHIVE="FUNSUB-Frontend-Polish-Dec-07.zip"
-          PATCH_DIR="${RUNNER_TEMP}/funsub-frontend-polish"
+          ARCHIVE="FUNSUB-UI-Fixes-Dec-07.zip"
+          TEMP_DIR="${RUNNER_TEMP}/funsub-ui-fixes"
 
           if [ ! -f "$ARCHIVE" ]; then
-            echo "ERROR: $ARCHIVE was not found."
+            echo "ERROR: ZIP must be uploaded to repository root."
             exit 1
           fi
 
-          rm -rf "$PATCH_DIR"
-          mkdir -p "$PATCH_DIR"
+          rm -rf "$TEMP_DIR"
+          mkdir -p "$TEMP_DIR"
 
+          echo "Checking ZIP integrity..."
           unzip -t "$ARCHIVE"
-          unzip -q "$ARCHIVE" -d "$PATCH_DIR"
+          unzip -q "$ARCHIVE" -d "$TEMP_DIR"
 
           FILES=(
-            dashboard.html
-            transaction.html
-            login.html
-            register.html
-            index.html
-            electricity.html
-            betting.html
-            cable.html
-            pricing.html
-            viewpin.html
-            airtime.html
-            data.html
-            provider-logos.js
-            sw.js
-            FUNSUB-LOGO-FILENAME-MAP.txt
+            "transaction.html"
+            "login.html"
+            "cable.html"
+            "betting.html"
+            "electricity.html"
           )
 
           echo "Checking required files..."
 
           for file in "${FILES[@]}"; do
-            if [ ! -f "$PATCH_DIR/$file" ]; then
+            if [ ! -s "$TEMP_DIR/$file" ]; then
               echo "ERROR: Missing file: $file"
               exit 1
             fi
           done
 
-          echo "Cleaning reported trailing whitespace..."
-
-          sed -i '660s/[[:blank:]]*$//' "$PATCH_DIR/electricity.html"
-          sed -i '55s/[[:blank:]]*$//' "$PATCH_DIR/index.html"
-          sed -i '868s/[[:blank:]]*$//' "$PATCH_DIR/register.html"
-
-          echo "Copying updated files..."
+          echo "Applying five updated files..."
 
           for file in "${FILES[@]}"; do
-            cp -f "$PATCH_DIR/$file" "$GITHUB_WORKSPACE/$file"
+            cp -f "$TEMP_DIR/$file" "$GITHUB_WORKSPACE/$file"
             echo "Updated: $file"
           done
 
           cd "$GITHUB_WORKSPACE"
 
-          node --check provider-logos.js
-          node --check sw.js
-
-          echo "Checking Git whitespace..."
-
           git diff --check
 
-          echo "All validation checks passed."
+          echo "Extraction and validation successful."
 
-      - name: Commit updated files
+      - name: Commit updated frontend files
         shell: bash
         run: |
           set -euo pipefail
@@ -98,29 +78,21 @@ jobs:
             "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -- \
-            dashboard.html \
             transaction.html \
             login.html \
-            register.html \
-            index.html \
-            electricity.html \
-            betting.html \
             cable.html \
-            pricing.html \
-            viewpin.html \
-            airtime.html \
-            data.html \
-            provider-logos.js \
-            sw.js \
-            FUNSUB-LOGO-FILENAME-MAP.txt
+            betting.html \
+            electricity.html
+
+          git diff --cached --check
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "Polish FUNSUB frontend and fix logo mappings"
+          git commit -m "Fix Flutterwave receipt logo and provider selection UI"
 
           git push
 
-          echo "FUNSUB frontend update committed successfully."
+          echo "FUNSUB UI fixes committed successfully."
