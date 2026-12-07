@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -655,6 +655,32 @@
       transform:translateX(-50%) translateY(0);
     }
 
+
+    /* The receipt remains a light document even when the app uses dark mode. */
+    .receipt-card{color-scheme:light;background:linear-gradient(180deg,#0b0b0d 0 34%,#f7f7f7 34% 100%);color:#111827}
+    .receipt-card .receipt-body{background:#f7f7f7}
+    .receipt-card .detail-card{background:#ffffff !important;color:#111827 !important}
+    .receipt-card .detail-row{background:#ffffff}
+    .receipt-card .detail-label{color:#4b5563 !important;font-weight:600}
+    .receipt-card .detail-value,
+    .receipt-card .detail-text,
+    .receipt-card .provider-mini span{color:#111827 !important;opacity:1 !important}
+    .receipt-card .detail-row{font-size:13px;line-height:1.35}
+    .receipt-card .detail-value{font-weight:700}
+    .receipt-card .provider-mini img{background:#fff}
+    body.dark .receipt-card,
+    body.dark .receipt-card .receipt-body,
+    body.dark .receipt-card .detail-card,
+    body.dark .receipt-card .detail-row{background-color:#fff !important}
+    body.dark .receipt-card .detail-label{color:#4b5563 !important}
+    body.dark .receipt-card .detail-value,
+    body.dark .receipt-card .detail-text,
+    body.dark .receipt-card .provider-mini span{color:#111827 !important}
+    body.dark .receipt-card .status-inline.success{color:#087443 !important}
+    body.dark .receipt-card .status-inline.pending{color:#8a5b00 !important}
+    body.dark .receipt-card .status-inline.reversed{color:#1d4ed8 !important}
+    body.dark .receipt-card .status-inline.failed{color:#b42318 !important}
+
     @media print{
       body{background:#fff !important}
       body *{visibility:hidden !important}
@@ -704,6 +730,31 @@
     .tx-logo-fallback-text{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:linear-gradient(145deg,#fff4c7,#f3d77b);color:#684900;font-size:12px;font-weight:900;letter-spacing:.02em}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+  <style id="receipt-readable-overrides">
+    /* Receipt details stay dark on their white paper, even when the app is in dark mode. */
+    #receiptModal .receipt-card .receipt-body,
+    #receiptModal .receipt-card .detail-card,
+    #receiptModal .receipt-card .detail-row { background:#fff !important; }
+    #receiptModal .receipt-card .detail-card { border-color:#d7dbe1 !important; }
+    #receiptModal .receipt-card .detail-label { color:#4b5563 !important; font-weight:650; }
+    #receiptModal .receipt-card .detail-value,
+    #receiptModal .receipt-card .detail-text,
+    #receiptModal .receipt-card .provider-mini span { color:#111827 !important; opacity:1 !important; }
+    #receiptModal .receipt-card .detail-value { font-size:13px; line-height:1.4; font-weight:750; }
+    #receiptModal .receipt-card .status-inline.success,
+    #receiptModal .receipt-card .status-inline.successful { color:#087443 !important; }
+    #receiptModal .receipt-card .status-inline.pending { color:#8a5b00 !important; }
+    #receiptModal .receipt-card .status-inline.reversed { color:#1d4ed8 !important; }
+    #receiptModal .receipt-card .status-inline.failed { color:#b42318 !important; }
+    body.dark #receiptModal .receipt-card,
+    body.dark #receiptModal .receipt-card .receipt-body,
+    body.dark #receiptModal .receipt-card .detail-card,
+    body.dark #receiptModal .receipt-card .detail-row { background-color:#fff !important; }
+    body.dark #receiptModal .receipt-card .detail-label { color:#4b5563 !important; }
+    body.dark #receiptModal .receipt-card .detail-value,
+    body.dark #receiptModal .receipt-card .detail-text,
+    body.dark #receiptModal .receipt-card .provider-mini span { color:#111827 !important; }
+  </style>
 </head>
 <body>
   <div class="page">
@@ -831,6 +882,7 @@
   <div class="toast" id="toast">Copied</div>
 <script src="user-session.js"></script>
   <script src="theme.js" defer></script>
+  <script src="provider-logos.js?v=20261207-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
@@ -860,38 +912,6 @@
   const downloadBtn = document.getElementById('downloadBtn');
   const saveBtn = document.getElementById('saveBtn');
   const toast = document.getElementById('toast');
-
-  const providerLogos = {
-    mtn: 'images/mtn.jpeg', airtel: 'images/airtel.png', glo: 'images/glo.png', '9mobile': 'images/9mobile.png',
-    dstv: 'https://i.postimg.cc/3rDPvc8h/dstv-logo-transparent.png',
-    gotv: 'https://i.postimg.cc/mrRqfLCB/gotv-logo-transparent.png',
-    startimes: 'https://i.postimg.cc/4xrcmywq/startimes-logo-transparent.png',
-    showmax: 'https://i.postimg.cc/gjTJQt7r/showmax-logo-transparent.png',
-    bet9ja: 'https://i.postimg.cc/g2YWYTTF/IMG-20260704-153103.jpg',
-    '1xbet': 'https://i.postimg.cc/MKq4Rjbz/IMG-20260704-153140.jpg',
-    bangbet: 'https://i.postimg.cc/Y2RjKZRS/IMG-20260704-160404.jpg',
-    betking: 'https://i.postimg.cc/V6XG0YJ4/IMG-20260704-153020.jpg',
-    betland: 'https://i.postimg.cc/fytPK6TK/IMG-20260704-160941.jpg',
-    betlion: 'https://i.postimg.cc/NGC92ZHC/IMG-20260704-161648.jpg',
-    betway: 'https://i.postimg.cc/qqM5PP7Q/IMG-20260704-155102.jpg',
-    cloudbet: 'images/providers/cloudbet.svg', livescorebet: 'images/providers/livescorebet.svg',
-    merrybet: 'images/providers/merrybet.svg', naijabet: 'images/providers/naijabet.svg',
-    nairabet: 'images/providers/nairabet.svg',
-    supabet: 'https://i.postimg.cc/13ycyfCk/IMG-20260723-094024.jpg',
-    sportybet: 'images/providers/sportybet.svg',
-    ekedc: 'images/providers/ekedc.svg', ikeja: 'images/providers/ikedc.svg', ikedc: 'images/providers/ikedc.svg',
-    aedc: 'images/providers/aedc.svg', phed: 'images/providers/phedc.svg', phedc: 'images/providers/phedc.svg',
-    portharcourt: 'images/providers/phedc.svg', eedc: 'images/providers/eedc.svg', enugu: 'images/providers/eedc.svg',
-    bedc: 'images/providers/bedc.svg', benin: 'images/providers/bedc.svg', ibedc: 'images/providers/ibedc.svg',
-    ibadan: 'images/providers/ibedc.svg', kedco: 'images/providers/kedco.svg', kano: 'images/providers/kedco.svg',
-    kaedco: 'images/providers/kaedco.svg', jed: 'images/providers/jedc.svg', jedc: 'images/providers/jedc.svg',
-    jos: 'images/providers/jedc.svg', yedc: 'images/providers/yedc.svg', yola: 'images/providers/yedc.svg',
-    flutterwave: 'images/providers/flutterwave.svg', opay: 'images/opay.png', palmpay: 'images/palmpay.png',
-    manual: 'images/providers/manual.svg', manualfunding: 'images/providers/manual.svg', banktransfer: 'images/providers/manual.svg',
-    wallet: 'images/providers/wallet.svg', electricity: 'images/providers/electricity.svg', cable: 'images/providers/cable.svg',
-    cabletv: 'images/providers/cable.svg', betting: 'images/providers/betting.svg', data: 'images/providers/data.svg',
-    airtime: 'images/providers/airtime.svg'
-  };;
 
   const state = {
     all: [],
@@ -947,8 +967,18 @@
   }
 
   function formatMoney(value) {
-    const num = Math.ceil(Number(value || 0));
+    const num = Math.ceil(Math.abs(Number(value || 0)));
     return '₦' + num.toLocaleString('en-NG');
+  }
+
+  function isCreditTransaction(tx) {
+    return window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.isCreditTransaction(tx)
+      : false;
+  }
+
+  function formatSignedAmount(tx) {
+    return `${isCreditTransaction(tx) ? '+' : '-'}${formatMoney(tx?.amount)}`;
   }
 
   function formatDateTime(value) {
@@ -988,36 +1018,17 @@
   }
 
   function getActorInfo(tx) {
-    const meta = getMeta(tx);
+    const resolved = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.forTransaction(tx)
+      : { label: "Transaction", logo: "images/providers/transaction.svg" };
     const category = getCategory(tx);
-    const networkMode = category.includes('airtime') || category.includes('data') || category.includes('recharge_pin') || category.includes('data_pin');
-
-    let raw = '';
-    if (category.includes('airtime')) {
-      raw = getNested(meta, 'providerResponse.data.network') || getNested(meta, 'providerResponse.data.service_name') || meta.network || meta.networkName || getNested(meta, 'selectedPlan.meta.network') || meta.service_id || meta.providerLabel || '';
-    } else if (category.includes('data')) {
-      raw = getNested(meta, 'providerResponse.data.network') || meta.network || meta.networkName || getNested(meta, 'selectedPlan.meta.network') || meta.service_id || meta.providerLabel || '';
-    } else if (category.includes('wallet') || category.includes('fund')) {
-      raw = meta.gateway || meta.provider || 'Flutterwave';
-    } else {
-      raw = meta.providerLabel || meta.service_id || meta.provider || tx?.provider || '';
-    }
-
-    if (['iacafe', 'aicafe', 'mysubwallet'].includes(normalizeStatus(raw))) {
-      raw = networkMode
-        ? (meta.network || meta.networkName || getNested(meta, 'selectedPlan.meta.network') || getNested(meta, 'providerResponse.data.network') || meta.service_id || meta.providerLabel || '')
-        : (meta.providerLabel || meta.service_id || getNested(meta, 'selectedPlan.meta.service_id') || category || '');
-    }
-
-    const label = prettyName(raw || (networkMode ? 'Network' : 'Provider'));
-    const key = normalizeStatus(raw || label);
-    const localFallback = key === 'mtn' ? 'images/mtn.jpeg'
-      : key === 'airtel' ? 'images/airtel.png'
-      : key === 'glo' ? 'images/glo.png'
-      : key === '9mobile' ? 'images/9mobile.png'
-      : `images/providers/${key}.svg`;
-    const logo = providerLogos[key] || providerLogos[normalizeStatus(label)] || localFallback;
-    return { label, logo, isNetwork: networkMode, fallbackLogo: localFallback };
+    const networkMode = /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
+    return {
+      label: resolved.label || "Transaction",
+      logo: resolved.logo || "images/providers/transaction.svg",
+      isNetwork: networkMode,
+      fallbackLogo: "images/providers/transaction.svg"
+    };
   }
 
   function getServiceLabel(tx) {
@@ -1053,6 +1064,7 @@
     );
     const dataSize = (planName.match(/\d+(?:\.\d+)?\s*(?:GB|MB|TB)/i) || [])[0] || '';
 
+    if (category.includes('referral') || String(tx?.type || '').toLowerCase().includes('referral_reward')) return 'Referral Reward';
     if (category.includes('airtime')) return `${actor.label} Airtime`;
     if (category.includes('data')) return [actor.label, 'Data', dataSize].filter(Boolean).join(' ');
     if (category.includes('cable')) return `${actor.label} Cable TV`;
@@ -1141,7 +1153,7 @@
   function detailItem(label, value, { logo = '', text = '', copyValue = '', statusKey = '' } = {}) {
     const logoHtml = logo || text ? `
       <span class="provider-mini">
-        ${logo ? `<img src="${logo}" alt="${escapeHtml(text || label)}">` : ''}
+        ${logo ? `<img src="${logo}" alt="${escapeHtml(text || label)}" onerror="this.onerror=null;this.src='images/providers/transaction.svg';">` : ''}
         ${text ? `<span>${escapeHtml(text)}</span>` : ''}
       </span>` : '';
 
@@ -1183,7 +1195,7 @@
       const meta = getMeta(tx);
       const actor = getActorInfo(tx);
       const { date, time } = formatDateTime(tx.created_at || tx.updated_at);
-      const amount = formatMoney(tx.amount);
+      const amount = formatSignedAmount(tx);
       const title = getTitle(tx);
       const serviceLabel = getServiceLabel(tx);
 
@@ -1193,7 +1205,7 @@
         <div class="tx-left">
           <div class="tx-logo">
             ${actor.logo
-              ? `<img src="${actor.logo}" alt="${escapeHtml(actor.label)}" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='${actor.fallbackLogo}';}else{this.onerror=null;const s=document.createElement('span');s.className='tx-logo-fallback-text';s.textContent=(this.alt||'TX').replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase();this.replaceWith(s)}">`
+              ? `<img src="${actor.logo}" alt="${escapeHtml(actor.label)}" onerror="this.onerror=null;this.src='images/providers/transaction.svg';">`
               : `<span class="tx-logo-fallback-text">${escapeHtml((actor.label || 'TX').replace(/[^a-z0-9]/gi,'').slice(0,2).toUpperCase())}</span>`}
           </div>
           <div class="tx-meta">
@@ -1267,7 +1279,7 @@
       rows.push(detailItem('Balance After', formatMoney(after)));
     }
 
-    rows.push(detailItem('Amount', formatMoney(tx.amount)));
+    rows.push(detailItem('Amount', formatSignedAmount(tx)));
     if (fee !== undefined && Number(fee) > 0) rows.push(detailItem('Fee', formatMoney(fee)));
     rows.push(detailItem('Status', status, { statusKey }));
     rows.push(detailItem('Date', date));
@@ -1280,7 +1292,7 @@
 
   function openReceipt(tx) {
     state.selected = tx;
-    receiptAmountBig.textContent = formatMoney(tx.amount);
+    receiptAmountBig.textContent = formatSignedAmount(tx);
     receiptDetails.innerHTML = buildReceiptDetails(tx);
     receiptModal.style.display = 'flex';
     receiptModal.setAttribute('aria-hidden', 'false');

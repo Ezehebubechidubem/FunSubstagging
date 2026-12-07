@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
   <script src="transaction-status.js"></script>
 
   <meta charset="UTF-8" />
@@ -590,22 +590,22 @@
 
       <div class="provider-grid" id="providerGrid">
         <div class="provider-card active" data-provider="dstv" data-label="DStv">
-          <img src="https://i.postimg.cc/zfSYq2py/dstv-logo-transparent.png" alt="DStv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/dstv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));}">
+          <img src="images/providers/dstv.svg" alt="DStv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/dstv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));}">
           
         </div>
 
         <div class="provider-card" data-provider="gotv" data-label="GOtv">
-          <img src="https://i.postimg.cc/B6YyvrFN/gotv-logo-transparent.png" alt="GOtv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/gotv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));}">
+          <img src="images/providers/gotv.svg" alt="GOtv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/gotv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));}">
        
         </div>
 
         <div class="provider-card" data-provider="startimes" data-label="Startimes">
-          <img src="https://i.postimg.cc/RC39Hd0M/startimes-logo-transparent.png" alt="StarTimes" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/startimes.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));}">
+          <img src="images/providers/startimes.svg" alt="StarTimes" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/startimes.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));}">
         
         </div>
 
         <div class="provider-card" data-provider="showmax" data-label="Showmax">
-          <img src="https://i.postimg.cc/x1nWt393/showmax-logo-transparent.png" alt="Showmax" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/showmax.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));}">
+          <img src="images/providers/showmax.svg" alt="Showmax" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/showmax.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));}">
          
         </div>
       </div>
@@ -713,6 +713,7 @@
 
   <script src="theme.js" defer></script>
 <script src="user-session.js"></script>
+  <script src="provider-logos.js?v=20261207-1"></script>
 <script>
   const OPTIONS_URL = (window.FUNSUB_API_BASE + '/api/services/cable/options');
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/cable');
@@ -780,14 +781,14 @@
   }
 
   function getProviderMeta(provider) {
-    const p = String(provider || "").trim().toLowerCase();
-    const map = {
-      dstv: { name: "DStv", logo: "https://i.postimg.cc/zfSYq2py/dstv-logo-transparent.png" },
-      gotv: { name: "GOtv", logo: "https://i.postimg.cc/B6YyvrFN/gotv-logo-transparent.png" },
-      startimes: { name: "Startimes", logo: "https://i.postimg.cc/RC39Hd0M/startimes-logo-transparent.png" },
-      showmax: { name: "Showmax", logo: "https://i.postimg.cc/x1nWt393/showmax-logo-transparent.png" }
-    };
-    return map[p] || { name: p.toUpperCase(), logo: "" };
+    const raw = String(provider || "").trim();
+    const resolved = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.resolve(raw)
+      : { key: raw.toLowerCase(), label: raw.toUpperCase(), logo: "" };
+    const cableKeys = ["dstv", "gotv", "startimes", "showmax"];
+    return cableKeys.includes(resolved.key)
+      ? { name: resolved.label, logo: resolved.logo }
+      : { name: raw.toUpperCase(), logo: "" };
   }
 
   function getPlanDurationLabel(plan) {

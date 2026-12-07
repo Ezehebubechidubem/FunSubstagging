@@ -1,6 +1,8 @@
-const CACHE_NAME = "funsub-v4";
+const CACHE_NAME = "funsub-v5";
 const ASSETS = [
   "./login.html",
+  "./provider-logos.js?v=20261207-1",
+  "./icons/funsub-logo.png",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -693,8 +693,15 @@
     white-space:nowrap;
   }
 
+  #transactionsList{
+    position:relative;
+    min-height:78px;
+    overflow:hidden;
+    isolation:isolate;
+  }
+
   .txn{
-    margin-top:14px;
+    margin-top:0;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -706,6 +713,12 @@
   .txn:first-of-type{
     border-top:none;
   }
+
+  .txn-slide-in{animation:txnSlideIn .42s cubic-bezier(.2,.75,.25,1) both}
+  .txn-slide-out{animation:txnSlideOut .30s ease both}
+  @keyframes txnSlideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes txnSlideOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
+  @media(prefers-reduced-motion:reduce){.txn-slide-in,.txn-slide-out{animation:none}}
 
   .txn-left{
     display:flex;
@@ -1269,6 +1282,7 @@
 </script>
 <script src="theme.js" defer></script>
  <script src="user-session.js"></script>
+  <script src="provider-logos.js?v=20261207-1"></script>
     <script>
   const API_ROOT = (window.FUNSUB_API_BASE);
 
@@ -1973,7 +1987,7 @@ if (
   initializeAnnouncements();
 }
   function formatWholeMoney(value) {
-    const num = Number(value || 0);
+    const num = Math.abs(Number(value || 0));
     if (Number.isNaN(num)) return "₦0";
 
     return `₦${num.toLocaleString("en-NG", {
@@ -2024,9 +2038,9 @@ if (
   }
 
   function isCreditTransaction(tx) {
-    const category = String(tx?.category || "").toLowerCase();
-    const type = String(tx?.type || "").toLowerCase();
-    return category === "wallet" || type.includes("fund");
+    return window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.isCreditTransaction(tx)
+      : String(tx?.type || "").toLowerCase().includes("fund");
   }
 
   function dashboardTxnMeta(tx) {
@@ -2046,6 +2060,7 @@ if (
     else if (category.includes("bet")) title = "Betting Fund";
     else if (category.includes("cable")) title = [meta.providerLabel || meta.cable_provider || meta.service_id || "Cable", "TV"].join(" ");
     else if (category.includes("electric")) title = [meta.providerLabel || meta.disco || meta.service_id || "Electricity", "Bill"].join(" ");
+    else if (category.includes("referral") || String(tx?.type || "").toLowerCase().includes("referral_reward")) title = "Referral Reward";
     else if (category.includes("wallet") || category.includes("fund")) title = "Wallet Funding";
     else if (category.includes("pin")) title = "Recharge PIN";
     else title = safeText(tx?.description || tx?.type || tx?.category || "Transaction", "Transaction");
@@ -2060,7 +2075,10 @@ if (
     const value = tx?.created_at || tx?.updated_at;
     if (!value) return "";
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+    if (Number.isNaN(date.getTime())) return "";
+    const dateText = date.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+    const timeText = date.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" });
+    return `${dateText} · ${timeText}`;
   }
 
   function getTxnAmountText(tx) {
@@ -2085,48 +2103,16 @@ if (
   }
 
   function dashboardProviderInfo(tx) {
-    const meta = parseTransactionMeta(tx);
-    const category = String(tx?.category || tx?.type || meta.serviceType || meta.category || "")
-      .toLowerCase().replace(/[ -]+/g, "_");
-    const networkMode = category.includes("airtime") || category.includes("data") || category.includes("recharge_pin") || category.includes("data_pin");
-
-    const nestedNetwork = meta.selectedPlan?.meta?.network || meta.selectedPlan?.meta?.service_id ||
-      meta.providerResponse?.data?.network || meta.providerResponse?.data?.service_name || "";
-    let raw = "";
-    if (networkMode) {
-      raw = meta.network || meta.networkName || nestedNetwork || meta.service_id || meta.providerLabel || "Network";
-    } else if (category.includes("wallet") || category.includes("fund")) {
-      raw = meta.gateway || meta.providerLabel || meta.provider || "Flutterwave";
-    } else if (category.includes("electric")) {
-      raw = meta.providerLabel || meta.disco || meta.service_id || meta.provider || "Electricity";
-    } else if (category.includes("cable")) {
-      raw = meta.providerLabel || meta.cable_provider || meta.service_id || "Cable TV";
-    } else if (category.includes("bet")) {
-      raw = meta.providerLabel || meta.betting_provider || meta.service_id || "Betting";
-    } else {
-      raw = meta.providerLabel || meta.service_id || meta.provider || category || "Transaction";
-    }
-
-    const gatewayNames = new Set(["iacafe", "aicafe", "mysubwallet"]);
-    if (gatewayNames.has(String(raw).toLowerCase())) {
-      raw = meta.providerLabel || meta.service_id || category || "Transaction";
-    }
-
-    const key = String(raw || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const logoMap = {
-      mtn:"images/mtn.jpeg", airtel:"images/airtel.png", glo:"images/glo.png", "9mobile":"images/9mobile.png",
-      dstv:"https://i.postimg.cc/zfSYq2py/dstv-logo-transparent.png", gotv:"https://i.postimg.cc/B6YyvrFN/gotv-logo-transparent.png", startimes:"https://i.postimg.cc/RC39Hd0M/startimes-logo-transparent.png", showmax:"https://i.postimg.cc/x1nWt393/showmax-logo-transparent.png",
-      flutterwave:"images/providers/flutterwave.svg", opay:"images/opay.png", palmpay:"images/palmpay.png",
-      bet9ja:"https://i.postimg.cc/g2YWYTTF/IMG-20260704-153103.jpg", betking:"https://i.postimg.cc/V6XG0YJ4/IMG-20260704-153020.jpg", bangbet:"https://i.postimg.cc/Y2RjKZRS/IMG-20260704-160404.jpg", "1xbet":"https://i.postimg.cc/MKq4Rjbz/IMG-20260704-153140.jpg",
-      betland:"https://i.postimg.cc/fytPK6TK/IMG-20260704-160941.jpg", betlion:"https://i.postimg.cc/NGC92ZHC/IMG-20260704-161648.jpg", betway:"https://i.postimg.cc/qqM5PP7Q/IMG-20260704-155102.jpg", supabet:"https://i.postimg.cc/J7GSMBch/IMG-20260704-155654.jpg",
-      sportybet:"images/providers/sportybet.svg", cloudbet:"images/providers/cloudbet.svg", livescorebet:"images/providers/livescorebet.svg", merrybet:"images/providers/merrybet.svg", naijabet:"images/providers/naijabet.svg", nairabet:"images/providers/nairabet.svg",
-      ekedc:"images/providers/ekedc.svg", ikeja:"images/providers/ikedc.svg", ikedc:"images/providers/ikedc.svg", aedc:"images/providers/aedc.svg", phed:"images/providers/phedc.svg", phedc:"images/providers/phedc.svg", eedc:"images/providers/eedc.svg", bedc:"images/providers/bedc.svg", ibedc:"images/providers/ibedc.svg", kedco:"images/providers/kedco.svg", kaedco:"images/providers/kaedco.svg", jed:"images/providers/jedc.svg", jedc:"images/providers/jedc.svg", yedc:"images/providers/yedc.svg",
-      manual:"images/providers/manual.svg", manualfunding:"images/providers/manual.svg", banktransfer:"images/providers/manual.svg", wallet:"images/providers/wallet.svg", electricity:"images/providers/electricity.svg", cabletv:"images/providers/cable.svg", betting:"images/providers/betting.svg", data:"images/providers/data.svg", airtime:"images/providers/airtime.svg"
+    const resolved = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.forTransaction(tx)
+      : { label: "Transaction", logo: "images/providers/transaction.svg" };
+    const label = resolved.label || "Transaction";
+    return {
+      label,
+      logo: resolved.logo || "images/providers/transaction.svg",
+      fallbackLogo: "images/providers/transaction.svg",
+      initials: label.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "TX"
     };
-    const labelMap = {mtn:"MTN",airtel:"Airtel",glo:"Glo","9mobile":"9mobile",dstv:"DStv",gotv:"GOtv",startimes:"StarTimes",showmax:"Showmax",flutterwave:"Flutterwave",ekedc:"EKEDC",ikeja:"Ikeja Electric",ikedc:"Ikeja Electric",aedc:"AEDC",phed:"PHED",phedc:"PHED",eedc:"EEDC",bedc:"BEDC",ibedc:"IBEDC",kedco:"KEDCO",bet9ja:"Bet9ja",betking:"BetKing",sportybet:"SportyBet"};
-    const label = labelMap[key] || String(raw || (category || "TX")).toUpperCase();
-    const logo = logoMap[key] || logoMap[category.replace(/_/g, "")] || "images/providers/transaction.svg";
-    return { label, logo, fallbackLogo: `images/providers/${key}.svg`, initials: label.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "TX" };
   }
 
   function transactionProviderMarkup(tx) {
@@ -2136,18 +2122,59 @@ if (
       : `<span class="txn-provider-fallback">${escapeHtml(provider.initials)}</span>`;
   }
 
+  let recentTransactionItems = [];
+  let recentTransactionIndex = 0;
+  let recentTransactionTimer = null;
+  let recentTransactionSwapTimer = null;
+
+  function stopRecentTransactionSlider() {
+    if (recentTransactionTimer) clearInterval(recentTransactionTimer);
+    if (recentTransactionSwapTimer) clearTimeout(recentTransactionSwapTimer);
+    recentTransactionTimer = null;
+    recentTransactionSwapTimer = null;
+  }
+
+  function buildRecentTransactionMarkup(tx, animationClass = "txn-slide-in") {
+    return `
+      <div class="txn ${animationClass}" aria-live="polite">
+        <div class="txn-left">
+          <div class="txn-icon">${transactionProviderMarkup(tx)}</div>
+          <div style="min-width:0;">
+            <div class="txn-title">${escapeHtml(getTxnTitle(tx))}</div>
+            <div class="txn-sub">${escapeHtml(getTxnSubtitle(tx))}</div>
+          </div>
+        </div>
+        <div class="txn-amount">${escapeHtml(getTxnAmountText(tx))}</div>
+      </div>
+    `;
+  }
+
+  function showRecentTransaction(index) {
+    if (!recentTransactionItems.length) return;
+    recentTransactionIndex = (index + recentTransactionItems.length) % recentTransactionItems.length;
+    transactionsListEl.innerHTML = buildRecentTransactionMarkup(recentTransactionItems[recentTransactionIndex]);
+  }
+
+  function advanceRecentTransaction() {
+    if (recentTransactionItems.length <= 1 || recentTransactionSwapTimer) return;
+    const current = transactionsListEl.querySelector(".txn");
+    if (current) current.classList.add("txn-slide-out");
+    recentTransactionSwapTimer = setTimeout(() => {
+      recentTransactionSwapTimer = null;
+      showRecentTransaction(recentTransactionIndex + 1);
+    }, 270);
+  }
+
   function renderTransactions(transactions = []) {
+    stopRecentTransactionSlider();
     if (!Array.isArray(transactions) || transactions.length === 0) {
+      recentTransactionItems = [];
+      recentTransactionIndex = 0;
       transactionsListEl.innerHTML = `
         <div class="txn">
           <div class="txn-left">
-            <div class="txn-icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 12h16"></path>
-                <path d="M10 6l-6 6 6 6"></path>
-              </svg>
-            </div>
-            <div>
+            <div class="txn-icon"><img class="txn-provider-logo" src="images/providers/transaction.svg" alt="FunSub"></div>
+            <div style="min-width:0;">
               <div class="txn-title">No recent transactions</div>
               <div class="txn-sub">Your latest activity will appear here</div>
             </div>
@@ -2158,19 +2185,16 @@ if (
       return;
     }
 
-    const latestFive = [...transactions].sort((a, b) => new Date(b.created_at || b.updated_at || 0) - new Date(a.created_at || a.updated_at || 0)).slice(0, 5);
-    transactionsListEl.innerHTML = latestFive.map((tx, index) => `
-      <div class="txn txn-rise" style="animation-delay:${index * 75}ms">
-        <div class="txn-left">
-          <div class="txn-icon">${transactionProviderMarkup(tx)}</div>
-          <div>
-            <div class="txn-title">${escapeHtml(getTxnTitle(tx))}</div>
-            <div class="txn-sub">${escapeHtml(getTxnSubtitle(tx))}</div>
-          </div>
-        </div>
-        <div class="txn-amount">${escapeHtml(getTxnAmountText(tx))}</div>
-      </div>
-    `).join("");
+    recentTransactionItems = [...transactions]
+      .sort((a, b) => new Date(b.created_at || b.updated_at || 0) - new Date(a.created_at || a.updated_at || 0))
+      .slice(0, 5);
+    recentTransactionIndex = 0;
+    showRecentTransaction(0);
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (recentTransactionItems.length > 1 && !reduceMotion) {
+      recentTransactionTimer = setInterval(advanceRecentTransaction, 4200);
+    }
   }
 
   function groupTransactionsByDay(transactions = []) {

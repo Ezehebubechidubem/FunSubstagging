@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#101010">
   <meta name="description" content="Affordable airtime, data, cable TV and betting wallet funding with FunSub.">
@@ -52,10 +52,58 @@
     }
     @media(max-height:650px) and (max-width:700px){.slider{min-height:500px}.copy{padding-top:2px}h1{font-size:34px}.visual img{height:82%}}
     @media(prefers-reduced-motion:reduce){.track,.gold-orbit{transition:none;animation:none}}
-  </style>
+
+    .app{position:relative}
+    .brand-bar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(20px,5vw,58px);pointer-events:none}
+    .brand-lockup{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand-lockup img{width:48px;height:48px;object-fit:contain;border-radius:13px;box-shadow:0 7px 22px rgba(0,0,0,.32)}
+    .brand-name{font-size:19px;font-weight:900;letter-spacing:-.04em;color:#fff;line-height:1}
+    .brand-name span{color:var(--gold-light)}
+    .brand-tagline{display:block;margin-top:4px;color:rgba(255,255,255,.62);font-size:10px;letter-spacing:1.1px;text-transform:uppercase}
+    .brand-status{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(255,217,94,.2);border-radius:999px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.75);font-size:11px;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(12px)}
+    .brand-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#45d39a;box-shadow:0 0 0 4px rgba(69,211,154,.12)}
+    .slide{padding-top:clamp(86px,11vw,126px)}
+    .copy{max-width:600px}
+    .kicker{padding:8px 12px;border:1px solid rgba(255,217,94,.2);border-radius:999px;background:rgba(255,217,94,.07)}
+    .kicker:before{width:7px;height:7px;border-radius:50%}
+    h1{max-width:650px;text-wrap:balance}
+    .sub{max-width:420px}
+    .visual img{object-fit:contain;background:rgba(255,255,255,.035);padding:7px;backdrop-filter:blur(7px)}
+    .slider-dots{position:absolute;z-index:5;left:clamp(28px,6vw,80px);bottom:26px;display:flex;align-items:center;gap:8px}
+    .slider-dot{width:7px;height:7px;border:0;border-radius:99px;padding:0;background:rgba(255,255,255,.28);transition:width .25s ease,background .25s ease;cursor:pointer}
+    .slider-dot.active{width:25px;background:var(--gold-light)}
+    .slider-counter{margin-left:8px;color:rgba(255,255,255,.55);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+    .bottom-actions{grid-template-columns:1fr 1.25fr;max-width:610px;margin:0 auto}
+    .bottom-actions a{box-shadow:0 10px 26px rgba(0,0,0,.2)}
+    .login:hover,.register:hover{filter:brightness(1.07);transform:translateY(-2px)}
+    @media(max-width:700px){
+      .brand-bar{padding:12px 18px}
+      .brand-lockup{gap:8px}
+      .brand-lockup img{width:40px;height:40px}
+      .brand-name{font-size:17px}
+      .brand-tagline{font-size:9px;letter-spacing:.8px}
+      .brand-status{font-size:9px;padding:8px 10px;gap:6px}
+      .slide{padding-top:78px}
+      .copy{padding-top:14px}
+      h1{font-size:clamp(34px,9vw,48px);line-height:1.04}
+      .visual img{padding:5px}
+      .slider-dots{left:24px;bottom:18px}
+      .bottom-actions{max-width:100%}
+    }
+    @media(max-width:380px){.brand-status{display:none}.slide{padding-left:20px;padding-right:20px}.slider-dots{left:20px}}
+    @media(prefers-reduced-motion:reduce){.slider-dot,.bottom-actions a{transition:none}}
+
+</style>
 </head>
 <body>
   <main class="app">
+    <div class="brand-bar" aria-label="FunSub brand">
+      <div class="brand-lockup">
+        <img src="icons/funsub-logo.png" alt="FunSub logo">
+        <div><div class="brand-name">Fun<span>Sub</span></div><span class="brand-tagline">Pay Smart, Live Easy</span></div>
+      </div>
+      <div class="brand-status">Everyday services, made easy</div>
+    </div>
     <section class="slider" id="serviceSlider" aria-label="FunSub services">
       <div class="track" id="sliderTrack">
         <article class="slide" aria-label="Affordable mobile data">
@@ -75,6 +123,7 @@
           <div class="visual"><div class="gold-orbit"></div><img src="images/services/betting.webp" alt="Betting wallet funding service" loading="lazy"></div>
         </article>
       </div>
+      <div class="slider-dots" id="sliderDots" aria-label="Choose service slide"></div>
     </section>
     <nav class="bottom-actions" aria-label="Account access">
       <a class="login" href="login.html">Login</a>
@@ -85,30 +134,50 @@
     (() => {
       const slider = document.getElementById("serviceSlider");
       const track = document.getElementById("sliderTrack");
+      const dotsHost = document.getElementById("sliderDots");
+      if (!slider || !track || !dotsHost) return;
       const slides = Array.from(track.children);
-      if (!slider || !track || slides.length < 2) return;
+      if (slides.length < 2) return;
+
       let index = 0;
       let timer = null;
       let startX = 0;
       let activePointer = null;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const dots = slides.map((slide, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "slider-dot";
+        dot.setAttribute("aria-label", `Show slide ${i + 1}`);
+        dot.addEventListener("click", () => { show(i); start(); });
+        dotsHost.appendChild(dot);
+        return dot;
+      });
+      const counter = document.createElement("span");
+      counter.className = "slider-counter";
+      dotsHost.appendChild(counter);
 
       function show(next) {
         index = (next + slides.length) % slides.length;
         track.style.transform = `translate3d(-${index * 100}%,0,0)`;
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === index);
+          dot.setAttribute("aria-current", i === index ? "true" : "false");
+        });
+        counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
       }
       function stop() { if (timer) clearInterval(timer); timer = null; }
       function start() {
         stop();
-        if (!reduceMotion && !document.hidden) timer = setInterval(() => show(index + 1), 4800);
+        if (!reduceMotion && !document.hidden) timer = setInterval(() => show(index + 1), 5000);
       }
-      slider.addEventListener("pointerdown", (event) => {
+      slider.addEventListener("pointerdown", event => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
         startX = event.clientX;
         activePointer = event.pointerId;
         stop();
       });
-      slider.addEventListener("pointerup", (event) => {
+      slider.addEventListener("pointerup", event => {
         if (activePointer !== event.pointerId) return;
         const delta = event.clientX - startX;
         if (Math.abs(delta) > 42) show(index + (delta < 0 ? 1 : -1));

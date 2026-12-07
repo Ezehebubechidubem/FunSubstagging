@@ -1,0 +1,105 @@
+FUNSUB PROVIDER LOGO FILE NAMES
+===============================
+
+These are the exact file paths used by the current December 7 project.
+Keep the directory, spelling, lower-case filename and extension exactly as shown.
+If you replace or upload a logo, overwrite the matching file at this path; do not
+create a differently named duplicate unless you also change provider-logos.js.
+
+MAIN APP BRAND
+- icons/funsub-logo.png
+
+MOBILE NETWORKS
+- MTN: images/mtn.jpeg
+- Airtel: images/airtel.png
+- Glo: images/glo.png
+- 9mobile: images/9mobile.png
+
+WALLET / FUNDING / PAYMENTS
+- Flutterwave (including Flutterwave V3/V4 and virtual-account funding): images/providers/flutterwave.svg
+- OPay: images/opay.png
+- PalmPay: images/palmpay.png
+- Manual funding: images/providers/manual.svg
+- Bank transfer (generic fallback): images/providers/manual.svg
+- Wallet / referral reward: images/providers/wallet.svg
+- Generic transaction fallback: images/providers/transaction.svg
+
+CABLE TV
+- DStv: images/providers/dstv.svg
+- GOtv: images/providers/gotv.svg
+- StarTimes: images/providers/startimes.svg
+- Showmax: images/providers/showmax.svg
+- Generic cable TV fallback: images/providers/cable.svg
+
+BETTING
+- 1xBet: images/providers/1xbet.svg
+- BangBet: images/providers/bangbet.svg
+- Bet9ja: images/providers/bet9ja.svg
+- BetKing: images/providers/betking.svg
+- BetLand: images/providers/betland.svg
+- BetLion: images/providers/betlion.svg
+- BetWay: images/providers/betway.svg
+- CloudBet: images/providers/cloudbet.svg
+- LiveScoreBet: images/providers/livescorebet.svg
+- MerryBet: images/providers/merrybet.svg
+- NaijaBet: images/providers/naijabet.svg
+- NairaBet: images/providers/nairabet.svg
+- SupaBet: images/providers/supabet.svg
+- SportyBet: images/providers/sportybet.svg
+- Generic betting fallback: images/providers/betting.svg
+
+ELECTRICITY / DISCOS
+- Aba Power / ABA: images/providers/aba.svg
+- Abuja / AEDC: images/providers/aedc.svg
+- Benin / BEDC: images/providers/bedc.svg
+- Enugu / EEDC: images/providers/eedc.svg
+- Eko / EKEDC: images/providers/ekedc.svg
+- Ibadan / IBEDC: images/providers/ibedc.svg
+- Ikeja / IKEDC: images/providers/ikedc.svg
+- Jos / JED: images/providers/jedc.svg
+- Kaduna / KAEDCO: images/providers/kaedco.svg
+- Kano / KEDCO: images/providers/kedco.svg
+- Port Harcourt / PHED: images/providers/phedc.svg
+- Yola / YEDC: images/providers/yedc.svg
+- Generic electricity fallback: images/providers/electricity.svg
+
+GENERIC SERVICE ICONS
+- Airtime: images/providers/airtime.svg
+- Data: images/providers/data.svg
+- Cable TV: images/providers/cable.svg
+- Betting: images/providers/betting.svg
+- Electricity: images/providers/electricity.svg
+- Manual / generic payment: images/providers/manual.svg
+- Wallet: images/providers/wallet.svg
+- Transaction: images/providers/transaction.svg
+
+NAME ALIASES RESOLVED BY provider-logos.js
+- MTN, MTN Nigeria, MTN SME -> images/mtn.jpeg
+- Airtel, Airtel Nigeria -> images/airtel.png
+- Glo, Glo Mobile -> images/glo.png
+- 9mobile, Nine Mobile, Etisalat -> images/9mobile.png
+- Flutterwave, Flutterwave Gateway, Flutterwave V3, Flutterwave V4, Flutterwave V4 Virtual Account, FLW, FLW V4 -> images/providers/flutterwave.svg
+- Ikeja Electric, Ikeja, IKEDC -> images/providers/ikedc.svg
+- Eko Electric, Eko, EKEDC -> images/providers/ekedc.svg
+- Abuja Electric, Abuja, AEDC -> images/providers/aedc.svg
+- Kano Electric, Kano, KEDCO -> images/providers/kedco.svg
+- Port Harcourt Electric, PHED, PHEDC -> images/providers/phedc.svg
+- Ibadan Electric, IBEDC -> images/providers/ibedc.svg
+- Kaduna Electric, KAEDCO -> images/providers/kaedco.svg
+- Jos Electric, JED, JEDC -> images/providers/jedc.svg
+- Enugu Electric, EEDC -> images/providers/eedc.svg
+- Benin Electric, BEDC -> images/providers/bedc.svg
+- Aba Power, ABA -> images/providers/aba.svg
+- Yola Electric, YEDC -> images/providers/yedc.svg
+- DStv, DStv Nigeria -> images/providers/dstv.svg
+- GOtv, GOtv Nigeria -> images/providers/gotv.svg
+- StarTimes, StarTimes Nigeria -> images/providers/startimes.svg
+- Showmax -> images/providers/showmax.svg
+- Betting names may include an added country suffix; provider-logos.js maps known brand prefixes to the exact logo file above.
+
+IMPORTANT
+The shared resolver is used by dashboard.html, transaction.html and viewpin.html.
+Provider selection pages (airtime, data, electricity, cable and betting) use the
+same local asset paths listed above. The aggregator names AICAF / MySubWallet are
+not customer-facing service logos; transaction rows should show the network or
+service brand, not the upstream fulfilment provider.

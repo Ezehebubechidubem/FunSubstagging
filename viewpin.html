@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -747,6 +747,7 @@
 
   <script src="theme.js" defer></script>
 <script src="user-session.js"></script>
+  <script src="provider-logos.js?v=20261207-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
@@ -754,13 +755,6 @@
     const HISTORY_URL = `${API_ROOT}/api/pins/history?limit=200`;
     const LOAD_PIN_CODE = "*311*PIN#";
     const CHECK_BALANCE_CODE = "*310#";
-
-    const providerLogos = {
-      mtn: "images/mtn.jpeg",
-      airtel: "images/airtel.png",
-      glo: "images/glo.png",
-      "9mobile": "images/9mobile.png"
-    };
 
     const $ = (id) => document.getElementById(id);
 
@@ -835,19 +829,17 @@
         meta.networkName ||
         meta.serviceName ||
         ""
-      ).trim().toLowerCase();
-
-      const name = {
-        mtn: "MTN",
-        airtel: "Airtel",
-        glo: "GLO",
-        "9mobile": "9mobile",
-      }[raw] || raw.toUpperCase() || "Network";
+      ).trim();
+      const resolved = window.FUNSUB_PROVIDER_LOGOS
+        ? window.FUNSUB_PROVIDER_LOGOS.resolve(raw)
+        : { key: raw.toLowerCase(), label: raw || "Network", logo: "" };
+      const networkKeys = ["mtn", "airtel", "glo", "9mobile"];
+      const isNetwork = networkKeys.includes(resolved.key);
 
       return {
-        key: raw || "mtn",
-        name,
-        logo: providerLogos[raw] || "",
+        key: isNetwork ? resolved.key : (raw || "mtn"),
+        name: isNetwork ? resolved.label : (raw.toUpperCase() || "Network"),
+        logo: isNetwork ? resolved.logo : "",
       };
     }
 

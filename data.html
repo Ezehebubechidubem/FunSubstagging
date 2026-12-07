@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
   <script src="transaction-status.js"></script>
 
   <meta charset="UTF-8" />
@@ -553,6 +553,7 @@
   </div>
 <script src="theme.js" defer></script>
 <script src="user-session.js"></script>
+<script src="provider-logos.js?v=20261207-1"></script>
 <script>
   const BASE_URL = (window.FUNSUB_API_BASE + '/api/services/data/plans');
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/data');
@@ -573,27 +574,14 @@
   }
 
   function getNetworkMeta(network) {
-    const n = String(network || "").trim().toLowerCase();
-    const map = {
-      mtn: {
-        name: "MTN",
-        logo: "images/mtn.jpeg"
-      },
-      glo: {
-        name: "GLO",
-        logo: "images/glo.png"
-      },
-      airtel: {
-        name: "Airtel",
-        logo: "images/airtel.png"
-      },
-      "9mobile": {
-        name: "9mobile",
-        logo: "images/9mobile.png"
-      }
-    };
-
-    return map[n] || { name: n.toUpperCase(), logo: "" };
+    const raw = String(network || "").trim();
+    const resolved = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.resolve(raw)
+      : { key: raw.toLowerCase(), label: raw.toUpperCase(), logo: "" };
+    const networkKeys = ["mtn", "glo", "airtel", "9mobile"];
+    return networkKeys.includes(resolved.key)
+      ? { name: resolved.label, logo: resolved.logo }
+      : { name: raw.toUpperCase(), logo: "" };
   }
 
   function getServiceID(network) {

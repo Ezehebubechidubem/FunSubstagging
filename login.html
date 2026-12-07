@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="api-config.js?v=46527580622-1"></script>
+  <script src="api-config.js?v=46435205975-1"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -367,6 +367,35 @@
       input{font-size:16px}
       .btn{font-size:20px}
     }
+
+    .brand-lockup{display:flex;flex-direction:column;align-items:center;gap:9px;margin:18px auto 0;text-align:center}
+    .brand-lockup img{display:block;width:88px;height:88px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 7px 14px rgba(190,145,20,.16))}
+    .brand-lockup p{margin:0;color:var(--icon);font-size:13px;letter-spacing:.02em}
+    .page{padding:18px 5% 28px;max-width:440px}
+    h1{margin:16px 0 0;text-align:center;font-size:30px;line-height:1.12}
+    .form{margin-top:25px}
+    .group{margin-bottom:21px}
+    label{margin-bottom:6px}
+    .field{height:54px}
+    .btn{margin-top:5px}
+    .bottom{margin-top:20px}
+    @media(max-height:720px){
+      .page{padding-top:12px;padding-bottom:20px}
+      .brand-lockup{margin-top:8px}
+      .brand-lockup img{width:68px;height:68px}
+      h1{margin-top:10px;font-size:28px}
+      .form{margin-top:18px}
+      .group{margin-bottom:16px}
+      .field{height:50px}
+      .bottom{margin-top:14px}
+    }
+    @media(max-width:380px){
+      .page{padding-left:16px;padding-right:16px}
+      .brand-lockup img{width:76px;height:76px}
+      .form{margin-top:20px}
+      .group{margin-bottom:18px}
+    }
+
 </style>
   <link rel="stylesheet" href="theme-contrast.css">
 </head>
@@ -388,7 +417,11 @@
   </div>
 
   <main class="page">
-<h1>Welcome Back!</h1>
+    <div class="brand-lockup">
+      <img src="icons/funsub-logo.png" alt="FunSub logo">
+      <p>Pay Smart, Live Easy</p>
+    </div>
+    <h1>Welcome Back!</h1>
 
     <form class="form" id="loginForm">
       <div class="group">
