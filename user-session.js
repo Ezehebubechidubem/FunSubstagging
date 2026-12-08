@@ -35,7 +35,7 @@
    * of your user login page.
    */
   const USER_LOGIN_PAGE =
-    "login.html";
+    "login";
 
   /*
    * Refresh only when the token is
