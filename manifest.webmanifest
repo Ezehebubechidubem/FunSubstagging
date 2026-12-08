@@ -1,7 +1,7 @@
 {
   "name": "FunSub",
   "short_name": "FunSub",
-  "start_url": "./login.html",
+  "start_url": "./login",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c0e12",
