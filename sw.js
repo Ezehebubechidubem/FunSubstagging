@@ -1,4 +1,4 @@
-const CACHE_NAME = "funsub-v5";
+const CACHE_NAME = "funsub-v6"
 const ASSETS = [
   "./login",
   "./provider-logos.js?v=20261207-1",
