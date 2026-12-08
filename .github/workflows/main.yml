@@ -1,98 +1,90 @@
-name: Apply FUNSUB UI Fixes
+name: Apply FunSub Purchase UI Update
 
 on:
   workflow_dispatch:
-
-  push:
-    paths:
-      - "FUNSUB-UI-Fixes-Dec-07.zip"
 
 permissions:
   contents: write
 
 jobs:
-  apply-ui-fixes:
+  apply-purchase-ui:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate and extract the exact update files
-        shell: bash
+      - name: Verify and extract the three replacement pages
         run: |
           set -euo pipefail
 
-          ARCHIVE="FUNSUB-UI-Fixes-Dec-07.zip"
-          TEMP_DIR="${RUNNER_TEMP}/funsub-ui-fixes"
+          ZIP="FUNSUB-Data-Airtime-Cable-UI.zip"
+          test -f "$ZIP"
 
-          if [ ! -f "$ARCHIVE" ]; then
-            echo "ERROR: ZIP must be uploaded to repository root."
+          ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
+          EXPECTED="$(printf '%s\n' airtime.html cable.html data.html | LC_ALL=C sort)"
+
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "Unexpected ZIP contents. No project files were changed."
+            echo "$ACTUAL"
             exit 1
           fi
 
-          rm -rf "$TEMP_DIR"
-          mkdir -p "$TEMP_DIR"
+          unzip -t "$ZIP"
 
-          echo "Checking ZIP integrity..."
-          unzip -t "$ARCHIVE"
-          unzip -q "$ARCHIVE" -d "$TEMP_DIR"
+          mkdir -p /tmp/funsub-purchase-ui
+          unzip -oq "$ZIP" -d /tmp/funsub-purchase-ui
 
-          FILES=(
-            "transaction.html"
-            "login.html"
-            "cable.html"
-            "betting.html"
-            "electricity.html"
-          )
+          test -s /tmp/funsub-purchase-ui/data.html
+          test -s /tmp/funsub-purchase-ui/airtime.html
+          test -s /tmp/funsub-purchase-ui/cable.html
 
-          echo "Checking required files..."
+          cp /tmp/funsub-purchase-ui/data.html data.html
+          cp /tmp/funsub-purchase-ui/airtime.html airtime.html
+          cp /tmp/funsub-purchase-ui/cable.html cable.html
 
-          for file in "${FILES[@]}"; do
-            if [ ! -s "$TEMP_DIR/$file" ]; then
-              echo "ERROR: Missing file: $file"
-              exit 1
-            fi
-          done
+      - name: Validate JavaScript syntax in the three pages
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
 
-          echo "Applying five updated files..."
+          for page in ("data.html", "airtime.html", "cable.html"):
+              source = Path(page).read_text(encoding="utf-8")
 
-          for file in "${FILES[@]}"; do
-            cp -f "$TEMP_DIR/$file" "$GITHUB_WORKSPACE/$file"
-            echo "Updated: $file"
-          done
+              scripts = re.findall(
+                  r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",
+                  source,
+                  re.I
+              )
 
-          cd "$GITHUB_WORKSPACE"
+              for index, script in enumerate(scripts):
+                  if not script.strip():
+                      continue
 
-          git diff --check
+                  temp = Path(tempfile.gettempdir()) / f"{page}.{index}.js"
+                  temp.write_text(script, encoding="utf-8")
 
-          echo "Extraction and validation successful."
+                  subprocess.run(
+                      ["node", "--check", str(temp)],
+                      check=True
+                  )
+          PY
 
-      - name: Commit updated frontend files
-        shell: bash
+      - name: Commit the three updated purchase pages
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
-          git config user.email \
-            "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- \
-            transaction.html \
-            login.html \
-            cable.html \
-            betting.html \
-            electricity.html
-
-          git diff --cached --check
+          git add data.html airtime.html cable.html
 
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "The three pages already match this update."
             exit 0
           fi
 
-          git commit -m "Fix Flutterwave receipt logo and provider selection UI"
+          git commit -m "Update FunSub data, airtime and cable purchase UI"
 
-          git push
-
-          echo "FUNSUB UI fixes committed successfully."
+          git push origin HEAD:main
