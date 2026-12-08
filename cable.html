@@ -606,6 +606,23 @@
   }
 </style>
 
+<style id="funsub-cable-package-cards">
+
+.provider-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.provider-grid .provider-card{min-width:0;min-height:92px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.provider-grid .provider-card img{width:46px;height:42px;object-fit:contain;margin:0}
+.provider-grid .provider-name{display:block;color:var(--text);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+.package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.package-card{min-width:0;min-height:112px;padding:14px 8px;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.package-card strong{font-size:15px;line-height:1.2;font-weight:800}
+.package-card span{font-size:13px;color:var(--muted)}
+.package-card b{font-size:17px;color:var(--gold);font-weight:800}
+.package-card:hover,.package-card:focus-visible,.package-card.active{border-color:var(--gold)!important;background:var(--gold-soft)!important;box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
+.package-card:active{transform:scale(.985)}
+.package-empty{grid-column:1/-1;padding:16px 12px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:380px){.provider-grid{gap:6px}.provider-grid .provider-card{min-height:82px;padding:8px 2px}.provider-grid .provider-card img{width:38px;height:36px}.provider-grid .provider-name{font-size:11px}.package-card{min-height:104px}.package-card strong{font-size:14px}}
+
+</style>
 </head>
 <body>
   <div class="container">
@@ -620,23 +637,23 @@
 
       <div class="provider-grid" id="providerGrid">
         <div class="provider-card active" data-provider="dstv" data-label="DStv">
-          <img src="images/providers/dstv.svg" alt="DStv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/dstv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));}">
-
+          <img src="images/providers/dstv.svg" alt="DStv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));"><span class="provider-name">DStv</span>
+          
         </div>
 
         <div class="provider-card" data-provider="gotv" data-label="GOtv">
-          <img src="images/providers/gotv.svg" alt="GOtv" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/gotv.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));}">
-
+          <img src="images/providers/gotv.svg" alt="GOtv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));"><span class="provider-name">GOtv</span>
+       
         </div>
 
         <div class="provider-card" data-provider="startimes" data-label="Startimes">
-          <img src="images/providers/startimes.svg" alt="StarTimes" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/startimes.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));}">
-
+          <img src="images/providers/startimes.svg" alt="StarTimes logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));"><span class="provider-name">StarTimes</span>
+        
         </div>
 
         <div class="provider-card" data-provider="showmax" data-label="Showmax">
-          <img src="images/providers/showmax.svg" alt="Showmax" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='images/providers/showmax.svg';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));}">
-
+          <img src="images/providers/showmax.svg" alt="Showmax logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));"><span class="provider-name">Showmax</span>
+         
         </div>
       </div>
 
@@ -655,8 +672,11 @@
         <span class="step-badge">2</span>
       </div>
 
-      <label>Package</label>
-      <div class="select-wrap">
+      <label>Choose Package</label>
+      <div class="package-grid" id="packageGrid" aria-live="polite">
+        <div class="package-empty">Verify the customer to load available packages.</div>
+      </div>
+      <div class="select-wrap" style="display:none;">
         <div class="select-shell" id="packageShell">
           <span id="packageText">Select a plan</span>
           <em>⌄</em>
@@ -671,7 +691,7 @@
         </div>
       </div>
 
-      <button class="buy-btn" id="buyBtn" type="button">Pay</button>
+      <button class="buy-btn" id="buyBtn" type="button">Subscribe</button>
   </div>
 
   <div id="transactionModal" class="transaction-modal">
@@ -758,6 +778,7 @@
 
   const packageShell = document.getElementById("packageShell");
   const packageText = document.getElementById("packageText");
+  const packageGrid = document.getElementById("packageGrid");
   const typeShell = document.getElementById("typeShell");
   const typeText = document.getElementById("typeText");
 
@@ -869,6 +890,7 @@
     selectedPackage = null;
     packageList = [];
     packageText.innerText = "Select a plan";
+    if (packageGrid) packageGrid.innerHTML = '<div class="package-empty">Verify the customer to load available packages.</div>';
 
     selectedType = { value: "renew", label: "Renew Package" };
     typeText.innerText = "Select subscription type";
@@ -1080,6 +1102,8 @@ async function loadPackages(provider) {
       return false;
     }
 
+    packageGrid.innerHTML = '<div class="package-empty">Loading packages...</div>';
+
     try {
       const res = await fetch(
         `${OPTIONS_URL}?service_id=${encodeURIComponent(provider)}&provider=${encodeURIComponent(provider)}`,
@@ -1106,11 +1130,55 @@ async function loadPackages(provider) {
         }))
         .filter(x => x.id);
 
+      renderCablePackages();
       return true;
     } catch (e) {
       alert("Unable to load packages");
       return false;
     }
+  }
+
+
+  function renderCablePackages() {
+    if (!packageGrid) return;
+    packageGrid.innerHTML = "";
+
+    if (!verifiedCustomerName) {
+      const empty = document.createElement("div");
+      empty.className = "package-empty";
+      empty.textContent = "Verify the customer to load available packages.";
+      packageGrid.appendChild(empty);
+      return;
+    }
+
+    if (!packageList.length) {
+      const empty = document.createElement("div");
+      empty.className = "package-empty";
+      empty.textContent = "No packages are currently available.";
+      packageGrid.appendChild(empty);
+      return;
+    }
+
+    packageList.forEach(pkg => {
+      const card = document.createElement("button");
+      card.type = "button";
+      const active = Boolean(selectedPackage && selectedPackage.id === pkg.id);
+      card.className = "package-card" + (active ? " active" : "");
+      card.setAttribute("aria-pressed", active ? "true" : "false");
+      const name = document.createElement("strong");
+      name.textContent = pkg.name;
+      const duration = document.createElement("span");
+      duration.textContent = pkg.duration || "1 Month";
+      const price = document.createElement("b");
+      price.textContent = formatNaira(pkg.price);
+      card.append(name, duration, price);
+      card.addEventListener("click", () => {
+        selectedPackage = pkg;
+        packageText.innerText = `${formatNaira(pkg.price)} • ${pkg.duration || "1 Month"}`;
+        renderCablePackages();
+      });
+      packageGrid.appendChild(card);
+    });
   }
 
   async function openPackageModal() {
@@ -1419,7 +1487,7 @@ async function loadPackages(provider) {
       }
     } finally {
       buyBtn.disabled = false;
-      buyBtn.innerText = "Confirm & Pay";
+      buyBtn.innerText = "Subscribe";
     }
   }
 providerGrid.querySelectorAll(".provider-card").forEach(card => {
@@ -1435,6 +1503,7 @@ providerGrid.querySelectorAll(".provider-card").forEach(card => {
       selectedPackage = null;
       packageList = [];
       packageText.innerText = "Select a plan";
+      packageGrid.innerHTML = '<div class="package-empty">Verify the customer to load available packages.</div>';
 
       selectedType = { value: "renew", label: "Renew Package" };
       typeText.innerText = "Select subscription type";

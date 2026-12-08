@@ -421,6 +421,23 @@
   .provider-fallback-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#fff2bf,#f0cb52);color:#5e4500;font-size:13px;font-weight:900}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+
+<style id="funsub-airtime-presets">
+
+/* Four network logos and selectable airtime values */
+.network-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.network-grid .network-card{width:100%;min-width:0;min-height:86px;padding:10px 4px;display:flex;flex-direction:column;gap:6px}
+.network-grid .network-card img{width:42px;height:42px;object-fit:contain}
+.network-grid .network-card .network-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.1}
+.network-grid .network-card.active,.network-grid .network-card:hover,.network-grid .network-card:focus-visible{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.15)}
+.network-grid .network-card:active{transform:scale(.985)}
+.airtime-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.airtime-preset{min-width:0;min-height:68px;border:2px solid var(--border);border-radius:15px;background:var(--card);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.airtime-preset:hover,.airtime-preset:focus-visible,.airtime-preset.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
+.airtime-preset:active{transform:scale(.985)}
+@media(max-width:360px){.network-grid{gap:6px}.network-grid .network-card{min-height:78px}.network-grid .network-card img{width:36px;height:36px}.airtime-preset-grid{gap:8px}.airtime-preset{min-height:62px;font-size:16px}}
+
+</style>
 </head>
 
 <body>
@@ -442,31 +459,32 @@
 
       <label>Choose Network</label>
 
-      <div class="network-grid">
-        <div class="network-card active" data-network="mtn">
-          <img src="./images/mtn.jpeg" alt="MTN" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
-        </div>
-
-        <div class="network-card" data-network="glo">
-          <img src="./images/glo.png" alt="GLO" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
-        </div>
-
-        <div class="network-card" data-network="airtel">
-          <img src="./images/airtel.png" alt="Airtel" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
-        </div>
-
-        <div class="network-card" data-network="9mobile">
-          <img src="./images/9mobile.png" alt="9mobile" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
-        </div>
+      <div class="network-grid" aria-label="Choose mobile network">
+        <button type="button" class="network-card active" data-network="mtn" aria-pressed="true">
+          <img src="./images/mtn.jpeg" alt="MTN logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))"><span class="network-name">MTN</span>
+        </button>
+        <button type="button" class="network-card" data-network="glo" aria-pressed="false">
+          <img src="./images/glo.png" alt="Glo logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))"><span class="network-name">Glo</span>
+        </button>
+        <button type="button" class="network-card" data-network="airtel" aria-pressed="false">
+          <img src="./images/airtel.png" alt="Airtel logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))"><span class="network-name">Airtel</span>
+        </button>
+        <button type="button" class="network-card" data-network="9mobile" aria-pressed="false">
+          <img src="./images/9mobile.png" alt="9mobile logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))"><span class="network-name">9mobile</span>
+        </button>
       </div>
 
-      <label>Amount</label>
-      <input
-        type="tel"
-        id="amount"
-        placeholder="Enter amount"
-        inputmode="numeric"
-      >
+      <label>Choose Airtime Amount</label>
+      <div class="airtime-preset-grid" id="airtimePresetGrid" aria-label="Preset airtime amounts">
+        <button type="button" class="airtime-preset" data-amount="100" aria-pressed="false">₦100</button>
+        <button type="button" class="airtime-preset" data-amount="200" aria-pressed="false">₦200</button>
+        <button type="button" class="airtime-preset" data-amount="500" aria-pressed="false">₦500</button>
+        <button type="button" class="airtime-preset" data-amount="1000" aria-pressed="false">₦1,000</button>
+        <button type="button" class="airtime-preset" data-amount="2000" aria-pressed="false">₦2,000</button>
+        <button type="button" class="airtime-preset" data-amount="5000" aria-pressed="false">₦5,000</button>
+      </div>
+      <label for="amount">Or enter a custom amount</label>
+      <input type="tel" id="amount" placeholder="Enter amount (e.g. 300)" inputmode="numeric">
 
       <button id="buyBtn" class="buy-btn">
         Buy Airtime
@@ -605,6 +623,10 @@
 
     if (phone) phone.value = "";
     if (amount) amount.value = "";
+    document.querySelectorAll(".airtime-preset").forEach(button => {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+    });
   }
 
   function buildReceiptText() {
@@ -663,12 +685,29 @@
   });
 
   const amountInput = document.getElementById("amount");
+
+  function syncAirtimePresetSelection() {
+    const amount = Number(amountInput.value);
+    document.querySelectorAll(".airtime-preset").forEach(button => {
+      const active = amountInput.value !== "" && amount === Number(button.dataset.amount);
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".airtime-preset").forEach(button => {
+    button.addEventListener("click", () => {
+      amountInput.value = button.dataset.amount;
+      syncAirtimePresetSelection();
+      amountInput.focus();
+    });
+  });
+
   amountInput.addEventListener("input", function () {
     this.value = this.value.replace(/[^\d.]/g, "");
     const parts = this.value.split(".");
-    if (parts.length > 2) {
-      this.value = parts[0] + "." + parts[1];
-    }
+    if (parts.length > 2) this.value = parts[0] + "." + parts[1];
+    syncAirtimePresetSelection();
   });
 
   function showProcessingModal() {

@@ -421,6 +421,38 @@
 .provider-fallback-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#fff2bf,#f0cb52);color:#5e4500;font-size:13px;font-weight:900}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+
+<style id="funsub-data-category-cards">
+
+/* Category-based data plan selector */
+.network-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.network-grid .network-card{width:100%;min-width:0;min-height:86px;padding:10px 4px;display:flex;flex-direction:column;gap:6px}
+.network-grid .network-card img{width:42px;height:42px;object-fit:contain}
+.network-grid .network-card .network-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.1}
+.network-grid .network-card.active,.network-grid .network-card:hover,.network-grid .network-card:focus-visible{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.15)}
+.network-grid .network-card:active{transform:scale(.985)}
+.plan-picker{margin-top:20px}
+.plan-picker-heading{font-size:15px;font-weight:700;color:var(--text);margin:18px 0 10px}
+.validity-heading{margin-top:18px}
+.category-tabs,.duration-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 1px 7px}
+.category-tabs::-webkit-scrollbar,.duration-tabs::-webkit-scrollbar{display:none}
+.category-tab,.duration-tab{flex:0 0 auto;min-height:42px;padding:0 15px;border:1px solid var(--border);border-radius:13px;background:var(--input-bg);color:var(--text);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.category-tab:hover,.duration-tab:hover,.category-tab:focus-visible,.duration-tab:focus-visible{border-color:var(--gold);background:var(--gold-soft);outline:none}
+.category-tab.active,.duration-tab.active{background:var(--gold);border-color:var(--gold);color:#16120a;box-shadow:0 5px 14px rgba(212,175,55,.18)}
+.duration-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.duration-tab{width:100%;padding:0 8px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.plan-card{min-width:0;min-height:112px;padding:14px 8px;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.plan-card strong{font-size:17px;line-height:1.2;font-weight:800}
+.plan-card span{font-size:14px;color:var(--muted)}
+.plan-card b{font-size:18px;color:var(--gold);font-weight:800}
+.plan-card:hover,.plan-card:focus-visible,.plan-card.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
+.plan-card:active{transform:scale(.985)}
+.plan-empty{grid-column:1/-1;padding:18px 12px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+.native-plan-select{display:none!important}
+@media(max-width:360px){.network-grid{gap:6px}.network-grid .network-card{min-height:78px}.network-grid .network-card img{width:36px;height:36px}.plan-card{min-height:104px}.plan-card strong{font-size:15px}.plan-card b{font-size:16px}.category-tab{padding:0 12px}}
+
+</style>
 </head>
 
 <body>
@@ -439,26 +471,35 @@
 
       <label>Choose Network</label>
 
-      <div class="network-grid">
-        <div class="network-card active" data-network="mtn">
-          <img src="./images/mtn.jpeg" alt="MTN" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
-        </div>
-
-        <div class="network-card" data-network="glo">
-          <img src="./images/glo.png" alt="GLO" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
-        </div>
-
-        <div class="network-card" data-network="airtel">
-          <img src="./images/airtel.png" alt="Airtel" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
-        </div>
-
-        <div class="network-card" data-network="9mobile">
-          <img src="./images/9mobile.png" alt="9mobile" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
-        </div>
+      <div class="network-grid" aria-label="Choose mobile network">
+        <button type="button" class="network-card active" data-network="mtn" aria-pressed="true">
+          <img src="./images/mtn.jpeg" alt="MTN logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
+          <span class="network-name">MTN</span>
+        </button>
+        <button type="button" class="network-card" data-network="glo" aria-pressed="false">
+          <img src="./images/glo.png" alt="Glo logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
+          <span class="network-name">Glo</span>
+        </button>
+        <button type="button" class="network-card" data-network="airtel" aria-pressed="false">
+          <img src="./images/airtel.png" alt="Airtel logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
+          <span class="network-name">Airtel</span>
+        </button>
+        <button type="button" class="network-card" data-network="9mobile" aria-pressed="false">
+          <img src="./images/9mobile.png" alt="9mobile logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
+          <span class="network-name">9mobile</span>
+        </button>
       </div>
 
-      <label>Select Plan</label>
-      <select id="planSelect">
+      <div class="plan-picker" id="planPicker">
+        <div class="plan-picker-heading">Choose Category</div>
+        <div class="category-tabs" id="dataCategoryTabs" role="tablist" aria-label="Data categories"></div>
+        <div class="plan-picker-heading validity-heading">Choose Validity</div>
+        <div class="duration-tabs" id="dataDurationTabs" role="tablist" aria-label="Plan validity"></div>
+        <div class="plan-grid" id="dataPlanGrid" aria-live="polite">
+          <div class="plan-empty">Loading available plans...</div>
+        </div>
+      </div>
+      <select id="planSelect" class="native-plan-select" aria-hidden="true" tabindex="-1">
         <option value="">Loading plans...</option>
       </select>
 
@@ -560,6 +601,10 @@
 
   let currentNetwork = "mtn";
   let currentPlan = null;
+  let loadedPlans = [];
+  let selectedPlanIndex = -1;
+  let selectedDataCategory = "";
+  let selectedDataDuration = "";
   let lastReceipt = null;
   let enteredPin = "";
   let pendingDataPayload = null;
@@ -614,8 +659,9 @@
 
     if (phone) phone.value = "";
     if (planSelect) planSelect.selectedIndex = 0;
-
+    selectedPlanIndex = -1;
     currentPlan = null;
+    renderPlanCards();
   }
 
   function buildReceiptText() {
@@ -655,8 +701,12 @@
 
   document.querySelectorAll(".network-card").forEach(card => {
     card.addEventListener("click", () => {
-      document.querySelectorAll(".network-card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".network-card").forEach(c => {
+        c.classList.remove("active");
+        c.setAttribute("aria-pressed", "false");
+      });
       card.classList.add("active");
+      card.setAttribute("aria-pressed", "true");
       currentNetwork = card.dataset.network;
       clearDataInputs();
       loadPlans(currentNetwork);
@@ -776,13 +826,172 @@
 
   let planLoadSequence = 0;
 
+
+  const DATA_CATEGORY_ORDER = ["SME", "SME 2", "Awuf", "Gifting", "Normal Data"];
+  const DATA_DURATION_ORDER = ["Daily", "Weekly", "Monthly"];
+
+  function getDataCategory(plan) {
+    const source = [
+      plan?.category, plan?.category_name, plan?.categoryName,
+      plan?.plan_category, plan?.planCategory, plan?.plan_type,
+      plan?.planType, plan?.type, plan?.name, plan?.description,
+      plan?.network_type, plan?.networkType
+    ].filter(value => value !== undefined && value !== null).join(" ").toLowerCase();
+
+    if (/\bsme\s*2\b|\bsme2\b/.test(source)) return "SME 2";
+    if (/\bsme\b/.test(source)) return "SME";
+    if (/\bawuf\b|\bawoof\b/.test(source)) return "Awuf";
+    if (/\bgifting\b|\bgift\s*data\b/.test(source)) return "Gifting";
+    return "Normal Data";
+  }
+
+  function getDataDurationDetails(plan) {
+    const rawDuration = [
+      plan?.durationLabel, plan?.duration_label, plan?.duration_text,
+      plan?.durationText, plan?.billing_cycle, plan?.billingCycle,
+      plan?.cycle, plan?.period, plan?.validity, plan?.validity_text,
+      plan?.validityText, plan?.duration, plan?.validity_value, plan?.period_value
+    ].find(value => value !== undefined && value !== null && String(value).trim() !== "");
+    const unit = [plan?.duration_unit, plan?.validity_unit, plan?.period_unit, plan?.unit]
+      .find(value => value !== undefined && value !== null && String(value).trim() !== "");
+
+    let readable = rawDuration === undefined ? "" : String(rawDuration).trim();
+    if (readable && /^\d+(?:\.\d+)?$/.test(readable) && unit) readable += " " + String(unit).trim();
+    const combined = [readable, unit, plan?.name, plan?.description, plan?.plan_name]
+      .filter(Boolean).join(" ").toLowerCase();
+
+    if (/\b(month|monthly|months|mo)\b/.test(combined)) return { group: "Monthly", label: readable || "1 Month" };
+    if (/\b(week|weekly|weeks|wk|wks)\b/.test(combined)) return { group: "Weekly", label: readable || "7 Days" };
+    if (/\bdaily\b/.test(combined)) return { group: "Daily", label: readable || "1 Day" };
+
+    const match = combined.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|days?|day|d)\b/);
+    if (match) {
+      const amount = Number(match[1]);
+      if (/hour|hr/.test(match[2])) return { group: "Daily", label: readable || (amount + (amount === 1 ? " Hour" : " Hours")) };
+      const group = amount <= 6 ? "Daily" : amount < 28 ? "Weekly" : "Monthly";
+      return { group, label: readable || (amount + (amount === 1 ? " Day" : " Days")) };
+    }
+
+    return { group: "Monthly", label: readable || "1 Month" };
+  }
+
+  function getDataPlanShortName(plan) {
+    const raw = String(plan?.name || plan?.plan_name || plan?.variation_name || plan?.data_plan || "Data Plan").trim();
+    const size = raw.match(/\d+(?:\.\d+)?\s*(?:GB|MB)/i);
+    if (size) return size[0].replace(/\s+/g, " ").toUpperCase();
+    const cleaned = raw
+      .replace(/\b(SME\s*2|SME|AWUF|AWOOF|GIFTING|GIFT\s*DATA|NORMAL\s*DATA|DATA)\b/ig, "")
+      .replace(/\b\d+\s*(?:days?|weeks?|months?)\b/ig, "")
+      .replace(/[|•,_-]+/g, " ").replace(/\s+/g, " ").trim();
+    return cleaned.length > 28 ? cleaned.slice(0, 25) + "…" : (cleaned || "Data Plan");
+  }
+
+  function renderPlanCards() {
+    const grid = document.getElementById("dataPlanGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const available = loadedPlans
+      .map((plan, index) => ({ plan, index, duration: getDataDurationDetails(plan) }))
+      .filter(item => getDataCategory(item.plan) === selectedDataCategory && item.duration.group === selectedDataDuration);
+
+    if (!available.length) {
+      const empty = document.createElement("div");
+      empty.className = "plan-empty";
+      empty.textContent = "No plans in this validity period.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    available.forEach(item => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "plan-card" + (item.index === selectedPlanIndex ? " active" : "");
+      card.setAttribute("aria-pressed", item.index === selectedPlanIndex ? "true" : "false");
+      const name = document.createElement("strong");
+      name.textContent = getDataPlanShortName(item.plan);
+      const duration = document.createElement("span");
+      duration.textContent = item.duration.label;
+      const price = document.createElement("b");
+      const finalPrice = Number(item.plan?.pricing?.finalPrice ?? item.plan?.rawPrice ?? item.plan?.price ?? 0);
+      price.textContent = formatNaira(finalPrice);
+      card.append(name, duration, price);
+      card.addEventListener("click", () => {
+        const select = document.getElementById("planSelect");
+        select.selectedIndex = item.index + 1;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderPlanSelector(plans, preferredCategory = selectedDataCategory, preferredDuration = selectedDataDuration) {
+    const categoryHost = document.getElementById("dataCategoryTabs");
+    const durationHost = document.getElementById("dataDurationTabs");
+    const grid = document.getElementById("dataPlanGrid");
+    categoryHost.innerHTML = "";
+    durationHost.innerHTML = "";
+    grid.innerHTML = "";
+
+    if (!plans.length) {
+      const empty = document.createElement("div");
+      empty.className = "plan-empty";
+      empty.textContent = "No data plans available for this network.";
+      grid.appendChild(empty);
+      selectedDataCategory = "";
+      selectedDataDuration = "";
+      return;
+    }
+
+    const categories = DATA_CATEGORY_ORDER.filter(category => plans.some(plan => getDataCategory(plan) === category));
+    selectedDataCategory = categories.includes(preferredCategory) ? preferredCategory : (categories.includes("SME") ? "SME" : categories[0]);
+    categories.forEach(category => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "category-tab" + (category === selectedDataCategory ? " active" : "");
+      tab.textContent = category;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", category === selectedDataCategory ? "true" : "false");
+      tab.addEventListener("click", () => {
+        selectedPlanIndex = -1;
+        document.getElementById("planSelect").selectedIndex = 0;
+        currentPlan = null;
+        renderPlanSelector(loadedPlans, category, "");
+      });
+      categoryHost.appendChild(tab);
+    });
+
+    const durations = DATA_DURATION_ORDER.filter(duration =>
+      plans.some(plan => getDataCategory(plan) === selectedDataCategory && getDataDurationDetails(plan).group === duration)
+    );
+    selectedDataDuration = durations.includes(preferredDuration) ? preferredDuration : (durations.includes("Daily") ? "Daily" : durations[0]);
+    durations.forEach(duration => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "duration-tab" + (duration === selectedDataDuration ? " active" : "");
+      tab.textContent = duration;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", duration === selectedDataDuration ? "true" : "false");
+      tab.addEventListener("click", () => {
+        selectedPlanIndex = -1;
+        document.getElementById("planSelect").selectedIndex = 0;
+        currentPlan = null;
+        renderPlanSelector(loadedPlans, selectedDataCategory, duration);
+      });
+      durationHost.appendChild(tab);
+    });
+    renderPlanCards();
+  }
+
   async function loadPlans(network) {
     const loadSequence = ++planLoadSequence;
     const token = getToken();
     const planSelect = document.getElementById("planSelect");
 
     planSelect.innerHTML = "<option value=\"\">Loading plans...</option>";
+    loadedPlans = [];
+    selectedPlanIndex = -1;
     currentPlan = null;
+    renderPlanSelector([]);
 
     try {
       const serviceID = getServiceID(network);
@@ -820,6 +1029,9 @@
 
       if (!plans.length) {
         planSelect.innerHTML = "<option value=\"\">No plans found</option>";
+        loadedPlans = [];
+        selectedPlanIndex = -1;
+        renderPlanSelector([]);
         return;
       }
 
@@ -844,14 +1056,22 @@
 
         planSelect.appendChild(option);
       });
+      loadedPlans = plans;
+      selectedPlanIndex = -1;
+      renderPlanSelector(loadedPlans, "", "");
     } catch (error) {
       if (loadSequence !== planLoadSequence) return;
       console.error(error);
+      loadedPlans = [];
+      selectedPlanIndex = -1;
       planSelect.innerHTML = `<option value=\"\">${String(error?.message || "Error loading plans").replace(/[<>&]/g, "")}</option>`;
+      renderPlanSelector([]);
     }
   }
 
   document.getElementById("planSelect").addEventListener("change", function () {
+    selectedPlanIndex = this.selectedIndex - 1;
+    renderPlanCards();
     const selected = this.selectedOptions[0];
     if (!selected || !selected.value) {
       currentPlan = null;
