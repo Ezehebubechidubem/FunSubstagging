@@ -1332,20 +1332,16 @@ const DATA_NETWORKS = [
    CABLE LOGOS
 ========================= */
 
-const AICAFE_CABLE_META = {
+const CABLE_META_CATALOG = {
   dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
   gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
   startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" },
   showmax: { name: "Showmax", logo: "images/providers/showmax.svg" }
 };
 
-const MYSUBWALLET_CABLE_META = {
-  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
-  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
-  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" }
-};
-
-let CABLE_META = AICAFE_CABLE_META;
+const AICAFE_CABLE_PROVIDERS = ["dstv", "gotv", "startimes", "showmax"];
+const MYSUBWALLET_CABLE_PROVIDERS = ["dstv", "gotv", "startimes"];
+let CABLE_META = {};
 
 
 /* =========================
@@ -1443,39 +1439,25 @@ const ELECTRICITY_PROVIDERS = [
    BETTING PLATFORMS
 ========================= */
 
-const AICAFE_BETTING_PLATFORMS = [
-    { id: "1xBet", name: "1xBet", service_id: "1xBet", logo: "images/providers/1xbet.svg" },
-    { id: "BangBet", name: "BangBet", service_id: "BangBet", logo: "images/providers/bangbet.svg" },
-    { id: "Bet9ja", name: "Bet9ja", service_id: "Bet9ja", logo: "images/providers/bet9ja.svg" },
-    { id: "BetKing", name: "BetKing", service_id: "BetKing", logo: "images/providers/betking.svg" },
-    { id: "BetLand", name: "BetLand", service_id: "BetLand", logo: "images/providers/betland.svg" },
-    { id: "BetLion", name: "BetLion", service_id: "BetLion", logo: "images/providers/betlion.svg" },
-    { id: "BetWay", name: "BetWay", service_id: "BetWay", logo: "images/providers/betway.svg" },
-    { id: "CloudBet", name: "CloudBet", service_id: "CloudBet", logo: "images/providers/cloudbet.svg" },
-    { id: "LiveScoreBet", name: "LiveScoreBet", service_id: "LiveScoreBet", logo: "images/providers/livescorebet.svg" },
-    { id: "MerryBet", name: "MerryBet", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
-    { id: "NaijaBet", name: "NaijaBet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
-    { id: "NairaBet", name: "NairaBet", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
-    { id: "SupaBet", name: "SupaBet", service_id: "SupaBet", logo: "images/providers/supabet.svg" }
-  ];
+const BETTING_LOGO_FILES = {
+  "1xbet": "images/providers/1xbet.svg",
+  "bangbet": "images/providers/bangbet.svg",
+  "bet9ja": "images/providers/bet9ja.svg",
+  "betking": "images/providers/betking.svg",
+  "betland": "images/providers/betland.svg",
+  "betlion": "images/providers/betlion.svg",
+  "betway": "images/providers/betway.svg",
+  "cloudbet": "images/providers/cloudbet.svg",
+  "livescorebet": "images/providers/livescorebet.svg",
+  "merrybet": "images/providers/merrybet.svg",
+  "naijabet": "images/providers/naijabet.svg",
+  "nairabet": "images/providers/nairabet.svg",
+  "supabet": "images/providers/supabet.svg",
+  "sportybet": "images/providers/sportybet.svg",
+  "footballcom": "images/providers/footballdotcom.svg"
+};
 
-  const MYSUBWALLET_BETTING_PLATFORMS = [
-    { id: "1XBET", name: "1XBET", service_id: "1XBET", logo: "images/providers/1xbet.svg" },
-    { id: "BET9JA", name: "BET9JA", service_id: "BET9JA", logo: "images/providers/bet9ja.svg" },
-    { id: "BETKING", name: "BETKING", service_id: "BETKING", logo: "images/providers/betking.svg" },
-    { id: "BETWAY", name: "BETWAY", service_id: "BETWAY", logo: "images/providers/betway.svg" },
-    { id: "Bangbet", name: "Bangbet", service_id: "Bangbet", logo: "images/providers/bangbet.svg" },
-    { id: "FootballDotCom", name: "FootballDotCom", service_id: "FootballDotCom", logo: "" },
-    { id: "HallaBet", name: "HALLABET", service_id: "HallaBet", logo: "" },
-    { id: "MerryBet", name: "MERRYBET", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
-    { id: "MLotto", name: "MLotto", service_id: "MLotto", logo: "" },
-    { id: "MSport", name: "MSport", service_id: "MSport", logo: "" },
-    { id: "NairaBet", name: "NAIRABET", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
-    { id: "NaijaBet", name: "Naijabet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
-    { id: "SportyBet", name: "SPORTYBET", service_id: "SportyBet", logo: "images/providers/sportybet.svg" },
-    { id: "Surebet", name: "Surebet", service_id: "Surebet", logo: "" }
-  ];
-let BETTING_PLATFORMS = AICAFE_BETTING_PLATFORMS;
+let BETTING_PLATFORMS = [];
 
 
 /* =========================
@@ -1586,6 +1568,9 @@ async function apiRequest(
         method:
           "GET",
 
+        cache:
+          "no-store",
+
         headers:{
           Accept:
             "application/json",
@@ -1636,40 +1621,6 @@ async function apiRequest(
   return data;
 
 }
-/* =========================
-   PROVIDER SELECTED BY ADMIN
-========================= */
-
-async function detectActiveServiceProvider(serviceType) {
-  const path = serviceType === "betting"
-    ? "/api/services/betting/plans"
-    : "/api/services/cable_tv/plans?service_id=dstv";
-
-  const payload = await apiRequest(path);
-  const result = payload?.data || payload || {};
-  const provider = String(result.provider || payload?.provider || "").trim().toLowerCase();
-
-  if (!["iacafe", "aicaf", "mysubwallet"].includes(provider)) {
-    throw new Error("The backend did not identify the active provider for " + serviceType + ".");
-  }
-  return provider === "mysubwallet" ? "mysubwallet" : "iacafe";
-}
-
-async function loadActiveProviderCatalogues() {
-  const [bettingProvider, cableProvider] = await Promise.all([
-    detectActiveServiceProvider("betting"),
-    detectActiveServiceProvider("cable_tv")
-  ]);
-
-  BETTING_PLATFORMS = bettingProvider === "mysubwallet"
-    ? MYSUBWALLET_BETTING_PLATFORMS
-    : AICAFE_BETTING_PLATFORMS;
-
-  CABLE_META = cableProvider === "mysubwallet"
-    ? MYSUBWALLET_CABLE_META
-    : AICAFE_CABLE_META;
-}
-
 /* =========================
    RESPONSE HELPERS
 ========================= */
@@ -2245,6 +2196,83 @@ function renderRechargePins(){
 }
 
 
+function normalizeProviderKey(value) {
+  return String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function getBettingLogoPath(name, id) {
+  const key = normalizeProviderKey(name || id);
+  if (BETTING_LOGO_FILES[key]) return BETTING_LOGO_FILES[key];
+  if (key.startsWith("football")) return "images/providers/footballdotcom.svg";
+  const known = Object.keys(BETTING_LOGO_FILES).find(brand => key.startsWith(brand));
+  return known ? BETTING_LOGO_FILES[known] : `images/providers/${key || "betting"}.svg`;
+}
+
+function normalizeBettingOption(option) {
+  const id = typeof option === "string"
+    ? option.trim()
+    : String(option?.id ?? option?.service_id ?? option?.serviceId ?? option?.value ?? option?.name ?? "").trim();
+  const name = typeof option === "string"
+    ? option.trim()
+    : String(option?.name ?? option?.title ?? option?.label ?? id).trim();
+  if (!id || !name) return null;
+
+  return {
+    id,
+    name,
+    service_id: String(option?.service_id ?? option?.serviceId ?? id),
+    logo: getBettingLogoPath(name, id)
+  };
+}
+
+async function loadActiveBettingCatalogue() {
+  const count = document.getElementById("bettingCount");
+  const body = document.getElementById("bettingBody");
+  body.innerHTML = `<tr><td colspan="3" class="loading">Loading betting providers...</td></tr>`;
+  count.textContent = "Loading";
+
+  try {
+    const payload = await apiRequest("/api/services/betting/options");
+    const options = Array.isArray(payload?.options)
+      ? payload.options
+      : (Array.isArray(payload?.data?.options) ? payload.data.options : []);
+
+    BETTING_PLATFORMS = options.map(normalizeBettingOption).filter(Boolean);
+    if (!BETTING_PLATFORMS.length) throw new Error("The selected provider returned no betting billers.");
+    renderBetting();
+  } catch (error) {
+    console.error("PRICING BETTING CATALOGUE ERROR:", error);
+    BETTING_PLATFORMS = [];
+    body.innerHTML = `<tr><td colspan="3" class="empty">${escapeHtml(error?.message || "Unable to load the active betting provider list.")}</td></tr>`;
+    count.textContent = "Unavailable";
+  }
+}
+
+async function detectActiveCableCatalogue() {
+  const serviceIds = ["dstv", "gotv", "startimes", "showmax"];
+  let lastError = null;
+
+  for (const serviceId of serviceIds) {
+    try {
+      const response = await apiRequest(
+        `/api/services/cable_tv/plans?service_id=${encodeURIComponent(serviceId)}`
+      );
+      const provider = String(
+        response?.provider || response?.data?.provider || response?.raw?.provider || response?.data?.raw?.provider || ""
+      ).trim().toLowerCase();
+
+      if (provider === "iacafe" || provider === "mysubwallet") {
+        return { provider, serviceId, response };
+      }
+      lastError = new Error("The cable catalogue response did not identify the active provider.");
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw new Error(lastError?.message || "Unable to identify the active cable TV provider.");
+}
+
 /* =========================
    BETTING
 ========================= */
@@ -2263,8 +2291,14 @@ function renderBetting(){
     );
 
 
+  if (!BETTING_PLATFORMS.length) {
+    body.innerHTML = `<tr><td colspan="3" class="empty">No active betting providers are available.</td></tr>`;
+    count.textContent = "Unavailable";
+    return;
+  }
+
   body.innerHTML =
-    (BETTING_PLATFORMS || [])
+    BETTING_PLATFORMS
       .map(
         (
           platform,
@@ -2310,9 +2344,7 @@ function renderBetting(){
 
 
   count.textContent =
-    BETTING_PLATFORMS.length
-      ? `${BETTING_PLATFORMS.length} Platforms`
-      : "Provider list unavailable";
+    `${BETTING_PLATFORMS.length} Platforms`;
 
 }
 
@@ -2700,7 +2732,8 @@ async function loadDataPlans(){
 ========================= */
 
 async function loadCableProvider(
-  provider
+  provider,
+  preloadedResponse = null
 ){
 
   const meta =
@@ -2711,7 +2744,7 @@ async function loadCableProvider(
 
   try{
 
-    const response =
+    const response = preloadedResponse ||
       await apiRequest(
         `/api/services/cable_tv/plans?service_id=${encodeURIComponent(
           provider
@@ -2969,73 +3002,51 @@ function renderCableProvider(
 
 
 async function loadCablePlans(){
+  const container = document.getElementById("cableTables");
+  const count = document.getElementById("cableCount");
 
-  const container =
-    document.getElementById(
-      "cableTables"
+  container.innerHTML = `<div class="loading">Checking the active cable TV provider...</div>`;
+  count.textContent = "Loading";
+
+  try {
+    const selected = await detectActiveCableCatalogue();
+    const supportedProviders = selected.provider === "mysubwallet"
+      ? MYSUBWALLET_CABLE_PROVIDERS
+      : AICAFE_CABLE_PROVIDERS;
+
+    CABLE_META = Object.fromEntries(
+      supportedProviders.map(key => [key, CABLE_META_CATALOG[key]])
     );
 
+    container.innerHTML = `<div class="loading">Loading ${supportedProviders.length} cable TV provider catalogues...</div>`;
 
-  const count =
-    document.getElementById(
-      "cableCount"
-    );
-
-
-  const providers =
-    Object.keys(
-      CABLE_META
-    );
-
-
-  container.innerHTML =
-    `
-      <div class="loading">
-        Loading cable packages...
-      </div>
-    `;
-
-
-  const results =
-    await Promise.all(
-      providers.map(
-        loadCableProvider
+    const results = await Promise.all(
+      supportedProviders.map(provider =>
+        loadCableProvider(
+          provider,
+          provider === selected.serviceId ? selected.response : null
+        )
       )
     );
 
+    container.innerHTML = "";
+    let totalPlans = 0;
 
-  container.innerHTML =
-    "";
+    results.forEach(result => {
+      totalPlans += result.plans.length;
+      container.appendChild(renderCableProvider(result));
+    });
 
-
-  let totalPlans =
-    0;
-
-
-  results.forEach(
-    result => {
-
-      totalPlans +=
-        result.plans.length;
-
-
-      container.appendChild(
-        renderCableProvider(
-          result
-        )
-      );
-
-    }
-  );
-
-
-  count.textContent =
-    totalPlans
-      ? `${totalPlans} Plans`
-      : "No Plans";
-
+    count.textContent = totalPlans
+      ? `${totalPlans} Plans · ${selected.provider === "mysubwallet" ? "MySubWallet" : "AICAF"}`
+      : `No Plans · ${selected.provider === "mysubwallet" ? "MySubWallet" : "AICAF"}`;
+  } catch (error) {
+    console.error("PRICING CABLE CATALOGUE ERROR:", error);
+    CABLE_META = {};
+    container.innerHTML = `<div class="empty">${escapeHtml(error?.message || "Unable to load the active cable TV catalogue.")}</div>`;
+    count.textContent = "Unavailable";
+  }
 }
-
 
 /* =========================
    INITIALIZATION
@@ -3059,24 +3070,18 @@ async function initializePricingPage(){
   renderElectricity();
   renderRechargePins();
 
-  try {
-    await loadActiveProviderCatalogues();
-  } catch (error) {
-    console.error("ACTIVE PROVIDER CATALOGUE ERROR:", error);
-    BETTING_PLATFORMS = [];
-    CABLE_META = {};
-  }
-
-  renderBetting();
-
-  /*
-   * Load API-powered services only for the provider selected by admin.
-   */
-  await Promise.all([
+  const catalogueLoads = await Promise.allSettled([
     loadAirtime(),
     loadDataPlans(),
+    loadActiveBettingCatalogue(),
     loadCablePlans()
   ]);
+
+  catalogueLoads.forEach((result, index) => {
+    if (result.status === "rejected") {
+      console.error("PRICING CATALOGUE INITIALIZATION ERROR:", index, result.reason);
+    }
+  });
 
 }
 
