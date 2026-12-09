@@ -623,6 +623,10 @@
 @media(max-width:380px){.provider-grid{gap:6px}.provider-grid .provider-card{min-height:82px;padding:8px 2px}.provider-grid .provider-card img{width:38px;height:36px}.provider-grid .provider-name{font-size:11px}.package-card{min-height:104px}.package-card strong{font-size:14px}}
 
 </style>
+<style id="funsub-active-provider-catalogues">
+.provider-grid .provider-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.provider-catalogue-message{width:100%;padding:18px 12px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+</style>
 </head>
 <body>
   <div class="container">
@@ -636,28 +640,10 @@
       </div>
 
       <div class="provider-grid" id="providerGrid">
-        <div class="provider-card active" data-provider="dstv" data-label="DStv">
-          <img src="images/providers/dstv.svg" alt="DStv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));"><span class="provider-name">DStv</span>
-          
-        </div>
-
-        <div class="provider-card" data-provider="gotv" data-label="GOtv">
-          <img src="images/providers/gotv.svg" alt="GOtv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));"><span class="provider-name">GOtv</span>
-       
-        </div>
-
-        <div class="provider-card" data-provider="startimes" data-label="Startimes">
-          <img src="images/providers/startimes.svg" alt="StarTimes logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));"><span class="provider-name">StarTimes</span>
-        
-        </div>
-
-        <div class="provider-card" data-provider="showmax" data-label="Showmax">
-          <img src="images/providers/showmax.svg" alt="Showmax logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));"><span class="provider-name">Showmax</span>
-         
-        </div>
+        <div class="provider-catalogue-message">Loading available TV providers...</div>
       </div>
 
-      <label for="customerId">Smartcard / IUC Number</label>
+<label for="customerId">Smartcard / IUC Number</label>
       <div class="input-group">
         <input class="field" type="text" id="customerId" placeholder="Enter smartcard / IUC number">
         <button class="verify-btn" id="verifyBtn" type="button">Verify</button>
@@ -765,6 +751,20 @@
 <script src="user-session.js"></script>
   <script src="provider-logos.js?v=20261207-1"></script>
 <script>
+const AICAFE_CABLE_META = {
+  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
+  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
+  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" },
+  showmax: { name: "Showmax", logo: "images/providers/showmax.svg" }
+};
+
+const MYSUBWALLET_CABLE_META = {
+  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
+  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
+  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" }
+};
+
+let CABLE_META = AICAFE_CABLE_META;
   const OPTIONS_URL = (window.FUNSUB_API_BASE + '/api/services/cable/options');
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/cable');
   const VERIFY_URL = (window.FUNSUB_API_BASE + '/api/services/cable/verify');
@@ -804,7 +804,9 @@
 
   const pinOverlay = document.getElementById("pinOverlay");
 
-  let currentProvider = "dstv";
+  let currentProvider = "";
+  let activeCableProvider = "";
+  let CABLE_PROVIDERS = [];
   let verifiedCustomerName = "";
   let packageList = [];
   let selectedPackage = null;
@@ -836,10 +838,86 @@
     const resolved = window.FUNSUB_PROVIDER_LOGOS
       ? window.FUNSUB_PROVIDER_LOGOS.resolve(raw)
       : { key: raw.toLowerCase(), label: raw.toUpperCase(), logo: "" };
-    const cableKeys = ["dstv", "gotv", "startimes", "showmax"];
-    return cableKeys.includes(resolved.key)
-      ? { name: resolved.label, logo: resolved.logo }
-      : { name: raw.toUpperCase(), logo: "" };
+    const key = resolved.key || raw.toLowerCase();
+    return CABLE_META[key] || {
+      name: resolved.label || raw.toUpperCase(),
+      logo: resolved.logo || ""
+    };
+  }
+
+  function renderCableProviders() {
+    providerGrid.innerHTML = "";
+    CABLE_PROVIDERS.forEach((provider, index) => {
+      const meta = getProviderMeta(provider.id);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "provider-card" + (index === 0 ? " active" : "");
+      card.dataset.provider = provider.id;
+      card.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+
+      if (meta.logo) {
+        const image = document.createElement("img");
+        image.src = meta.logo;
+        image.alt = meta.name + " logo";
+        image.onerror = () => {
+          image.remove();
+          const fallback = document.createElement("span");
+          fallback.className = "provider-fallback-mark";
+          fallback.textContent = meta.name.slice(0, 3).toUpperCase();
+          card.insertBefore(fallback, card.firstChild);
+        };
+        card.appendChild(image);
+      } else {
+        const fallback = document.createElement("span");
+        fallback.className = "provider-fallback-mark";
+        fallback.textContent = meta.name.slice(0, 3).toUpperCase();
+        card.appendChild(fallback);
+      }
+
+      const label = document.createElement("span");
+      label.className = "provider-name";
+      label.textContent = meta.name;
+      card.appendChild(label);
+      providerGrid.appendChild(card);
+    });
+
+    currentProvider = CABLE_PROVIDERS[0]?.id || "";
+  }
+
+  async function loadActiveCableProviders() {
+    const token = getToken();
+    if (!token) throw new Error("Your session has expired. Please log in again.");
+
+    // DStv is common to both provider catalogues. Its existing plans response
+    // also returns the cable_tv provider currently selected by the administrator.
+    const response = await fetch(
+      window.FUNSUB_API_BASE + "/api/services/cable_tv/plans?service_id=dstv",
+      { headers: { Accept: "application/json", Authorization: "Bearer " + token } }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) {
+      throw new Error(payload.message || "Unable to read the active cable TV provider.");
+    }
+
+    const result = payload.data || payload;
+    const provider = String(result.provider || payload.provider || "").trim().toLowerCase();
+    if (provider === "mysubwallet") {
+      activeCableProvider = "mysubwallet";
+      CABLE_META = MYSUBWALLET_CABLE_META;
+      CABLE_PROVIDERS = [
+        { id: "dstv" }, { id: "gotv" }, { id: "startimes" }
+      ];
+    } else if (provider === "iacafe" || provider === "aicaf") {
+      activeCableProvider = "iacafe";
+      CABLE_META = AICAFE_CABLE_META;
+      CABLE_PROVIDERS = [
+        { id: "dstv" }, { id: "gotv" }, { id: "startimes" }, { id: "showmax" }
+      ];
+    } else {
+      throw new Error("The backend did not identify the active cable TV provider.");
+    }
+
+    renderCableProviders();
   }
 
   function getPlanDurationLabel(plan) {
@@ -1249,6 +1327,7 @@ async function loadPackages(provider) {
   }
 
   async function verifyCustomer() {
+    if (!currentProvider) return alert("Cable TV providers are not ready yet. Refresh the page.");
     const token = getToken();
     const customer_id = customerId.value.trim();
 
@@ -1293,6 +1372,7 @@ async function loadPackages(provider) {
   }
 
   async function buyCable() {
+    if (!currentProvider) return alert("Cable TV providers are not ready yet. Refresh the page.");
     const token = getToken();
     const customer_id = customerId.value.trim();
     const customer_name = verifiedCustomerName;
@@ -1490,24 +1570,33 @@ async function loadPackages(provider) {
       buyBtn.innerText = "Subscribe";
     }
   }
-providerGrid.querySelectorAll(".provider-card").forEach(card => {
-    card.addEventListener("click", () => {
-      providerGrid.querySelectorAll(".provider-card").forEach(c => c.classList.remove("active"));
-      card.classList.add("active");
-      currentProvider = card.dataset.provider;
+providerGrid.addEventListener("click", event => {
+    const card = event.target.closest(".provider-card");
+    if (!card || !providerGrid.contains(card)) return;
 
-      verifiedCustomerName = "";
-      accountName.innerText = "";
-      userInfo.style.display = "none";
-
-      selectedPackage = null;
-      packageList = [];
-      packageText.innerText = "Select a plan";
-      packageGrid.innerHTML = '<div class="package-empty">Verify the customer to load available packages.</div>';
-
-      selectedType = { value: "renew", label: "Renew Package" };
-      typeText.innerText = "Select subscription type";
+    providerGrid.querySelectorAll(".provider-card").forEach(item => {
+      item.classList.remove("active");
+      item.setAttribute("aria-pressed", "false");
     });
+    card.classList.add("active");
+    card.setAttribute("aria-pressed", "true");
+    currentProvider = card.dataset.provider;
+
+    verifiedCustomerName = "";
+    accountName.innerText = "";
+    userInfo.style.display = "none";
+    selectedPackage = null;
+    packageList = [];
+    packageText.innerText = "Select a plan";
+    packageGrid.innerHTML = '<div class="package-empty">Verify the customer to load available packages.</div>';
+    selectedType = { value: "renew", label: "Renew Package" };
+    typeText.innerText = "Select subscription type";
+  });
+
+  loadActiveCableProviders().catch(error => {
+    console.error("CABLE PROVIDER CATALOGUE ERROR:", error);
+    providerGrid.innerHTML = '<div class="provider-catalogue-message">Unable to load the active cable TV provider list. Please refresh and try again.</div>';
+    currentProvider = "";
   });
 
   packageShell.addEventListener("click", openPackageModal);

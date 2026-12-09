@@ -73,7 +73,8 @@
  .pin-keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
  .pin-key{ height:72px; border:none; border-radius:12px; background:var(--card); font-size:28px; font-weight:500; cursor:pointer; box-shadow:0 0 0 1px var(--border) inset; }
  .pin-zero{ grid-column:1 / span 2; }
-.bet-provider-fallback{width:46px;height:46px;margin-bottom:6px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#fff4c7,#f2d36e);color:#674b00;font-weight:900;font-size:12px;letter-spacing:.02em}
+.provider-catalogue-message{flex:1 0 100%;padding:18px 12px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+ .bet-provider-fallback{width:46px;height:46px;margin-bottom:6px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#fff4c7,#f2d36e);color:#674b00;font-weight:900;font-size:12px;letter-spacing:.02em}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
 <style id="funsub-gold-provider-selection">
@@ -173,7 +174,7 @@
   const VERIFY_URL = (window.FUNSUB_API_BASE + '/api/services/betting/verify');
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/betting');
 
-  const BETTING_PLATFORMS = [
+  const AICAFE_BETTING_PLATFORMS = [
     { id: "1xBet", name: "1xBet", service_id: "1xBet", logo: "images/providers/1xbet.svg" },
     { id: "BangBet", name: "BangBet", service_id: "BangBet", logo: "images/providers/bangbet.svg" },
     { id: "Bet9ja", name: "Bet9ja", service_id: "Bet9ja", logo: "images/providers/bet9ja.svg" },
@@ -186,11 +187,27 @@
     { id: "MerryBet", name: "MerryBet", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
     { id: "NaijaBet", name: "NaijaBet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
     { id: "NairaBet", name: "NairaBet", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
-    { id: "SupaBet", name: "SupaBet", service_id: "SupaBet", logo: "images/providers/supabet.svg" },
-    { id: "SportyBet", name: "SportyBet", service_id: "SportyBet", logo: "images/providers/sportybet.svg" }
+    { id: "SupaBet", name: "SupaBet", service_id: "SupaBet", logo: "images/providers/supabet.svg" }
   ];
 
-  let currentPlatform = BETTING_PLATFORMS[0];
+  const MYSUBWALLET_BETTING_PLATFORMS = [
+    { id: "1XBET", name: "1XBET", service_id: "1XBET", logo: "images/providers/1xbet.svg" },
+    { id: "BET9JA", name: "BET9JA", service_id: "BET9JA", logo: "images/providers/bet9ja.svg" },
+    { id: "BETKING", name: "BETKING", service_id: "BETKING", logo: "images/providers/betking.svg" },
+    { id: "BETWAY", name: "BETWAY", service_id: "BETWAY", logo: "images/providers/betway.svg" },
+    { id: "Bangbet", name: "Bangbet", service_id: "Bangbet", logo: "images/providers/bangbet.svg" },
+    { id: "FootballDotCom", name: "FootballDotCom", service_id: "FootballDotCom", logo: "" },
+    { id: "HallaBet", name: "HALLABET", service_id: "HallaBet", logo: "" },
+    { id: "MerryBet", name: "MERRYBET", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
+    { id: "MLotto", name: "MLotto", service_id: "MLotto", logo: "" },
+    { id: "MSport", name: "MSport", service_id: "MSport", logo: "" },
+    { id: "NairaBet", name: "NAIRABET", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
+    { id: "NaijaBet", name: "Naijabet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
+    { id: "SportyBet", name: "SPORTYBET", service_id: "SportyBet", logo: "images/providers/sportybet.svg" },
+    { id: "Surebet", name: "Surebet", service_id: "Surebet", logo: "" }
+  ];
+  let BETTING_PLATFORMS = [];
+  let currentPlatform = null;
   let showAll = false;
   let verifiedAccountName = "";
   let enteredPin = "";
@@ -217,29 +234,49 @@
 
   function renderPlatforms() {
     const grid = document.getElementById("platformGrid");
-    grid.classList.toggle("expanded", showAll);
     grid.innerHTML = "";
+
+    if (!BETTING_PLATFORMS.length) {
+      grid.classList.remove("expanded");
+      grid.innerHTML = '<div class="provider-catalogue-message">No betting providers are available for the active provider.</div>';
+      document.getElementById("showMoreBtn").style.display = "none";
+      currentPlatform = null;
+      return;
+    }
+
+    grid.classList.toggle("expanded", showAll);
+    document.getElementById("showMoreBtn").style.display = BETTING_PLATFORMS.length > 4 ? "block" : "none";
+
     BETTING_PLATFORMS.forEach((p, index) => {
       const card = document.createElement("div");
       card.className = "platform-card";
       if (index >= 4 && !showAll) card.classList.add("hidden");
       const initials = p.name.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase();
-      card.innerHTML = `${p.logo ? `<img src="${p.logo}" alt="${p.name}">` : `<span class="bet-provider-fallback">${initials}</span>`}<span>${p.name}</span>`;
-      const logoImage = card.querySelector("img");
-      logoImage?.addEventListener("error", () => {
-        const fallbackSrc = `images/providers/${String(p.id).toLowerCase().replace(/[^a-z0-9]/g, "")}.svg`;
-        if (!logoImage.dataset.localFallback && p.logo !== fallbackSrc) {
-          logoImage.dataset.localFallback = "1";
-          logoImage.src = fallbackSrc;
-          return;
-        }
+
+      if (p.logo) {
+        const img = document.createElement("img");
+        img.src = p.logo;
+        img.alt = p.name;
+        img.addEventListener("error", () => {
+          img.remove();
+          const mark = document.createElement("span");
+          mark.className = "bet-provider-fallback";
+          mark.textContent = initials;
+          card.insertBefore(mark, card.firstChild);
+        });
+        card.appendChild(img);
+      } else {
         const mark = document.createElement("span");
         mark.className = "bet-provider-fallback";
         mark.textContent = initials;
-        logoImage.replaceWith(mark);
-      });
+        card.appendChild(mark);
+      }
+
+      const label = document.createElement("span");
+      label.textContent = p.name;
+      card.appendChild(label);
       card.onclick = () => {
-        document.querySelectorAll(".platform-card").forEach(c => c.classList.remove("active"));
+        grid.querySelectorAll(".platform-card").forEach(item => item.classList.remove("active"));
         card.classList.add("active");
         currentPlatform = p;
         resetVerification();
@@ -247,9 +284,38 @@
       grid.appendChild(card);
     });
 
-    const firstCard = document.querySelector(".platform-card");
-    if (firstCard) firstCard.classList.add("active");
+    const firstCard = grid.querySelector(".platform-card");
+    if (firstCard) {
+      firstCard.classList.add("active");
+      currentPlatform = BETTING_PLATFORMS[0];
+    }
     document.getElementById("showMoreBtn").innerText = showAll ? "Show Less" : "Show More";
+  }
+
+  async function loadActiveBettingProviders() {
+    const token = getToken();
+    if (!token) throw new Error("Your session has expired. Please log in again.");
+
+    const response = await fetch(window.FUNSUB_API_BASE + "/api/services/betting/plans", {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) {
+      throw new Error(payload.message || "Unable to read the active betting provider.");
+    }
+
+    const result = payload.data || payload;
+    const provider = String(result.provider || payload.provider || "").trim().toLowerCase();
+    if (provider === "mysubwallet") {
+      BETTING_PLATFORMS = MYSUBWALLET_BETTING_PLATFORMS;
+    } else if (provider === "iacafe" || provider === "aicaf") {
+      BETTING_PLATFORMS = AICAFE_BETTING_PLATFORMS;
+    } else {
+      throw new Error("The backend did not identify the active betting provider.");
+    }
+
+    showAll = false;
+    renderPlatforms();
   }
 
   function togglePlatforms() { showAll = !showAll; renderPlatforms(); }
@@ -259,6 +325,7 @@
   }
 
   async function verifyCustomer() {
+    if (!currentPlatform) return alert("Betting providers are not ready yet. Refresh the page.");
     const token = getToken();
     const customer_id = document.getElementById("customerId").value.trim();
     if (!token) return alert("Please login first");
@@ -342,6 +409,7 @@
   }
 
   async function buyBetting() {
+    if (!currentPlatform) return alert("Betting providers are not ready yet. Refresh the page.");
     const token = getToken();
     const customer_id = document.getElementById("customerId").value.trim();
     const amount = document.getElementById("amount").value;
@@ -520,7 +588,15 @@
   }
 
   document.getElementById("buyBtn").addEventListener("click", buyBetting);
-  window.addEventListener("DOMContentLoaded", renderPlatforms);
+  window.addEventListener("DOMContentLoaded", () => {
+    loadActiveBettingProviders().catch(error => {
+      console.error("BETTING PROVIDER CATALOGUE ERROR:", error);
+      const grid = document.getElementById("platformGrid");
+      grid.innerHTML = '<div class="provider-catalogue-message">Unable to load the active betting provider list. Please refresh and try again.</div>';
+      document.getElementById("showMoreBtn").style.display = "none";
+      currentPlatform = null;
+    });
+  });
 
   document.addEventListener("keydown", (e) => {
     if (document.getElementById("pinOverlay").style.display === "flex") {

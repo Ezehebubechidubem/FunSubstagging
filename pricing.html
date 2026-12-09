@@ -1332,37 +1332,20 @@ const DATA_NETWORKS = [
    CABLE LOGOS
 ========================= */
 
-const CABLE_META = {
-
-  dstv:{
-    name:"DStv",
-
-    logo:
-      "images/providers/dstv.svg"
-  },
-
-  gotv:{
-    name:"GOtv",
-
-    logo:
-      "images/providers/gotv.svg"
-  },
-
-  startimes:{
-    name:"Startimes",
-
-    logo:
-      "images/providers/startimes.svg"
-  },
-
-  showmax:{
-    name:"Showmax",
-
-    logo:
-      "images/providers/showmax.svg"
-  }
-
+const AICAFE_CABLE_META = {
+  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
+  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
+  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" },
+  showmax: { name: "Showmax", logo: "images/providers/showmax.svg" }
 };
+
+const MYSUBWALLET_CABLE_META = {
+  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
+  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
+  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" }
+};
+
+let CABLE_META = AICAFE_CABLE_META;
 
 
 /* =========================
@@ -1460,126 +1443,39 @@ const ELECTRICITY_PROVIDERS = [
    BETTING PLATFORMS
 ========================= */
 
-const BETTING_PLATFORMS = [
+const AICAFE_BETTING_PLATFORMS = [
+    { id: "1xBet", name: "1xBet", service_id: "1xBet", logo: "images/providers/1xbet.svg" },
+    { id: "BangBet", name: "BangBet", service_id: "BangBet", logo: "images/providers/bangbet.svg" },
+    { id: "Bet9ja", name: "Bet9ja", service_id: "Bet9ja", logo: "images/providers/bet9ja.svg" },
+    { id: "BetKing", name: "BetKing", service_id: "BetKing", logo: "images/providers/betking.svg" },
+    { id: "BetLand", name: "BetLand", service_id: "BetLand", logo: "images/providers/betland.svg" },
+    { id: "BetLion", name: "BetLion", service_id: "BetLion", logo: "images/providers/betlion.svg" },
+    { id: "BetWay", name: "BetWay", service_id: "BetWay", logo: "images/providers/betway.svg" },
+    { id: "CloudBet", name: "CloudBet", service_id: "CloudBet", logo: "images/providers/cloudbet.svg" },
+    { id: "LiveScoreBet", name: "LiveScoreBet", service_id: "LiveScoreBet", logo: "images/providers/livescorebet.svg" },
+    { id: "MerryBet", name: "MerryBet", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
+    { id: "NaijaBet", name: "NaijaBet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
+    { id: "NairaBet", name: "NairaBet", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
+    { id: "SupaBet", name: "SupaBet", service_id: "SupaBet", logo: "images/providers/supabet.svg" }
+  ];
 
-  {
-    id:"1xBet",
-    name:"1xBet",
-    service_id:"1xBet",
-
-    logo:
-      "images/providers/1xbet.svg"
-  },
-
-  {
-    id:"BangBet",
-    name:"BangBet",
-    service_id:"BangBet",
-
-    logo:
-      "images/providers/bangbet.svg"
-  },
-
-  {
-    id:"Bet9ja",
-    name:"Bet9ja",
-    service_id:"Bet9ja",
-
-    logo:
-      "images/providers/bet9ja.svg"
-  },
-
-  {
-    id:"BetKing",
-    name:"BetKing",
-    service_id:"BetKing",
-
-    logo:
-      "images/providers/betking.svg"
-  },
-
-  {
-    id:"BetLand",
-    name:"BetLand",
-    service_id:"BetLand",
-
-    logo:
-      "images/providers/betland.svg"
-  },
-
-  {
-    id:"BetLion",
-    name:"BetLion",
-    service_id:"BetLion",
-
-    logo:
-      "images/providers/betlion.svg"
-  },
-
-  {
-    id:"BetWay",
-    name:"BetWay",
-    service_id:"BetWay",
-
-    logo:
-      "images/providers/betway.svg"
-  },
-
-  {
-    id:"CloudBet",
-    name:"CloudBet",
-    service_id:"CloudBet",
-
-    logo:
-      "images/providers/cloudbet.svg"
-  },
-
-  {
-    id:"LiveScoreBet",
-    name:"LiveScoreBet",
-    service_id:"LiveScoreBet",
-
-    logo:
-      "images/providers/livescorebet.svg"
-  },
-
-  {
-    id:"MerryBet",
-    name:"MerryBet",
-    service_id:"MerryBet",
-
-    logo:
-      "images/providers/merrybet.svg"
-  },
-
-  {
-    id:"NaijaBet",
-    name:"NaijaBet",
-    service_id:"NaijaBet",
-
-    logo:
-      "images/providers/naijabet.svg"
-  },
-
-  {
-    id:"NairaBet",
-    name:"NairaBet",
-    service_id:"NairaBet",
-
-    logo:
-      "images/providers/nairabet.svg"
-  },
-
-  {
-    id:"SupaBet",
-    name:"SupaBet",
-    service_id:"SupaBet",
-
-    logo:
-      "images/providers/supabet.svg"
-  }
-
-];
+  const MYSUBWALLET_BETTING_PLATFORMS = [
+    { id: "1XBET", name: "1XBET", service_id: "1XBET", logo: "images/providers/1xbet.svg" },
+    { id: "BET9JA", name: "BET9JA", service_id: "BET9JA", logo: "images/providers/bet9ja.svg" },
+    { id: "BETKING", name: "BETKING", service_id: "BETKING", logo: "images/providers/betking.svg" },
+    { id: "BETWAY", name: "BETWAY", service_id: "BETWAY", logo: "images/providers/betway.svg" },
+    { id: "Bangbet", name: "Bangbet", service_id: "Bangbet", logo: "images/providers/bangbet.svg" },
+    { id: "FootballDotCom", name: "FootballDotCom", service_id: "FootballDotCom", logo: "" },
+    { id: "HallaBet", name: "HALLABET", service_id: "HallaBet", logo: "" },
+    { id: "MerryBet", name: "MERRYBET", service_id: "MerryBet", logo: "images/providers/merrybet.svg" },
+    { id: "MLotto", name: "MLotto", service_id: "MLotto", logo: "" },
+    { id: "MSport", name: "MSport", service_id: "MSport", logo: "" },
+    { id: "NairaBet", name: "NAIRABET", service_id: "NairaBet", logo: "images/providers/nairabet.svg" },
+    { id: "NaijaBet", name: "Naijabet", service_id: "NaijaBet", logo: "images/providers/naijabet.svg" },
+    { id: "SportyBet", name: "SPORTYBET", service_id: "SportyBet", logo: "images/providers/sportybet.svg" },
+    { id: "Surebet", name: "Surebet", service_id: "Surebet", logo: "" }
+  ];
+let BETTING_PLATFORMS = AICAFE_BETTING_PLATFORMS;
 
 
 /* =========================
@@ -1740,6 +1636,40 @@ async function apiRequest(
   return data;
 
 }
+/* =========================
+   PROVIDER SELECTED BY ADMIN
+========================= */
+
+async function detectActiveServiceProvider(serviceType) {
+  const path = serviceType === "betting"
+    ? "/api/services/betting/plans"
+    : "/api/services/cable_tv/plans?service_id=dstv";
+
+  const payload = await apiRequest(path);
+  const result = payload?.data || payload || {};
+  const provider = String(result.provider || payload?.provider || "").trim().toLowerCase();
+
+  if (!["iacafe", "aicaf", "mysubwallet"].includes(provider)) {
+    throw new Error("The backend did not identify the active provider for " + serviceType + ".");
+  }
+  return provider === "mysubwallet" ? "mysubwallet" : "iacafe";
+}
+
+async function loadActiveProviderCatalogues() {
+  const [bettingProvider, cableProvider] = await Promise.all([
+    detectActiveServiceProvider("betting"),
+    detectActiveServiceProvider("cable_tv")
+  ]);
+
+  BETTING_PLATFORMS = bettingProvider === "mysubwallet"
+    ? MYSUBWALLET_BETTING_PLATFORMS
+    : AICAFE_BETTING_PLATFORMS;
+
+  CABLE_META = cableProvider === "mysubwallet"
+    ? MYSUBWALLET_CABLE_META
+    : AICAFE_CABLE_META;
+}
+
 /* =========================
    RESPONSE HELPERS
 ========================= */
@@ -2334,7 +2264,7 @@ function renderBetting(){
 
 
   body.innerHTML =
-    BETTING_PLATFORMS
+    (BETTING_PLATFORMS || [])
       .map(
         (
           platform,
@@ -2380,7 +2310,9 @@ function renderBetting(){
 
 
   count.textContent =
-    `${BETTING_PLATFORMS.length} Platforms`;
+    BETTING_PLATFORMS.length
+      ? `${BETTING_PLATFORMS.length} Platforms`
+      : "Provider list unavailable";
 
 }
 
@@ -3125,14 +3057,20 @@ async function initializePricingPage(){
 
 
   renderElectricity();
-
   renderRechargePins();
+
+  try {
+    await loadActiveProviderCatalogues();
+  } catch (error) {
+    console.error("ACTIVE PROVIDER CATALOGUE ERROR:", error);
+    BETTING_PLATFORMS = [];
+    CABLE_META = {};
+  }
 
   renderBetting();
 
-
   /*
-   * Load API-powered services.
+   * Load API-powered services only for the provider selected by admin.
    */
   await Promise.all([
     loadAirtime(),
