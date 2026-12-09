@@ -1,4 +1,4 @@
-name: Apply FunSub Active Provider Frontend
+name: Apply FUNSUB Provider UI Fixes
 
 on:
   workflow_dispatch:
@@ -7,89 +7,117 @@ permissions:
   contents: write
 
 jobs:
-  apply-provider-aware-pages:
+  apply-html-fixes:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Verify and extract the frontend updater
+      - name: Verify and extract HTML fixes
+        shell: bash
         run: |
           set -euo pipefail
 
-          ZIP="FUNSUB-Active-Provider-Frontend.zip"
-          test -f "$ZIP"
+          ZIP="FUNSUB-Betting-Cable-Pricing-Fixes.zip"
 
-          ACTUAL="$(unzip -Z1 "$ZIP")"
-          EXPECTED="apply_provider_ui.py"
-
-          if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Unexpected ZIP contents. No project files were changed."
-            echo "$ACTUAL"
+          if [ ! -f "$ZIP" ]; then
+            echo "Fixes ZIP was not found in the repository root."
             exit 1
           fi
 
           unzip -t "$ZIP"
-          mkdir -p /tmp/funsub-provider-ui
-          unzip -oq "$ZIP" -d /tmp/funsub-provider-ui
 
-          python -m py_compile \
-            /tmp/funsub-provider-ui/apply_provider_ui.py
+          ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
+          EXPECTED="$(printf '%s\n' betting.html cable.html pricing.html | LC_ALL=C sort)"
 
-      - name: Update only the three frontend pages
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "Unexpected ZIP contents:"
+            echo "$ACTUAL"
+            exit 1
+          fi
+
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+
+          unzip -oq "$ZIP" -d "$TEMP_DIR"
+
+          cp "$TEMP_DIR/betting.html" betting.html
+          cp "$TEMP_DIR/cable.html" cable.html
+          cp "$TEMP_DIR/pricing.html" pricing.html
+
+      - name: Validate JavaScript
+        shell: bash
         run: |
           set -euo pipefail
 
-          python /tmp/funsub-provider-ui/apply_provider_ui.py
-
-      - name: Validate JavaScript syntax
-        run: |
           python - <<'PY'
           from pathlib import Path
           import re
           import subprocess
           import tempfile
 
-          for page in ("betting.html", "cable.html", "pricing.html"):
+          for page in (
+              "betting.html",
+              "cable.html",
+              "pricing.html"
+          ):
               source = Path(page).read_text(encoding="utf-8")
 
               scripts = re.findall(
-                  r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",
+                  r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
                   source,
-                  re.IGNORECASE,
+                  re.IGNORECASE
               )
 
               for index, script in enumerate(scripts):
                   if not script.strip():
                       continue
 
-                  temp = Path(tempfile.gettempdir()) / f"{page}.{index}.js"
+                  js_file = (
+                      Path(tempfile.gettempdir())
+                      / f"{page}.{index}.js"
+                  )
 
-                  temp.write_text(script, encoding="utf-8")
+                  js_file.write_text(
+                      script,
+                      encoding="utf-8"
+                  )
 
                   subprocess.run(
-                      ["node", "--check", str(temp)],
+                      ["node", "--check", str(js_file)],
                       check=True
                   )
 
-          print("All three frontend pages passed JavaScript syntax checks.")
+              print(f"{page}: JavaScript OK")
           PY
 
-      - name: Commit only the three frontend pages
+      - name: Check changes
+        run: |
+          git diff --check
+
+      - name: Commit HTML fixes
+        shell: bash
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add betting.html cable.html pricing.html
+          git add -- \
+            betting.html \
+            cable.html \
+            pricing.html
 
           if git diff --cached --quiet; then
-            echo "The frontend pages already match this update."
+            echo "No HTML changes to commit."
             exit 0
           fi
 
-          git commit -m "Make betting and cable catalogues follow admin provider"
+          git commit -m \
+            "Fix active provider catalogues and betting cable layouts"
 
           git push origin HEAD:main
