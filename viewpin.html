@@ -370,16 +370,7 @@
       line-height:1.35;
       word-break:break-all;
       margin-bottom:8px;
-    }
-
-    .pin-load{
-      color:#f1d07a;
-      font-size:12px;
-      font-weight:700;
-      line-height:1.35;
-    }
-
-    .toast{
+    }.toast{
       position:fixed;
       left:50%;
       bottom:20px;
@@ -531,21 +522,7 @@
       background:#202633;
       color:#fff;
       border:1px solid rgba(255,255,255,.08);
-    }
-
-    .detail-note{
-      margin-bottom:12px;
-      padding:11px 12px;
-      border-radius:14px;
-      border:1px solid rgba(212,175,55,.45);
-      background:rgba(212,175,55,.08);
-      color:#f7d46d;
-      font-size:13px;
-      text-align:center;
-      line-height:1.45;
-    }
-
-    .detail-list{
+    }.detail-list{
       display:grid;
       gap:10px;
     }
@@ -729,10 +706,6 @@
         </div>
       </div>
 
-      <div class="detail-note">
-        Load card with <strong>*311*PIN#</strong> and check balance with <strong>*310#</strong>.
-      </div>
-
       <div class="detail-actions">
         <button class="gold" id="detailCopyBtn" type="button">Copy All</button>
         <button class="gold" id="detailPrintBtn" type="button">Print</button>
@@ -753,8 +726,6 @@
   <script>
     const API_ROOT = (window.FUNSUB_API_BASE);
     const HISTORY_URL = `${API_ROOT}/api/pins/history?limit=200`;
-    const LOAD_PIN_CODE = "*311*PIN#";
-    const CHECK_BALANCE_CODE = "*310#";
 
     const $ = (id) => document.getElementById(id);
 
@@ -970,7 +941,6 @@
           <div class="pin-label">PIN</div>
           <div class="pin-value">${escapeHtml(item.pin || "—")}</div>
           <div class="pin-serial">${item.serial ? `Serial: ${escapeHtml(item.serial)}` : "Serial: —"}</div>
-          <div class="pin-load">Load Card: ${LOAD_PIN_CODE}</div>
         `;
         box.appendChild(card);
       });
@@ -1052,7 +1022,6 @@
             <div class="pin-label">PIN</div>
             <div class="pin-value">${escapeHtml(firstPin.pin || "—")}</div>
             <div class="pin-serial">${firstPin.serial ? `Serial: ${escapeHtml(firstPin.serial)}` : "Serial: —"}</div>
-            <div class="pin-load">Load Card: ${LOAD_PIN_CODE}</div>
           `;
 
           batch.addEventListener("click", () => openDetail(tx));

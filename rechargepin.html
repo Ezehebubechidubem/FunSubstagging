@@ -488,6 +488,22 @@
   .provider-fallback-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:linear-gradient(145deg,#fff2bf,#f0cb52);color:#5e4500;font-size:13px;font-weight:900}
   </style>
   <link rel="stylesheet" href="theme-contrast.css">
+
+<style id="funsub-rechargepin-card-selection">
+.network-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.network-grid .network-card{width:100%;min-width:0;min-height:86px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.network-grid .network-card img{width:42px;height:42px;object-fit:contain}
+.network-grid .network-card .network-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.1}
+.network-grid .network-card.active,.network-grid .network-card:hover,.network-grid .network-card:focus-visible{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
+.network-grid .network-card:active{transform:scale(.985)}
+.denomination-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.denomination-card{min-width:0;min-height:68px;border:2px solid var(--border);border-radius:15px;background:var(--card);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.denomination-card:hover,.denomination-card:focus-visible,.denomination-card.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
+.denomination-card:active{transform:scale(.985)}
+.native-denomination-select{display:none!important}
+@media(max-width:360px){.network-grid{gap:6px}.network-grid .network-card{min-height:78px}.network-grid .network-card img{width:36px;height:36px}.denomination-grid{gap:8px}.denomination-card{min-height:62px;font-size:16px}}
+</style>
+
 </head>
 <body>
   <h1>FunSub Recharge PIN</h1>
@@ -497,38 +513,43 @@
     <div class="form-box">
       <label>Choose Network</label>
 
-      <div class="network-grid">
-        <div class="network-card active" data-network="mtn">
-          <img src="./images/mtn.jpeg" alt="MTN" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
-        </div>
-
-        <div class="network-card" data-network="glo">
-          <img src="./images/glo.png" alt="GLO" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
-        </div>
-
-        <div class="network-card" data-network="airtel">
-          <img src="./images/airtel.png" alt="Airtel" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
-        </div>
-
-        <div class="network-card" data-network="9mobile">
-          <img src="./images/9mobile.png" alt="9mobile" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
-        </div>
+      <div class="network-grid" aria-label="Choose mobile network">
+        <button type="button" class="network-card active" data-network="mtn" aria-pressed="true">
+          <img src="./images/mtn.jpeg" alt="MTN logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'MTN'}))">
+          <span class="network-name">MTN</span>
+        </button>
+        <button type="button" class="network-card" data-network="glo" aria-pressed="false">
+          <img src="./images/glo.png" alt="Glo logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GLO'}))">
+          <span class="network-name">Glo</span>
+        </button>
+        <button type="button" class="network-card" data-network="airtel" aria-pressed="false">
+          <img src="./images/airtel.png" alt="Airtel logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'AIR'}))">
+          <span class="network-name">Airtel</span>
+        </button>
+        <button type="button" class="network-card" data-network="9mobile" aria-pressed="false">
+          <img src="./images/9mobile.png" alt="9mobile logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'9M'}))">
+          <span class="network-name">9mobile</span>
+        </button>
       </div>
 
-      <label>Denomination</label>
-      <select id="value">
+      <label>Choose Denomination</label>
+      <div class="denomination-grid" id="denominationGrid" aria-label="Recharge PIN denomination">
+        <button type="button" class="denomination-card" data-value="100" aria-pressed="false">₦100</button>
+        <button type="button" class="denomination-card" data-value="200" aria-pressed="false">₦200</button>
+        <button type="button" class="denomination-card active" data-value="500" aria-pressed="true">₦500</button>
+        <button type="button" class="denomination-card" data-value="1000" aria-pressed="false">₦1,000</button>
+      </div>
+      <select id="value" class="native-denomination-select" aria-hidden="true" tabindex="-1">
         <option value="100">₦100</option>
         <option value="200">₦200</option>
         <option value="500" selected>₦500</option>
-        <option value="1000">₦1000</option>
+        <option value="1000">₦1,000</option>
       </select>
 
       <label>Quantity</label>
       <input type="text" id="quantity" inputmode="numeric" placeholder="Enter quantity (min 1)" />
 
       <div class="summary-box">
-        <div class="summary-row"><span>Load PIN Code</span><span id="loadPinText">—</span></div>
-        <div class="summary-row"><span>Check Balance</span><span id="checkBalanceText">—</span></div>
         <div class="summary-row"><span>Total Face Value</span><span id="faceValueText">₦500</span></div>
         <div class="summary-row"><span>Estimated Charge</span><span id="chargeText">₦500</span></div>
       </div>
@@ -631,29 +652,21 @@
         name: "MTN",
         logo: "images/mtn.jpeg",
         service_id: "mtn",
-        load_pin: "*311*PIN#",
-        check_balance: "*310#"
       },
       glo: {
         name: "GLO",
         logo: "images/glo.png",
         service_id: "glo",
-        load_pin: "*311*PIN#",
-        check_balance: "*310#"
       },
       airtel: {
         name: "Airtel",
         logo: "images/airtel.png",
         service_id: "airtel",
-        load_pin: "*311*PIN#",
-        check_balance: "*310#"
       },
       "9mobile": {
         name: "9mobile",
         logo: "images/9mobile.png",
         service_id: "9mobile",
-        load_pin: "*311*PIN#",
-        check_balance: "*310#"
       }
     };
 
@@ -661,8 +674,6 @@
       name: n.toUpperCase(),
       logo: "",
       service_id: n,
-      load_pin: "",
-      check_balance: ""
     };
   }
 
@@ -686,15 +697,13 @@
 
   function updateSummary() {
     const valueEl = document.getElementById("value");
-    const meta = getNetworkMeta(currentNetwork);
     const value = Number(valueEl?.value || 0);
     const quantity = getQuantityValue();
     const total = value * quantity;
 
-    document.getElementById("loadPinText").textContent = meta.load_pin || "—";
-    document.getElementById("checkBalanceText").textContent = meta.check_balance || "—";
     document.getElementById("faceValueText").textContent = formatNaira(total);
     document.getElementById("chargeText").textContent = formatNaira(total);
+    syncDenominationCards();
   }
 
   function clearEpinsInputs() {
@@ -1054,15 +1063,39 @@
 
   document.querySelectorAll(".network-card").forEach(card => {
     card.addEventListener("click", () => {
-      document.querySelectorAll(".network-card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".network-card").forEach(c => {
+        c.classList.remove("active");
+        c.setAttribute("aria-pressed", "false");
+      });
       card.classList.add("active");
+      card.setAttribute("aria-pressed", "true");
       currentNetwork = card.dataset.network;
       clearEpinsInputs();
       updateSummary();
     });
   });
 
-  document.getElementById("value").addEventListener("change", updateSummary);
+  function syncDenominationCards() {
+    const selectedValue = String(document.getElementById("value").value);
+    document.querySelectorAll(".denomination-card").forEach(card => {
+      const active = card.dataset.value === selectedValue;
+      card.classList.toggle("active", active);
+      card.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".denomination-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const valueSelect = document.getElementById("value");
+      valueSelect.value = card.dataset.value;
+      valueSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+
+  document.getElementById("value").addEventListener("change", () => {
+    updateSummary();
+    syncDenominationCards();
+  });
 
   document.getElementById("quantity").addEventListener("input", function () {
     let raw = String(this.value || "").replace(/[^\d]/g, "");
