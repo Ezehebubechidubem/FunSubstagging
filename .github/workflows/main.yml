@@ -1,4 +1,4 @@
-name: Apply FunSub Purchase UI Update
+name: Apply FunSub Recharge PIN UI Update
 
 on:
   workflow_dispatch:
@@ -7,51 +7,46 @@ permissions:
   contents: write
 
 jobs:
-  apply-purchase-ui:
+  apply-rechargepin-ui:
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify and extract the three replacement pages
+      - name: Verify and extract update ZIP
         run: |
           set -euo pipefail
 
-          ZIP="FUNSUB-Data-Airtime-Cable-UI.zip"
+          ZIP="FUNSUB-RechargePIN-UI-Update.zip"
           test -f "$ZIP"
 
           ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
-          EXPECTED="$(printf '%s\n' airtime.html cable.html data.html | LC_ALL=C sort)"
+          EXPECTED="apply-rechargepin-ui.py"
 
           if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Unexpected ZIP contents. No project files were changed."
+            echo "Unexpected ZIP contents."
             echo "$ACTUAL"
             exit 1
           fi
 
           unzip -t "$ZIP"
+          mkdir -p /tmp/funsub-rechargepin
+          unzip -oq "$ZIP" -d /tmp/funsub-rechargepin
 
-          mkdir -p /tmp/funsub-purchase-ui
-          unzip -oq "$ZIP" -d /tmp/funsub-purchase-ui
+      - name: Apply Recharge PIN page updates
+        run: |
+          set -euo pipefail
+          python /tmp/funsub-rechargepin/apply-rechargepin-ui.py
 
-          test -s /tmp/funsub-purchase-ui/data.html
-          test -s /tmp/funsub-purchase-ui/airtime.html
-          test -s /tmp/funsub-purchase-ui/cable.html
-
-          cp /tmp/funsub-purchase-ui/data.html data.html
-          cp /tmp/funsub-purchase-ui/airtime.html airtime.html
-          cp /tmp/funsub-purchase-ui/cable.html cable.html
-
-      - name: Validate JavaScript syntax in the three pages
+      - name: Validate JavaScript syntax
         run: |
           python - <<'PY'
           from pathlib import Path
           import re, subprocess, tempfile
 
-          for page in ("data.html", "airtime.html", "cable.html"):
+          for page in ("rechargepin.html", "viewpin.html"):
               source = Path(page).read_text(encoding="utf-8")
-
               scripts = re.findall(
                   r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",
                   source,
@@ -64,27 +59,29 @@ jobs:
 
                   temp = Path(tempfile.gettempdir()) / f"{page}.{index}.js"
                   temp.write_text(script, encoding="utf-8")
-
-                  subprocess.run(
-                      ["node", "--check", str(temp)],
-                      check=True
-                  )
+                  subprocess.run(["node", "--check", str(temp)], check=True)
           PY
 
-      - name: Commit the three updated purchase pages
+      - name: Confirm instructions are removed
+        run: |
+          if grep -nE '\*311\*|\*310#|LOAD_PIN_CODE|CHECK_BALANCE_CODE|pin-load|detail-note' rechargepin.html viewpin.html; then
+            echo "A removed instruction remains."
+            exit 1
+          fi
+
+      - name: Commit updated Recharge PIN pages
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data.html airtime.html cable.html
+          git add rechargepin.html viewpin.html
 
           if git diff --cached --quiet; then
-            echo "The three pages already match this update."
+            echo "Recharge PIN pages already match."
             exit 0
           fi
 
-          git commit -m "Update FunSub data, airtime and cable purchase UI"
-
+          git commit -m "Update FunSub Recharge PIN UI"
           git push origin HEAD:main
