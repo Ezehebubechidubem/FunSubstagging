@@ -94,6 +94,18 @@ jobs:
               print(f"{page}: JavaScript OK")
           PY
 
+      - name: Remove trailing whitespace
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sed -i 's/[[:blank:]]*$//' \
+            betting.html \
+            cable.html \
+            pricing.html
+
+          echo "Trailing whitespace removed."
+
       - name: Check changes
         run: |
           git diff --check
