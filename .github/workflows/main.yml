@@ -1,4 +1,4 @@
-name: Apply FunSub Recharge PIN UI Update
+name: Apply FunSub Active Provider Frontend
 
 on:
   workflow_dispatch:
@@ -7,50 +7,57 @@ permissions:
   contents: write
 
 jobs:
-  apply-rechargepin-ui:
+  apply-provider-aware-pages:
     runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify and extract update ZIP
+      - name: Verify and extract the frontend updater
         run: |
           set -euo pipefail
 
-          ZIP="FUNSUB-RechargePIN-UI-Update.zip"
+          ZIP="FUNSUB-Active-Provider-Frontend.zip"
           test -f "$ZIP"
 
-          ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
-          EXPECTED="apply-rechargepin-ui.py"
+          ACTUAL="$(unzip -Z1 "$ZIP")"
+          EXPECTED="apply_provider_ui.py"
 
           if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Unexpected ZIP contents."
+            echo "Unexpected ZIP contents. No project files were changed."
             echo "$ACTUAL"
             exit 1
           fi
 
           unzip -t "$ZIP"
-          mkdir -p /tmp/funsub-rechargepin
-          unzip -oq "$ZIP" -d /tmp/funsub-rechargepin
+          mkdir -p /tmp/funsub-provider-ui
+          unzip -oq "$ZIP" -d /tmp/funsub-provider-ui
 
-      - name: Apply Recharge PIN page updates
+          python -m py_compile \
+            /tmp/funsub-provider-ui/apply_provider_ui.py
+
+      - name: Update only the three frontend pages
         run: |
           set -euo pipefail
-          python /tmp/funsub-rechargepin/apply-rechargepin-ui.py
+
+          python /tmp/funsub-provider-ui/apply_provider_ui.py
 
       - name: Validate JavaScript syntax
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re, subprocess, tempfile
+          import re
+          import subprocess
+          import tempfile
 
-          for page in ("rechargepin.html", "viewpin.html"):
+          for page in ("betting.html", "cable.html", "pricing.html"):
               source = Path(page).read_text(encoding="utf-8")
+
               scripts = re.findall(
                   r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",
                   source,
-                  re.I
+                  re.IGNORECASE,
               )
 
               for index, script in enumerate(scripts):
@@ -58,30 +65,31 @@ jobs:
                       continue
 
                   temp = Path(tempfile.gettempdir()) / f"{page}.{index}.js"
+
                   temp.write_text(script, encoding="utf-8")
-                  subprocess.run(["node", "--check", str(temp)], check=True)
+
+                  subprocess.run(
+                      ["node", "--check", str(temp)],
+                      check=True
+                  )
+
+          print("All three frontend pages passed JavaScript syntax checks.")
           PY
 
-      - name: Confirm instructions are removed
-        run: |
-          if grep -nE '\*311\*|\*310#|LOAD_PIN_CODE|CHECK_BALANCE_CODE|pin-load|detail-note' rechargepin.html viewpin.html; then
-            echo "A removed instruction remains."
-            exit 1
-          fi
-
-      - name: Commit updated Recharge PIN pages
+      - name: Commit only the three frontend pages
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add rechargepin.html viewpin.html
+          git add betting.html cable.html pricing.html
 
           if git diff --cached --quiet; then
-            echo "Recharge PIN pages already match."
+            echo "The frontend pages already match this update."
             exit 0
           fi
 
-          git commit -m "Update FunSub Recharge PIN UI"
+          git commit -m "Make betting and cable catalogues follow admin provider"
+
           git push origin HEAD:main
