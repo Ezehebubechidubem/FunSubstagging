@@ -1,4 +1,4 @@
-name: Apply FUNSUB Provider UI Fixes
+name: Apply FUNSUB DisCo Logos and Betting Scroll Fix
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  apply-html-fixes:
+  update:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,25 +16,56 @@ jobs:
         with:
           ref: main
 
-      - name: Verify and extract HTML fixes
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify and extract patch
         shell: bash
         run: |
           set -euo pipefail
 
-          ZIP="FUNSUB-Betting-Cable-Pricing-Fixes.zip"
+          ZIP="FUNSUB-DisCo-Logos-and-Betting-Scroll-Patch.zip"
 
           if [ ! -f "$ZIP" ]; then
-            echo "Fixes ZIP was not found in the repository root."
+            echo "Patch ZIP not found."
             exit 1
           fi
 
           unzip -t "$ZIP"
 
           ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
-          EXPECTED="$(printf '%s\n' betting.html cable.html pricing.html | LC_ALL=C sort)"
+
+          EXPECTED="$(cat <<'EOF'
+FUNSUB-LOGO-FILENAME-MAP.txt
+airtime.html
+betting.html
+cable.html
+dashboard.html
+data.html
+electricity.html
+images/providers/aedc.png
+images/providers/bedc.png
+images/providers/eedc.png
+images/providers/ekedc.png
+images/providers/ibedc.png
+images/providers/ikedc.png
+images/providers/jedc.png
+images/providers/kaedco.png
+images/providers/kedco.png
+images/providers/phedc.png
+images/providers/yedc.png
+pricing.html
+provider-logos.js
+sw.js
+transaction.html
+viewpin.html
+EOF
+)"
 
           if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Unexpected ZIP contents:"
+            echo "Unexpected patch contents."
             echo "$ACTUAL"
             exit 1
           fi
@@ -44,26 +75,35 @@ jobs:
 
           unzip -oq "$ZIP" -d "$TEMP_DIR"
 
-          cp "$TEMP_DIR/betting.html" betting.html
-          cp "$TEMP_DIR/cable.html" cable.html
-          cp "$TEMP_DIR/pricing.html" pricing.html
+          cp -a "$TEMP_DIR/." .
 
       - name: Validate JavaScript
         shell: bash
         run: |
           set -euo pipefail
 
-          python - <<'PY'
+          node --check provider-logos.js
+          node --check sw.js
+
+          python3 - <<'PY'
           from pathlib import Path
           import re
           import subprocess
           import tempfile
 
-          for page in (
+          pages = [
+              "electricity.html",
+              "pricing.html",
               "betting.html",
+              "transaction.html",
+              "dashboard.html",
+              "airtime.html",
+              "data.html",
               "cable.html",
-              "pricing.html"
-          ):
+              "viewpin.html"
+          ]
+
+          for page in pages:
               source = Path(page).read_text(encoding="utf-8")
 
               scripts = re.findall(
@@ -81,10 +121,7 @@ jobs:
                       / f"{page}.{index}.js"
                   )
 
-                  js_file.write_text(
-                      script,
-                      encoding="utf-8"
-                  )
+                  js_file.write_text(script, encoding="utf-8")
 
                   subprocess.run(
                       ["node", "--check", str(js_file)],
@@ -94,23 +131,10 @@ jobs:
               print(f"{page}: JavaScript OK")
           PY
 
-      - name: Remove trailing whitespace
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          sed -i 's/[[:blank:]]*$//' \
-            betting.html \
-            cable.html \
-            pricing.html
-
-          echo "Trailing whitespace removed."
-
       - name: Check changes
-        run: |
-          git diff --check
+        run: git diff --check
 
-      - name: Commit HTML fixes
+      - name: Commit changes
         shell: bash
         run: |
           set -euo pipefail
@@ -120,16 +144,36 @@ jobs:
             "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -- \
+            FUNSUB-LOGO-FILENAME-MAP.txt \
+            airtime.html \
             betting.html \
             cable.html \
-            pricing.html
+            dashboard.html \
+            data.html \
+            electricity.html \
+            pricing.html \
+            transaction.html \
+            viewpin.html \
+            provider-logos.js \
+            sw.js \
+            images/providers/aedc.png \
+            images/providers/bedc.png \
+            images/providers/eedc.png \
+            images/providers/ekedc.png \
+            images/providers/ibedc.png \
+            images/providers/ikedc.png \
+            images/providers/jedc.png \
+            images/providers/kaedco.png \
+            images/providers/kedco.png \
+            images/providers/phedc.png \
+            images/providers/yedc.png
 
           if git diff --cached --quiet; then
-            echo "No HTML changes to commit."
+            echo "No changes to commit."
             exit 0
           fi
 
           git commit -m \
-            "Fix active provider catalogues and betting cable layouts"
+            "Add DisCo logos and fix betting provider scrolling"
 
           git push origin HEAD:main
