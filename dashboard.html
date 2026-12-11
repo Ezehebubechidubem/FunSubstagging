@@ -1069,7 +1069,9 @@
   .avatar.has-photo img{display:block}
   .avatar.has-photo svg{display:none}
   .txn-icon{overflow:hidden;background:#fff;padding:5px}
+  .txn-icon-service{width:56px;flex-basis:56px;padding:0}
   .txn-provider-logo{width:100%;height:100%;object-fit:contain;border-radius:9px}
+  .txn-provider-logo[data-logo-kind="service"]{padding:1px;object-fit:contain}
   .txn-provider-fallback{font-size:12px;font-weight:900;color:#6f4f00;background:#fff0b8;border-radius:9px;width:100%;height:100%;display:grid;place-items:center}
   @keyframes txnRiseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
   .txn-rise{animation:txnRiseIn .34s ease both}
@@ -2107,18 +2109,28 @@ if (
       ? window.FUNSUB_PROVIDER_LOGOS.forTransaction(tx)
       : { label: "Transaction", logo: "images/providers/transaction.svg" };
     const label = resolved.label || "Transaction";
+    const meta = tx?.meta && typeof tx.meta === "object" ? tx.meta : {};
+    const category = String(tx?.category || meta.serviceType || meta.service_type || "").toLowerCase();
+    const isNetwork = /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
     return {
       label,
       logo: resolved.logo || "images/providers/transaction.svg",
+      kind: isNetwork ? "network" : "service",
       fallbackLogo: "images/providers/transaction.svg",
       initials: label.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "TX"
     };
   }
 
+  function providerContainerKind(tx) {
+    const meta = tx?.meta && typeof tx.meta === "object" ? tx.meta : {};
+    const category = String(tx?.category || meta.serviceType || meta.service_type || "").toLowerCase();
+    return /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category) ? "txn-icon-network" : "txn-icon-service";
+  }
+
   function transactionProviderMarkup(tx) {
     const provider = dashboardProviderInfo(tx);
     return provider.logo
-      ? `<img class="txn-provider-logo" src="${escapeHtml(provider.logo)}" alt="${escapeHtml(provider.label)}" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='${provider.fallbackLogo}';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'txn-provider-fallback',textContent:'${provider.initials}'}));}">`
+      ? `<img class="txn-provider-logo" data-logo-kind="${provider.kind}" src="${escapeHtml(provider.logo)}" alt="${escapeHtml(provider.label)}" onerror="if(!this.dataset.localFallback){this.dataset.localFallback='1';this.src='${provider.fallbackLogo}';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'txn-provider-fallback',textContent:'${provider.initials}'}));}">`
       : `<span class="txn-provider-fallback">${escapeHtml(provider.initials)}</span>`;
   }
 
@@ -2138,7 +2150,7 @@ if (
     return `
       <div class="txn ${animationClass}" aria-live="polite">
         <div class="txn-left">
-          <div class="txn-icon">${transactionProviderMarkup(tx)}</div>
+          <div class="txn-icon ${providerContainerKind(tx)}">${transactionProviderMarkup(tx)}</div>
           <div style="min-width:0;">
             <div class="txn-title">${escapeHtml(getTxnTitle(tx))}</div>
             <div class="txn-sub">${escapeHtml(getTxnSubtitle(tx))}</div>

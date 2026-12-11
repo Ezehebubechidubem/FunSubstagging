@@ -257,6 +257,9 @@
       display:block;
       padding:4px;
     }
+    .tx-logo-service{width:56px;flex-basis:56px;}
+    .tx-logo-service img{padding:1px;}
+    .tx-logo-network img{padding:4px;}
     .tx-logo-fallback-text{font-size:12px;font-weight:900;color:#9a6b00;letter-spacing:-.3px}
     body.dark .tx-logo{background:#fff}
 
@@ -708,6 +711,7 @@
       .tx-title{font-size:14px}
       .tx-right{min-width:84px}
       .tx-logo{width:38px;height:38px;flex-basis:38px}
+      .tx-logo-service{width:50px;flex-basis:50px}
       .receipt-shell{width:min(88vw, 332px)}
       .receipt-header{padding:10px 11px 18px}
       .receipt-header::after{height:24px;bottom:-10px}
@@ -1281,7 +1285,7 @@
       card.className = 'tx-card';
       card.innerHTML = `
         <div class="tx-left">
-          <div class="tx-logo">
+          <div class="tx-logo ${actor.isNetwork ? "tx-logo-network" : "tx-logo-service"}">
             ${actor.logo
               ? `<img src="${actor.logo}" data-logo-key="${escapeHtml(actor.key)}" alt="${escapeHtml(actor.label)}" onerror="handleTransactionLogoError(this);">`
               : `<span class="tx-logo-fallback-text">${escapeHtml((actor.label || 'TX').replace(/[^a-z0-9]/gi,'').slice(0,2).toUpperCase())}</span>`}

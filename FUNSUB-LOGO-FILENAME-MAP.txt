@@ -16,7 +16,7 @@ MOBILE NETWORKS
 - 9mobile: images/9mobile.png
 
 WALLET / FUNDING / PAYMENTS
-- Flutterwave (including Flutterwave V3/V4 and virtual-account funding): images/providers/flutterwave.svg
+- Flutterwave (mark cropped from the supplied reference image): images/providers/flutterwave.png
 - OPay: images/opay.png
 - PalmPay: images/palmpay.png
 - Manual funding: images/providers/manual.svg
@@ -78,7 +78,7 @@ NAME ALIASES RESOLVED BY provider-logos.js
 - Airtel, Airtel Nigeria -> images/airtel.png
 - Glo, Glo Mobile -> images/glo.png
 - 9mobile, Nine Mobile, Etisalat -> images/9mobile.png
-- Flutterwave, Flutterwave Gateway, Flutterwave V3, Flutterwave V4, Flutterwave V4 Virtual Account, FLW, FLW V4 -> images/providers/flutterwave.svg
+- Flutterwave, Flutterwave Gateway, Flutterwave V3, Flutterwave V4, Flutterwave V4 Virtual Account, FLW, FLW V4 -> images/providers/flutterwave.png
 - Ikeja Electric, Ikeja, IKEDC -> images/providers/ikedc.svg
 - Eko Electric, Eko, EKEDC -> images/providers/ekedc.svg
 - Abuja Electric, Abuja, AEDC -> images/providers/aedc.svg

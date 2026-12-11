@@ -12,7 +12,7 @@
     "9mobile": "images/9mobile.png",
     opay: "images/opay.png",
     palmpay: "images/palmpay.png",
-    flutterwave: "images/providers/flutterwave.svg",
+    flutterwave: "images/providers/flutterwave.png",
     manualfunding: "images/providers/manual.svg",
     banktransfer: "images/providers/manual.svg",
     wallet: "images/providers/wallet.svg",

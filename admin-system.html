@@ -787,6 +787,32 @@
         var(--gold);
     }
 
+    .markup-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
+    .markup-filter{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
+    .markup-filter select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:11px;padding:9px 12px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+    .markup-count{grid-column:1/-1;color:var(--muted);font-size:12px}
+    .markup-description{padding:11px 13px;border-radius:10px;background:var(--gold-soft);color:var(--text);font-size:13px;line-height:1.5;margin-bottom:13px}
+    .markup-editor-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .markup-provider-group{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--bg)}
+    .markup-provider-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;background:var(--card);font-size:13px;font-weight:800}
+    .markup-table-wrap{width:100%;overflow-x:auto}
+    .markup-table{width:100%;border-collapse:collapse;min-width:320px}
+    .markup-table th,.markup-table td{padding:10px 12px;border-top:1px solid var(--border);text-align:left;font-size:12px}
+    .markup-table th{color:var(--muted);font-weight:700;background:rgba(127,127,127,.04)}
+    .markup-table td:first-child{font-weight:650;color:var(--text)}
+    .markup-input-wrap{display:flex;align-items:center;gap:6px;max-width:180px}
+    .markup-input-wrap input{width:100%;min-width:72px;min-height:38px;padding:7px 9px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:700}
+    .markup-input-wrap input.is-dirty{border-color:var(--gold);box-shadow:0 0 0 2px rgba(213,170,52,.14)}
+    .markup-save-button{border:0;border-radius:9px;background:var(--gold);color:#17120a;padding:9px 13px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+    .markup-save-button:disabled{opacity:.55;cursor:wait}
+    .markup-row-save{min-width:72px}
+    .markup-save-all-bar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px;border:1px solid var(--gold);border-radius:13px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+    .markup-save-all-bar[hidden]{display:none}
+    .markup-save-all-bar div{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+    .markup-save-all-bar strong{color:var(--text);font-size:14px}
+    .markup-save-all-bar button{min-width:100px}
+    @media(max-width:600px){.markup-toolbar{grid-template-columns:1fr}.markup-count{grid-column:auto}.markup-save-all-bar{align-items:flex-start}.markup-save-all-bar button{min-width:88px}}
+
     .pricing-meta {
       margin-top: 5px;
 
@@ -1890,40 +1916,37 @@
 
       </section>
 
-      <section class="card">
-
+      <section class="card" id="serviceMarkupCard">
         <div class="card-header">
-
           <div>
-
-            <h3>
-              Pricing Rules
-            </h3>
-
-            <p>
-              Current markup percentages configured for services.
-            </p>
-
+            <h3>Service Markup Configuration</h3>
+            <p>Manage each service and wallet independently. Changes are applied only after PIN verification and saving.</p>
           </div>
-
-          <div class="card-icon">
-            ₦
-          </div>
-
+          <div class="card-icon">₦</div>
         </div>
 
-
-        <div
-          id="pricingGrid"
-          class="pricing-grid"
-        >
-
-          <div class="empty">
-            Loading pricing rules...
-          </div>
-
+        <div class="markup-toolbar">
+          <label class="markup-filter">
+            <span>Wallet source</span>
+            <select id="markupWalletSource">
+              <option value="mysubwallet">My Sub Wallet</option>
+              <option value="iacafe">AICAF</option>
+            </select>
+          </label>
+          <label class="markup-filter">
+            <span>Service</span>
+            <select id="markupServiceSelect"></select>
+          </label>
+          <div class="markup-count" id="pricingCount">Loading rules...</div>
         </div>
-
+        <div id="markupServiceDescription" class="markup-description"></div>
+        <div id="pricingGrid" class="markup-editor-grid">
+          <div class="empty">Loading markup configuration...</div>
+        </div>
+        <div id="markupSaveAllBar" class="markup-save-all-bar" hidden>
+          <div><strong id="markupDirtyCount">0 changes</strong><span>Save all pending markup amendments together.</span></div>
+          <button type="button" id="markupSaveAllButton" class="markup-save-button">Save All</button>
+        </div>
       </section>
 
 
@@ -2068,7 +2091,7 @@
       <input id="providerPinInput" type="password" maxlength="8" inputmode="numeric" autocomplete="off"
         aria-label="Eight-digit Admin PIN" style="position:absolute;left:-99999px;opacity:0;">
       <div id="providerPinMessage" style="min-height:36px;margin-bottom:15px;text-align:center;color:var(--muted);font-size:13px;">
-        Enter your 8-digit Admin PIN to save this provider.
+        Enter your 8-digit Admin PIN to authorize this change.
       </div>
       <div class="provider-pin-keypad">
         <button type="button" data-provider-pin-key="1">1</button>
@@ -3247,19 +3270,29 @@
       });
     }
 
-    function openProviderPinModal(service, provider, button) {
-      pendingProviderSave = { service, provider, button };
+    function showAdminPinModal(pending, messageText) {
+      pendingProviderSave = pending;
       providerPinSubmitting = false;
       const input = document.getElementById("providerPinInput");
       input.value = "";
       renderProviderPinBoxes();
-      document.getElementById("providerPinMessage").textContent =
-        "Enter your 8-digit Admin PIN to save this provider.";
+      document.getElementById("providerPinMessage").textContent = messageText;
       const overlay = document.getElementById("providerPinOverlay");
       overlay.classList.add("show");
       overlay.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
       setTimeout(() => input.focus(), 100);
+    }
+
+    function openProviderPinModal(service, provider, button) {
+      showAdminPinModal({ type: "provider", service, provider, button },
+        "Enter your 8-digit Admin PIN to save this provider.");
+    }
+
+    function openMarkupPinModal(changes, button, mode) {
+      const pendingChanges = Array.isArray(changes) ? changes : [changes];
+      showAdminPinModal({ type: "markup", changes: pendingChanges, button, mode },
+        `Enter your 8-digit Admin PIN to ${mode === "all" ? "save all " + pendingChanges.length + " markup changes" : "save this markup change"}.`);
     }
 
     function closeProviderPinModal() {
@@ -3282,27 +3315,52 @@
         message.textContent = "Admin PIN must be exactly 8 digits.";
         return;
       }
+
       const pending = pendingProviderSave;
       providerPinSubmitting = true;
       pending.button.disabled = true;
+      const originalButtonText = pending.button.textContent;
       pending.button.textContent = "Saving...";
-      message.textContent = "Verifying PIN and saving provider...";
+
       try {
-        await adminFetch(`/vtu/providers/${encodeURIComponent(pending.service)}`, {
-          method: "PATCH",
+        if (pending.type === "provider") {
+          message.textContent = "Verifying PIN and saving provider...";
+          await adminFetch(`/vtu/providers/${encodeURIComponent(pending.service)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ provider: pending.provider, adminPin: pin })
+          });
+          closeProviderPinModal();
+          showToast(`${pending.service.replaceAll("_", " ")} provider changed to ${pending.provider}.`, "success");
+          await loadVtuProviderSettings();
+          return;
+        }
+
+        const isBulk = pending.mode === "all";
+        message.textContent = isBulk
+          ? `Verifying PIN and saving ${pending.changes.length} markup changes...`
+          : "Verifying PIN and saving markup...";
+        const path = isBulk ? "/markup/rules" : "/markup/rule";
+        const body = isBulk
+          ? { rules: pending.changes, adminPin: pin }
+          : { rule: pending.changes[0], adminPin: pin };
+        await adminFetch(path, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ provider: pending.provider, adminPin: pin })
+          body: JSON.stringify(body)
         });
         closeProviderPinModal();
-        showToast(`${pending.service.replaceAll("_", " ")} provider changed to ${pending.provider}.`, "success");
-        await loadVtuProviderSettings();
+        markupDirty.clear();
+        markupDrafts.clear();
+        showToast(isBulk ? "All markup changes saved successfully." : "Markup change saved successfully.", "success");
+        await loadMarkupConfiguration();
       } catch (error) {
-        message.textContent = error.message || "Unable to update provider.";
+        message.textContent = error.message || "Unable to complete this action.";
         input.value = "";
         renderProviderPinBoxes();
         providerPinSubmitting = false;
         pending.button.disabled = false;
-        pending.button.textContent = "Save provider";
+        pending.button.textContent = originalButtonText;
       }
     }
 
@@ -3410,121 +3468,154 @@
     }
 
 
-    async function loadPricing() {
+    let markupServices = [];
+    let markupInitial = new Map();
+    let markupDrafts = new Map();
+    let markupDirty = new Map();
+    let markupSelectedService = "data";
 
-      const data =
-        await adminFetch(
-          "/pricing"
-        );
-
-
-      const rules =
-        data?.pricingRules ||
-        data?.data?.pricingRules ||
-        data?.pricing ||
-        data?.data?.pricing ||
-        [];
-
-
-      const grid =
-        document.getElementById(
-          "pricingGrid"
-        );
-
-
-      document.getElementById(
-        "pricingCount"
-      ).textContent =
-        Array.isArray(rules)
-          ? rules.length.toLocaleString(
-              "en-NG"
-            )
-          : "0";
-
-
-      if (
-        !Array.isArray(rules) ||
-        rules.length === 0
-      ) {
-
-        grid.innerHTML = `
-          <div
-            class="empty"
-            style="grid-column:1/-1;"
-          >
-            No pricing rules found.
-          </div>
-        `;
-
-
-        return;
-
-      }
-
-
-      grid.innerHTML =
-        rules
-          .map(
-            rule => {
-
-              const service =
-                rule?.service_type ||
-                rule?.serviceType ||
-                rule?.category ||
-                "service";
-
-
-              const percentage =
-                Number(
-                  rule?.markup_percent ??
-                  rule?.markupPercent ??
-                  rule?.percent ??
-                  0
-                );
-
-
-              return `
-                <div
-                  class="pricing-item"
-                >
-
-                  <div
-                    class="pricing-service"
-                  >
-                    ${escapeHtml(
-                      service
-                    )}
-                  </div>
-
-
-                  <div
-                    class="pricing-percent"
-                  >
-                    ${
-                      Number.isFinite(
-                        percentage
-                      )
-                        ? `${percentage}%`
-                        : "0%"
-                    }
-                  </div>
-
-
-                  <div
-                    class="pricing-meta"
-                  >
-                    Markup percentage
-                  </div>
-
-                </div>
-              `;
-
-            }
-          )
-          .join("");
-
+    function markupRuleKey(serviceType, walletProvider, productProvider, bandKey) {
+      return [serviceType, walletProvider, productProvider, bandKey].join("::");
     }
 
+    function markupNumber(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function getMarkupService() {
+      return markupServices.find((service) => service.serviceType === markupSelectedService) || markupServices[0];
+    }
+
+    function updateMarkupDirty(key, input) {
+      const value = markupNumber(input.value);
+      const original = markupInitial.get(key);
+      if (Number.isFinite(value) && value >= 0 && value <= 100 && Math.abs(value - Number(original ?? 0)) > 0.0001) {
+        markupDrafts.set(key, value);
+        markupDirty.set(key, value);
+      } else {
+        markupDrafts.delete(key);
+        markupDirty.delete(key);
+      }
+      input.classList.toggle("is-dirty", markupDirty.has(key));
+      updateMarkupSaveControls();
+    }
+
+    function createMarkupPayload(key, value) {
+      const [serviceType, walletProvider, productProvider, bandKey] = key.split("::");
+      return { serviceType, walletProvider, productProvider, bandKey, markupPercent: Number(value) };
+    }
+
+    function updateMarkupSaveControls() {
+      const grid = document.getElementById("pricingGrid");
+      const allBar = document.getElementById("markupSaveAllBar");
+      const allCount = document.getElementById("markupDirtyCount");
+      const count = markupDirty.size;
+      const multi = count > 1;
+      if (allBar) allBar.hidden = !multi;
+      if (allCount) allCount.textContent = `${count} pending change${count === 1 ? "" : "s"}`;
+      if (!grid) return;
+
+      grid.querySelectorAll("[data-markup-row-save]").forEach((button) => {
+        const key = button.getAttribute("data-markup-row-save");
+        button.hidden = multi || count !== 1 || !markupDirty.has(key);
+      });
+      grid.querySelectorAll("[data-markup-input]").forEach((input) => {
+        input.classList.toggle("is-dirty", markupDirty.has(input.getAttribute("data-markup-input")));
+      });
+    }
+
+    function renderMarkupEditor() {
+      const grid = document.getElementById("pricingGrid");
+      const walletSelect = document.getElementById("markupWalletSource");
+      const serviceSelect = document.getElementById("markupServiceSelect");
+      if (!grid || !markupServices.length) return;
+
+      const service = getMarkupService();
+      if (!service) return;
+      const supportedWallets = service.walletProviders || [];
+      let walletProvider = walletSelect.value;
+      if (!supportedWallets.includes(walletProvider)) {
+        walletProvider = supportedWallets[0] || "iacafe";
+        walletSelect.value = walletProvider;
+      }
+      walletSelect.innerHTML = supportedWallets.map((wallet) =>
+        `<option value="${escapeHtml(wallet)}" ${wallet === walletProvider ? "selected" : ""}>${wallet === "mysubwallet" ? "My Sub Wallet" : "AICAF"}</option>`
+      ).join("");
+
+      document.getElementById("markupServiceDescription").textContent = service.description || "Configure markup for this service.";
+      const walletLabel = walletProvider === "mysubwallet" ? "My Sub Wallet" : "AICAF";
+      const visibleProviders = service.productProvidersByWallet?.[walletProvider] || service.productProviders || [];
+      const providerGroups = visibleProviders.map((provider) => {
+        const rows = (service.bands || []).map((band) => {
+          const key = markupRuleKey(service.serviceType, walletProvider, provider.key, band.key);
+          const value = markupDrafts.has(key) ? markupDrafts.get(key) : markupInitial.get(key);
+          const safeValue = Number.isFinite(Number(value)) ? Number(value) : 0;
+          const button = `<button type="button" class="markup-save-button markup-row-save" data-markup-row-save="${escapeHtml(key)}" hidden>Save</button>`;
+          return `<tr>
+            <td>${escapeHtml(band.label)}</td>
+            <td><div class="markup-input-wrap"><input type="number" inputmode="decimal" min="0" max="100" step="0.01" value="${safeValue.toFixed(2)}" data-markup-input="${escapeHtml(key)}" aria-label="${escapeHtml(provider.label)} ${escapeHtml(band.label)} markup percentage"><span>%</span></div></td>
+            <td>${button}</td>
+          </tr>`;
+        }).join("");
+        return `<section class="markup-provider-group">
+          <div class="markup-provider-heading"><span>${escapeHtml(provider.label)}</span><span>${escapeHtml(walletLabel)}</span></div>
+          <div class="markup-table-wrap"><table class="markup-table"><thead><tr><th>Amount range</th><th>Markup percentage</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>
+        </section>`;
+      }).join("");
+
+      grid.innerHTML = providerGroups || '<div class="empty">No markup settings are available for this service and wallet.</div>';
+      grid.querySelectorAll("[data-markup-input]").forEach((input) => {
+        input.addEventListener("input", () => updateMarkupDirty(input.getAttribute("data-markup-input"), input));
+      });
+      grid.querySelectorAll("[data-markup-row-save]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.getAttribute("data-markup-row-save");
+          if (!markupDirty.has(key)) return;
+          openMarkupPinModal(createMarkupPayload(key, markupDirty.get(key)), button, "single");
+        });
+      });
+      updateMarkupSaveControls();
+    }
+
+    async function loadMarkupConfiguration() {
+      const grid = document.getElementById("pricingGrid");
+      try {
+        const data = await adminFetch("/markup/config");
+        markupServices = data?.services || data?.data?.services || [];
+        const rules = data?.rules || data?.data?.rules || [];
+        markupInitial = new Map();
+        rules.forEach((rule) => {
+          const key = rule.rule_key || markupRuleKey(rule.service_type, rule.wallet_provider, rule.product_provider, rule.band_key);
+          markupInitial.set(key, markupNumber(rule.markup_percent));
+        });
+
+        // Preserve unsaved edits while the administrator switches services/wallets.
+        const serviceSelect = document.getElementById("markupServiceSelect");
+        serviceSelect.innerHTML = markupServices.map((service) =>
+          `<option value="${escapeHtml(service.serviceType)}">${escapeHtml(service.label)}</option>`
+        ).join("");
+        if (!markupServices.some((service) => service.serviceType === markupSelectedService)) {
+          markupSelectedService = markupServices.find((service) => service.serviceType === "data")?.serviceType || markupServices[0]?.serviceType;
+        }
+        serviceSelect.value = markupSelectedService;
+        document.getElementById("pricingCount").textContent = `${rules.length.toLocaleString("en-NG")} configured markup settings`;
+        renderMarkupEditor();
+      } catch (error) {
+        grid.innerHTML = `<div class="empty">${escapeHtml(error.message || "Unable to load markup configuration.")}</div>`;
+      }
+    }
+
+    document.getElementById("markupWalletSource")?.addEventListener("change", renderMarkupEditor);
+    document.getElementById("markupServiceSelect")?.addEventListener("change", (event) => {
+      markupSelectedService = event.target.value;
+      renderMarkupEditor();
+    });
+    document.getElementById("markupSaveAllButton")?.addEventListener("click", (event) => {
+      if (markupDirty.size < 2) return;
+      const changes = Array.from(markupDirty.entries()).map(([key, value]) => createMarkupPayload(key, value));
+      openMarkupPinModal(changes, event.currentTarget, "all");
+    });
 
     function renderRecentLogs(
       logs
@@ -4327,7 +4418,7 @@
       loadProfile(),
       loadHealth(),
       loadVtuProviderSettings(),
-      loadPricing(),
+      loadMarkupConfiguration(),
       loadLogs()
     ]).catch(
       error => {

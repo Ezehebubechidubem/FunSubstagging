@@ -3,6 +3,10 @@
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 const crypto = require("crypto");
+const {
+  getServiceMarkupUiConfig,
+  validateMarkupRule,
+} = require("./services/markupConfig");
 
 function createAdminRouter({
   pool,
@@ -7530,6 +7534,161 @@ router.patch(
 
   }
 );
+
+  router.get(
+    "/markup/config",
+    requireAdminVerified,
+    async (req, res) => {
+      try {
+        const [rulesResult, serviceConfigs] = await Promise.all([
+          pool.query(
+            `SELECT rule_key, service_type, wallet_provider, product_provider,
+                    band_key, min_amount, max_amount, max_amount_exclusive,
+                    markup_percent, is_active, updated_at
+             FROM service_markup_rules
+             ORDER BY service_type, wallet_provider, product_provider, min_amount`
+          ),
+          Promise.resolve(getServiceMarkupUiConfig()),
+        ]);
+
+        return respondOk(
+          res,
+          { services: serviceConfigs, rules: rulesResult.rows },
+          "Markup configuration loaded."
+        );
+      } catch (err) {
+        console.error("ADMIN MARKUP CONFIG LOAD ERROR:", err?.message || err);
+        return respondError(res, 500, "Unable to load markup configuration.");
+      }
+    }
+  );
+
+  router.put(
+    "/markup/rule",
+    requireAdminVerified,
+    requireAdminActionPin,
+    async (req, res) => {
+      try {
+        const rule = validateMarkupRule(req.body?.rule || req.body || {});
+        const result = await pool.query(
+          `INSERT INTO service_markup_rules
+             (rule_key, service_type, wallet_provider, product_provider, band_key,
+              min_amount, max_amount, max_amount_exclusive, markup_percent,
+              is_active, updated_by, created_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW())
+           ON CONFLICT (rule_key) DO UPDATE SET
+             min_amount = EXCLUDED.min_amount,
+             max_amount = EXCLUDED.max_amount,
+             max_amount_exclusive = EXCLUDED.max_amount_exclusive,
+             markup_percent = EXCLUDED.markup_percent,
+             is_active = EXCLUDED.is_active,
+             updated_by = EXCLUDED.updated_by,
+             updated_at = NOW()
+           RETURNING *`,
+          [
+            rule.ruleKey, rule.serviceType, rule.walletProvider,
+            rule.productProvider, rule.bandKey, rule.minAmount,
+            rule.maxAmount, rule.maxAmountExclusive, rule.markupPercent,
+            rule.isActive, req.admin.id,
+          ]
+        );
+
+        await writeAdminLog(req.admin.id, "service_markup_rule_changed", {
+          ruleKey: rule.ruleKey,
+          serviceType: rule.serviceType,
+          walletProvider: rule.walletProvider,
+          productProvider: rule.productProvider,
+          bandKey: rule.bandKey,
+          markupPercent: rule.markupPercent,
+          isActive: rule.isActive,
+          saveMode: "single",
+        }, req);
+
+        return respondOk(res, { rule: result.rows[0] }, "Markup rule saved successfully.");
+      } catch (err) {
+        const validationError = /unsupported|must be between|not available|invalid|required/i.test(String(err?.message || ""));
+        console.error("ADMIN MARKUP RULE SAVE ERROR:", err?.message || err);
+        return respondError(res, validationError ? 400 : 500,
+          validationError ? err.message : "Unable to save markup rule.");
+      }
+    }
+  );
+
+  router.put(
+    "/markup/rules",
+    requireAdminVerified,
+    requireAdminActionPin,
+    async (req, res) => {
+      const suppliedRules = req.body?.rules;
+      if (!Array.isArray(suppliedRules) || suppliedRules.length < 2 || suppliedRules.length > 250) {
+        return respondError(res, 400, "Save All requires between 2 and 250 markup changes.");
+      }
+
+      let rules;
+      try {
+        rules = suppliedRules.map(validateMarkupRule);
+        const keys = new Set(rules.map((rule) => rule.ruleKey));
+        if (keys.size !== rules.length) {
+          return respondError(res, 400, "Save All contains duplicate markup settings.");
+        }
+      } catch (err) {
+        return respondError(res, 400, err.message || "Invalid markup setting.");
+      }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const saved = [];
+        for (const rule of rules) {
+          const result = await client.query(
+            `INSERT INTO service_markup_rules
+               (rule_key, service_type, wallet_provider, product_provider, band_key,
+                min_amount, max_amount, max_amount_exclusive, markup_percent,
+                is_active, updated_by, created_at, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW())
+             ON CONFLICT (rule_key) DO UPDATE SET
+               min_amount = EXCLUDED.min_amount,
+               max_amount = EXCLUDED.max_amount,
+               max_amount_exclusive = EXCLUDED.max_amount_exclusive,
+               markup_percent = EXCLUDED.markup_percent,
+               is_active = EXCLUDED.is_active,
+               updated_by = EXCLUDED.updated_by,
+               updated_at = NOW()
+             RETURNING *`,
+            [
+              rule.ruleKey, rule.serviceType, rule.walletProvider,
+              rule.productProvider, rule.bandKey, rule.minAmount,
+              rule.maxAmount, rule.maxAmountExclusive, rule.markupPercent,
+              rule.isActive, req.admin.id,
+            ]
+          );
+          saved.push(result.rows[0]);
+        }
+        await client.query("COMMIT");
+
+        await writeAdminLog(req.admin.id, "service_markup_rules_bulk_changed", {
+          count: saved.length,
+          ruleKeys: rules.map((rule) => rule.ruleKey),
+          changes: rules.map((rule) => ({
+            serviceType: rule.serviceType,
+            walletProvider: rule.walletProvider,
+            productProvider: rule.productProvider,
+            bandKey: rule.bandKey,
+            markupPercent: rule.markupPercent,
+          })),
+          saveMode: "all",
+        }, req);
+
+        return respondOk(res, { rules: saved, savedCount: saved.length }, "All markup changes saved successfully.");
+      } catch (err) {
+        try { await client.query("ROLLBACK"); } catch (_) {}
+        console.error("ADMIN MARKUP BULK SAVE ERROR:", err?.message || err);
+        return respondError(res, 500, "Unable to save all markup changes. No changes were applied.");
+      } finally {
+        client.release();
+      }
+    }
+  );
 
   router.get(
     "/pricing",

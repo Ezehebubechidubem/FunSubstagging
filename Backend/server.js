@@ -21,16 +21,14 @@ const { createVtuProviderManager } = require("./services/vtuProviderManager");
 const { createProviderDebugLogger, redactText } = require("./services/providerDebugLogger");
 const { extractProviderArray } = require("./services/providerResponseParser");
 const { loadDataPlansForProvider } = require("./services/dataPlanProviderRouter");
+const {
+  ensureMarkupSchema,
+  seedMarkupRules,
+  buildRolePricingFromDatabase,
+} = require("./services/markupConfig");
 const createReferralModule =
   require("./fera");
-const {
-  applyMarkup,
-  getMarkupPercent,
-  applyAgentDiscount,
-  normalizeServiceType: normalizeMarkupServiceType,
-  buildRolePricing,
-normalizeBettingServiceId
-} = require('./markup');
+const { normalizeBettingServiceId } = require('./markup');
 
 const app = express();
 const providerDebugLogger = createProviderDebugLogger();
@@ -121,7 +119,6 @@ const FLW_VA_URL = String(
 
 
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY || '';
-const DEFAULT_MARKUP_PERCENT = envNumber(process.env.DEFAULT_MARKUP_PERCENT, 1);
 const FLW_WALLET_FEE_PERCENT = envNumber(process.env.FLW_WALLET_FEE_PERCENT, 0);
 
 const UPLOAD_ROOT = path.join(__dirname, 'uploads');
@@ -959,11 +956,6 @@ function verifyIacafeWebhookSignature(req, secret) {
 
 async function query(text, params = []) {
   return pool.query(text, params);
-}
-
-function getDefaultMarkupPercent(serviceType) {
-  const key = normalizeServiceType(serviceType);
-  return Number.isFinite(SERVICE_MARKUP_DEFAULTS[key]) ? SERVICE_MARKUP_DEFAULTS[key] : DEFAULT_MARKUP_PERCENT;
 }
 
 function flutterwaveFundingExpirySeconds() {
@@ -2111,6 +2103,7 @@ async function processServicePayment(req, res, serviceType, serviceName) {
 
     let providerAmount = 0;
     let purchaseAmount = 0;
+    let selectedNetwork = null;
     const role = req.user?.role;
     const requestId = String(
       body.request_id || body.requestId || body.reference || buildTxnRef(normalizedServiceType.toUpperCase())
@@ -2123,7 +2116,19 @@ async function processServicePayment(req, res, serviceType, serviceName) {
         return respondError(res, 400, "amount and phone are required");
       }
 
-      pricing = buildRolePricing("airtime", providerAmount, role);
+      const airtimeNetwork = body.service_id || body.serviceId || body.network || body.network_id || body.networkId;
+      selectedNetwork = airtimeNetwork ? String(airtimeNetwork).trim().toLowerCase() : null;
+      if (!airtimeNetwork) {
+        return respondError(res, 400, "service_id is required to identify the airtime network");
+      }
+
+      pricing = await buildRolePricingFromDatabase(
+        pool,
+        "airtime",
+        providerAmount,
+        role,
+        { walletProvider: providerName, productProvider: airtimeNetwork }
+      );
       purchaseAmount = pricing.finalPrice;
 
       if (purchaseAmount <= 0) {
@@ -2161,9 +2166,13 @@ async function processServicePayment(req, res, serviceType, serviceName) {
         network: body.network || body.service_id || body.serviceId,
         provider: body.provider,
         service_id: body.service_id || body.serviceId,
+        walletProvider: providerName,
+        productProvider: body.network || body.service_id || body.serviceId,
       };
 
-      pricing = buildRolePricing(normalizedServiceType, providerAmount, role, pricingOptions);
+      pricing = await buildRolePricingFromDatabase(
+        pool, normalizedServiceType, providerAmount, role, pricingOptions
+      );
       purchaseAmount = pricing.finalPrice;
 
       selectedPlan = {
@@ -2240,6 +2249,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
             requestId,
             serviceType: normalizedServiceType,
             serviceName,
+            service_id: body.service_id || body.serviceId || null,
+            network: body.network || body.service_id || body.serviceId || null,
+            network_id: body.network_id || body.networkId || null,
             selectedPlan,
             pricing,
             providerAmount,
@@ -2312,6 +2324,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
             requestId,
             serviceType: normalizedServiceType,
             serviceName,
+            service_id: body.service_id || body.serviceId || null,
+            network: body.network || body.service_id || body.serviceId || null,
+            network_id: body.network_id || body.networkId || null,
             selectedPlan,
             pricing,
             providerAmount,
@@ -2336,6 +2351,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
             requestId,
             serviceType: normalizedServiceType,
             serviceName,
+            service_id: body.service_id || body.serviceId || null,
+            network: body.network || body.service_id || body.serviceId || null,
+            network_id: body.network_id || body.networkId || null,
             selectedPlan,
             pricing,
             providerAmount,
@@ -2387,6 +2405,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
             requestId,
             serviceType: normalizedServiceType,
             serviceName,
+            service_id: body.service_id || body.serviceId || null,
+            network: body.network || body.service_id || body.serviceId || null,
+            network_id: body.network_id || body.networkId || null,
             selectedPlan,
             pricing,
             providerAmount,
@@ -2425,6 +2446,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
           requestId,
           serviceType: normalizedServiceType,
           serviceName,
+          service_id: body.service_id || body.serviceId || selectedNetwork || null,
+          network: body.network || selectedNetwork || body.service_id || body.serviceId || null,
+          network_id: body.network_id || body.networkId || null,
           selectedPlan,
           pricing,
           providerAmount,
@@ -2453,6 +2477,9 @@ async function processServicePayment(req, res, serviceType, serviceName) {
           requestId,
           serviceType: normalizedServiceType,
           serviceName,
+          service_id: body.service_id || body.serviceId || selectedNetwork || null,
+          network: body.network || selectedNetwork || body.service_id || body.serviceId || null,
+          network_id: body.network_id || body.networkId || null,
           selectedPlan,
           pricing,
           providerAmount,
@@ -2861,14 +2888,19 @@ async function processBettingPayment(req, res) {
 
     const customer_id = String(body.customer_id || "").trim();
     const service_id = String(body.service_id || "").trim();
-    const amount = toNumber(body.amount, 0);
+    const providerAmount = toNumber(body.amount, 0);
     const request_id = String(body.request_id || body.requestId || body.reference || buildTxnRef("BET")).trim();
 
     if (!customer_id || !service_id) return respondError(res, 400, "customer_id and service_id are required");
-    if (amount < 100) return respondError(res, 400, "Minimum betting amount is ₦100");
+    if (providerAmount < 100) return respondError(res, 400, "Minimum betting amount is ₦100");
 
     const description = `Betting Funding - ${service_id}`;
     const providerName = await vtuProviderManager.getProviderName("betting");
+    const pricing = await buildRolePricingFromDatabase(
+      pool, "betting", providerAmount, req.user?.role,
+      { walletProvider: providerName, productProvider: "*" }
+    );
+    const amount = pricing.finalPrice;
 
     const client = await pool.connect();
     let txRow = null;
@@ -2916,6 +2948,8 @@ async function processBettingPayment(req, res) {
             customer_id,
             service_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             provider: providerName,
             status: "pending",
@@ -2943,7 +2977,7 @@ async function processBettingPayment(req, res) {
           request_id,
           customer_id,
           service_id,
-          amount,
+          amount: providerAmount,
           skip_verify: true,
         }, providerName),
         PROVIDER_TIMEOUT_MS,
@@ -2989,6 +3023,8 @@ async function processBettingPayment(req, res) {
             customer_id,
             service_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             providerError: err?.response?.data || err?.message || "Provider timeout",
             provider: providerName,
@@ -3028,6 +3064,8 @@ async function processBettingPayment(req, res) {
             customer_id,
             service_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             providerResponse,
             provider: providerName,
@@ -3047,6 +3085,7 @@ async function processBettingPayment(req, res) {
           status: "pending",
         },
         providerResponse,
+        pricing,
         request_id,
       });
     }
@@ -3081,6 +3120,8 @@ async function processBettingPayment(req, res) {
           customer_id,
           service_id,
           amount,
+          baseAmount: providerAmount,
+          pricing,
           request_id,
           providerResponse,
           provider: providerName,
@@ -3107,6 +3148,7 @@ async function processBettingPayment(req, res) {
           status: "success",
         },
         providerResponse,
+        pricing,
         request_id,
       },
       "Betting funded successfully"
@@ -3424,11 +3466,8 @@ async function processCablePayment(req, res) {
       ""
     ).trim();
 
-    const amount = toNumber(
-      body.amount ||
-      body.plan_amount ||
-      body.finalPrice ||
-      body.final_price,
+    const requestedAmount = toNumber(
+      body.amount || body.plan_amount || body.finalPrice || body.final_price,
       0
     );
 
@@ -3459,16 +3498,34 @@ async function processCablePayment(req, res) {
       );
     }
 
-    if (amount <= 0) {
-      return respondError(
-        res,
-        400,
-        "amount is required"
-      );
+    if (requestedAmount <= 0) {
+      return respondError(res, 400, "amount is required");
     }
 
     const description = `Cable TV - ${packageName}`;
     const providerName = await vtuProviderManager.getProviderName("cable_tv");
+    const cableCatalogue = await vtuProviderManager.invoke(
+      "cable_tv", "getCablePlans", { service_id }, providerName
+    );
+    const cablePlans = Array.isArray(cableCatalogue?.plans) ? cableCatalogue.plans : [];
+    const selectedProviderPlan = cablePlans.find((plan) =>
+      String(plan.id ?? plan.variation_id ?? plan.plan_id ?? plan.code ?? "") === variation_id
+    );
+    if (!selectedProviderPlan) {
+      return respondError(res, 400, "The selected cable package is no longer available. Reload the package list and try again.");
+    }
+    const providerAmount = toNumber(
+      selectedProviderPlan.rawPrice ?? selectedProviderPlan.price ?? selectedProviderPlan.amount,
+      0
+    );
+    if (providerAmount <= 0) {
+      return respondError(res, 400, "Unable to verify the provider's cable package price.");
+    }
+    const pricing = await buildRolePricingFromDatabase(
+      pool, "cable_tv", providerAmount, req.user?.role,
+      { walletProvider: providerName, productProvider: service_id }
+    );
+    const amount = pricing.finalPrice;
 
     const client = await pool.connect();
     let txRow = null;
@@ -3536,6 +3593,8 @@ async function processCablePayment(req, res) {
             packageDuration,
             subscription_type,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             provider: providerName,
             status: "pending",
@@ -3573,8 +3632,9 @@ async function processCablePayment(req, res) {
             id: variation_id,
             purchase_key: variation_id,
             name: packageName,
-            price: amount,
-            meta: { subscription_type }
+            price: providerAmount,
+            rawPrice: providerAmount,
+            meta: { ...(selectedProviderPlan.meta || {}), subscription_type }
           }
         }, providerName),
         PROVIDER_TIMEOUT_MS,
@@ -3638,6 +3698,8 @@ async function processCablePayment(req, res) {
             packageDuration,
             subscription_type,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             providerError:
               err?.response?.data ||
@@ -3668,6 +3730,7 @@ async function processCablePayment(req, res) {
           ...txRow,
           status: "pending"
         },
+        pricing,
         request_id
       });
     }
@@ -3700,6 +3763,8 @@ async function processCablePayment(req, res) {
             packageDuration,
             subscription_type,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             providerResponse,
             provider: providerName,
@@ -3727,6 +3792,7 @@ async function processCablePayment(req, res) {
           status: "pending"
         },
         providerResponse,
+        pricing,
         request_id
       });
     }
@@ -3773,6 +3839,8 @@ async function processCablePayment(req, res) {
           packageDuration,
           subscription_type,
           amount,
+          baseAmount: providerAmount,
+          pricing,
           request_id,
           providerResponse,
           provider: providerName,
@@ -3803,6 +3871,7 @@ async function processCablePayment(req, res) {
           status: "success"
         },
         providerResponse,
+        pricing,
         request_id
       },
       "Cable subscription successful"
@@ -4279,31 +4348,6 @@ async function reconcilePendingFlutterwaveFunding(reference, source = 'status_po
   }
 }
 
-async function ensurePricingRule(serviceType) {
-  const normalized = normalizeServiceType(serviceType);
-
-  const found = await query(
-    `SELECT * FROM pricing_rules WHERE service_type = $1 LIMIT 1`,
-    [normalized]
-  );
-
-  if (found.rows[0]) return found.rows[0];
-
-  const created = await query(
-    `INSERT INTO pricing_rules (id, service_type, markup_percent, is_active, created_at, updated_at)
-     VALUES ($1, $2, $3, true, NOW(), NOW())
-     RETURNING *`,
-    [uid('prc_'), normalized, getDefaultMarkupPercent(normalized)]
-  );
-
-  return created.rows[0];
-}
-
-function getDefaultMarkupPercent(serviceType) {
-  const key = normalizeServiceType(serviceType);
-  return Number.isFinite(SERVICE_MARKUP_DEFAULTS[key]) ? SERVICE_MARKUP_DEFAULTS[key] : DEFAULT_MARKUP_PERCENT;
-}
-
 function applyWalletFundingFee(grossAmount) {
   const gross = toNumber(grossAmount, 0);
   const feePercent = FLW_WALLET_FEE_PERCENT;
@@ -4638,7 +4682,7 @@ async function processElectricityPayment(req, res) {
     const customer_id = String(body.customer_id || "").trim();
     const service_id = String(body.service_id || "").trim();
     const variation_id = String(body.variation_id || body.meter_type || body.meterType || "").trim();
-    const amount = toNumber(body.amount || body.finalPrice || body.final_price, 0);
+    const providerAmount = toNumber(body.amount || body.baseAmount || body.base_amount, 0);
     const request_id = String(body.request_id || body.requestId || body.reference || buildTxnRef("ELECTRICITY")).trim();
 
     if (!customer_id || !service_id) {
@@ -4649,12 +4693,17 @@ async function processElectricityPayment(req, res) {
       return respondError(res, 400, "variation_id is required");
     }
 
-    if (!amount || amount < 100) {
+    if (!providerAmount || providerAmount < 100) {
       return respondError(res, 400, "amount is required and must be at least ₦100");
     }
 
     const description = `Electricity - ${service_id}`;
     const providerName = await vtuProviderManager.getProviderName("electricity");
+    const pricing = await buildRolePricingFromDatabase(
+      pool, "electricity", providerAmount, req.user?.role,
+      { walletProvider: providerName, productProvider: "*" }
+    );
+    const amount = pricing.finalPrice;
 
     let meterVerification;
     try {
@@ -4731,6 +4780,8 @@ if (!verificationState) {
             service_id,
             variation_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             meterVerification,
             provider: providerName,
@@ -4760,7 +4811,7 @@ if (!verificationState) {
           customer_id,
           service_id,
           variation_id,
-          amount,
+          amount: providerAmount,
         }, providerName),
         PROVIDER_TIMEOUT_MS,
         "Provider timeout"
@@ -4805,6 +4856,8 @@ if (!verificationState) {
             service_id,
             variation_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             meterVerification,
             providerError: err?.response?.data || err?.message || "Provider timeout",
@@ -4825,6 +4878,7 @@ if (!verificationState) {
           ...txRow,
           status: "pending",
         },
+        pricing,
         request_id,
       });
     }
@@ -4847,6 +4901,8 @@ if (!verificationState) {
             service_id,
             variation_id,
             amount,
+            baseAmount: providerAmount,
+            pricing,
             request_id,
             meterVerification,
             providerResponse,
@@ -4867,6 +4923,7 @@ if (!verificationState) {
           status: "pending",
         },
         providerResponse,
+        pricing,
         request_id,
       });
     }
@@ -4911,6 +4968,8 @@ if (!verificationState) {
           service_id,
           variation_id,
           amount,
+          baseAmount: providerAmount,
+          pricing,
           request_id,
           meterVerification,
           providerResponse,
@@ -4932,7 +4991,7 @@ if (!verificationState) {
       userId,
       "Electricity Purchased",
       `${description} of ₦${amount.toLocaleString("en-NG")} was successful`,
-      { transactionId: txRow.id, request_id, providerResponse, token, units, band },
+      { transactionId: txRow.id, request_id, providerResponse, token, units, band, pricing },
       true
     );
 
@@ -4944,6 +5003,7 @@ if (!verificationState) {
           status: "success",
         },
         providerResponse,
+        pricing,
         request_id,
       },
       "Electricity purchase successful"
@@ -7222,7 +7282,11 @@ app.post("/api/services/epins", requireAuth, async (req, res) => {
     const faceValue = value * quantity;
     const providerCharge = Number((faceValue * 0.98).toFixed(2));
     const discountAmount = Number((faceValue - providerCharge).toFixed(2));
-    const purchaseAmount = faceValue;
+    const pricing = await buildRolePricingFromDatabase(
+      pool, "recharge_pin", faceValue, req.user?.role,
+      { walletProvider: "iacafe", productProvider: service_id }
+    );
+    const purchaseAmount = pricing.finalPrice;
     const description = `ePINs - ${service_id.toUpperCase()} × ${quantity}`;
 
     const client = await pool.connect();
@@ -7273,6 +7337,7 @@ app.post("/api/services/epins", requireAuth, async (req, res) => {
             quantity,
             faceValue,
             purchaseAmount,
+            pricing,
             providerCharge,
             discountAmount,
             request_id,
@@ -7353,6 +7418,7 @@ app.post("/api/services/epins", requireAuth, async (req, res) => {
             quantity,
             faceValue,
             purchaseAmount,
+            pricing,
             providerCharge,
             discountAmount,
             request_id,
@@ -7399,6 +7465,7 @@ app.post("/api/services/epins", requireAuth, async (req, res) => {
             quantity,
             faceValue,
             purchaseAmount,
+            pricing,
             providerCharge,
             discountAmount,
             request_id,
@@ -7950,13 +8017,28 @@ app.get("/api/services/cable/options", requireAuth, async (req, res) => {
       return respondError(res, 400, "service_id is required");
     }
 
-    const result = await vtuProviderManager.invoke("cable_tv", "getCablePlans", { service_id });
-    const plans = Array.isArray(result?.plans) ? result.plans : [];
+    const walletProvider = await vtuProviderManager.getProviderName("cable_tv");
+    const result = await vtuProviderManager.invoke("cable_tv", "getCablePlans", { service_id }, walletProvider);
+    const rawPlans = Array.isArray(result?.plans) ? result.plans : [];
+    const plans = await Promise.all(rawPlans.map(async (plan) => {
+      const basePrice = toNumber(plan.rawPrice ?? plan.price ?? plan.amount ?? plan.cost, 0);
+      const pricing = await buildRolePricingFromDatabase(
+        pool, "cable_tv", basePrice, req.user?.role,
+        { walletProvider, productProvider: service_id }
+      );
+      return {
+        ...plan,
+        rawPrice: basePrice,
+        price: pricing.finalPrice,
+        pricing,
+      };
+    }));
 
     return respondOk(
       res,
       {
         serviceType: "cable_tv",
+        provider: walletProvider,
         service_id,
         options: plans,
         plans,
@@ -7982,13 +8064,28 @@ app.get("/api/services/cable/plans", requireAuth, async (req, res) => {
       return respondError(res, 400, "service_id is required");
     }
 
-    const result = await vtuProviderManager.invoke("cable_tv", "getCablePlans", { service_id });
-    const plans = Array.isArray(result?.plans) ? result.plans : [];
+    const walletProvider = await vtuProviderManager.getProviderName("cable_tv");
+    const result = await vtuProviderManager.invoke("cable_tv", "getCablePlans", { service_id }, walletProvider);
+    const rawPlans = Array.isArray(result?.plans) ? result.plans : [];
+    const plans = await Promise.all(rawPlans.map(async (plan) => {
+      const basePrice = toNumber(plan.rawPrice ?? plan.price ?? plan.amount ?? plan.cost, 0);
+      const pricing = await buildRolePricingFromDatabase(
+        pool, "cable_tv", basePrice, req.user?.role,
+        { walletProvider, productProvider: service_id }
+      );
+      return {
+        ...plan,
+        rawPrice: basePrice,
+        price: pricing.finalPrice,
+        pricing,
+      };
+    }));
 
     return respondOk(
       res,
       {
         serviceType: "cable_tv",
+        provider: walletProvider,
         service_id,
         options: plans,
         plans,
@@ -8339,7 +8436,9 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
 
       const withPricing = [];
       for (const plan of plans) {
-        const pricing = buildRolePricing('data', plan.rawPrice, req.user?.role, {
+        const pricing = await buildRolePricingFromDatabase(pool, 'data', plan.rawPrice, req.user?.role, {
+          walletProvider: activeProvider,
+          productProvider: service_id,
           network: service_id
         });
 
@@ -8421,12 +8520,15 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
       });
       const withPricing = [];
       for (const plan of plans) {
-        const pricing = buildRolePricing('cable_tv', plan.rawPrice, req.user?.role, {
+        const pricing = await buildRolePricingFromDatabase(pool, 'cable_tv', plan.rawPrice, req.user?.role, {
+          walletProvider: cableProvider,
+          productProvider: service_id,
           provider: service_id
         });
 
         withPricing.push({
           ...plan,
+          price: pricing.finalPrice,
           pricing: {
             basePrice: pricing.basePrice,
             markupPercent: pricing.markupPercent,
@@ -9031,6 +9133,9 @@ app.use((err, req, res, next) => {
       mysubwalletAuthScheme: "Token",
     });
     await ensureAdminSchema();
+    await ensureMarkupSchema(pool);
+    const seededMarkupRules = await seedMarkupRules(pool);
+    console.log(`[FUNSUB_MARKUP] ${seededMarkupRules} default markup rules initialized.`);
     await ensureKycLivenessSchema();
     await referralModule.backfillReferralCodes();
     if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
