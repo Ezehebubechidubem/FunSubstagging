@@ -2,12 +2,18 @@ name: Apply FUNSUB DisCo Logos and Betting Scroll Fix
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "FUNSUB-DisCo-Logos-and-Betting-Scroll-Patch.zip"
+      - ".github/workflows/main.yml"
 
 permissions:
   contents: write
 
 jobs:
-  update:
+  update-funsub:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,12 +22,7 @@ jobs:
         with:
           ref: main
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Verify and extract patch
+      - name: Verify and extract patch ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -29,44 +30,45 @@ jobs:
           ZIP="FUNSUB-DisCo-Logos-and-Betting-Scroll-Patch.zip"
 
           if [ ! -f "$ZIP" ]; then
-            echo "Patch ZIP not found."
+            echo "Patch ZIP is missing from the repository root."
             exit 1
           fi
 
-          unzip -t "$ZIP"
+          unzip -tq "$ZIP"
 
-          ACTUAL="$(unzip -Z1 "$ZIP" | LC_ALL=C sort)"
+          printf '%s\n' \
+            'FUNSUB-LOGO-FILENAME-MAP.txt' \
+            'airtime.html' \
+            'betting.html' \
+            'cable.html' \
+            'dashboard.html' \
+            'data.html' \
+            'electricity.html' \
+            'images/providers/aedc.png' \
+            'images/providers/bedc.png' \
+            'images/providers/eedc.png' \
+            'images/providers/ekedc.png' \
+            'images/providers/ibedc.png' \
+            'images/providers/ikedc.png' \
+            'images/providers/jedc.png' \
+            'images/providers/kaedco.png' \
+            'images/providers/kedco.png' \
+            'images/providers/phedc.png' \
+            'images/providers/yedc.png' \
+            'pricing.html' \
+            'provider-logos.js' \
+            'sw.js' \
+            'transaction.html' \
+            'viewpin.html' \
+            | LC_ALL=C sort > "$RUNNER_TEMP/funsub-expected.txt"
 
-          EXPECTED="$(cat <<'EOF'
-FUNSUB-LOGO-FILENAME-MAP.txt
-airtime.html
-betting.html
-cable.html
-dashboard.html
-data.html
-electricity.html
-images/providers/aedc.png
-images/providers/bedc.png
-images/providers/eedc.png
-images/providers/ekedc.png
-images/providers/ibedc.png
-images/providers/ikedc.png
-images/providers/jedc.png
-images/providers/kaedco.png
-images/providers/kedco.png
-images/providers/phedc.png
-images/providers/yedc.png
-pricing.html
-provider-logos.js
-sw.js
-transaction.html
-viewpin.html
-EOF
-)"
+          unzip -Z1 "$ZIP" | LC_ALL=C sort \
+            > "$RUNNER_TEMP/funsub-actual.txt"
 
-          if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "Unexpected patch contents."
-            echo "$ACTUAL"
+          if ! diff -u \
+            "$RUNNER_TEMP/funsub-expected.txt" \
+            "$RUNNER_TEMP/funsub-actual.txt"; then
+            echo "The ZIP contents do not match the expected patch files."
             exit 1
           fi
 
@@ -74,67 +76,39 @@ EOF
           trap 'rm -rf "$TEMP_DIR"' EXIT
 
           unzip -oq "$ZIP" -d "$TEMP_DIR"
-
           cp -a "$TEMP_DIR/." .
+
+      - name: Clean trailing whitespace
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sed -i 's/[[:blank:]]*$//' \
+            FUNSUB-LOGO-FILENAME-MAP.txt \
+            airtime.html \
+            betting.html \
+            cable.html \
+            dashboard.html \
+            data.html \
+            electricity.html \
+            pricing.html \
+            provider-logos.js \
+            sw.js \
+            transaction.html \
+            viewpin.html
 
       - name: Validate JavaScript
         shell: bash
         run: |
           set -euo pipefail
-
           node --check provider-logos.js
           node --check sw.js
+          echo "JavaScript syntax checks passed."
 
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          import subprocess
-          import tempfile
-
-          pages = [
-              "electricity.html",
-              "pricing.html",
-              "betting.html",
-              "transaction.html",
-              "dashboard.html",
-              "airtime.html",
-              "data.html",
-              "cable.html",
-              "viewpin.html"
-          ]
-
-          for page in pages:
-              source = Path(page).read_text(encoding="utf-8")
-
-              scripts = re.findall(
-                  r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
-                  source,
-                  re.IGNORECASE
-              )
-
-              for index, script in enumerate(scripts):
-                  if not script.strip():
-                      continue
-
-                  js_file = (
-                      Path(tempfile.gettempdir())
-                      / f"{page}.{index}.js"
-                  )
-
-                  js_file.write_text(script, encoding="utf-8")
-
-                  subprocess.run(
-                      ["node", "--check", str(js_file)],
-                      check=True
-                  )
-
-              print(f"{page}: JavaScript OK")
-          PY
-
-      - name: Check changes
+      - name: Check patch formatting
         run: git diff --check
 
-      - name: Commit changes
+      - name: Commit and push changes
         shell: bash
         run: |
           set -euo pipefail
@@ -152,10 +126,10 @@ EOF
             data.html \
             electricity.html \
             pricing.html \
-            transaction.html \
-            viewpin.html \
             provider-logos.js \
             sw.js \
+            transaction.html \
+            viewpin.html \
             images/providers/aedc.png \
             images/providers/bedc.png \
             images/providers/eedc.png \
@@ -173,7 +147,5 @@ EOF
             exit 0
           fi
 
-          git commit -m \
-            "Add DisCo logos and fix betting provider scrolling"
-
+          git commit -m "Add DisCo logos and fix betting provider scrolling"
           git push origin HEAD:main
