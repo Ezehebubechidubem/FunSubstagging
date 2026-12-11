@@ -1,35 +1,23 @@
 
-name: Apply FUNSUB Rebuild and Existing Betting Patches
+name: Apply FunSub Service Markup and Logo Fix
 
 on:
   workflow_dispatch:
-    inputs:
-      patch:
-        description: Select which uploaded patch ZIP to apply
-        required: true
-        type: choice
-        default: rebuild
-        options:
-          - rebuild
-          - betting
-          - both
-
   push:
     branches:
       - main
     paths:
-      - "FunSub-Rebuild-Markup-Logo-Patch.zip"
-      - "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
+      - "FunSub-Service-Markup-Logo-Fix.zip"
 
 permissions:
   contents: write
 
 concurrency:
-  group: funsub-patches-${{ github.ref }}
+  group: funsub-service-markup-logo-fix-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  apply-patches:
+  apply-patch:
     runs-on: ubuntu-latest
 
     steps:
@@ -44,92 +32,25 @@ jobs:
         with:
           node-version: 20
 
-      - name: Select patch ZIPs without comparing commit SHAs
-        id: select
+      - name: Validate and extract targeted amendment ZIP
         shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PATCH_CHOICE: ${{ inputs.patch }}
-          EVENT_PATH: ${{ github.event_path }}
-        run: |
-          set -euo pipefail
-
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          rebuild = "FunSub-Rebuild-Markup-Logo-Patch.zip"
-          betting = "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
-          event_name = os.environ.get("EVENT_NAME", "")
-          selected = []
-
-          if event_name == "workflow_dispatch":
-              choice = os.environ.get("PATCH_CHOICE", "rebuild")
-              if choice == "rebuild":
-                  selected = [rebuild]
-              elif choice == "betting":
-                  selected = [betting]
-              elif choice == "both":
-                  # Apply the older betting patch first. The rebuild patch is
-                  # applied second so its newer shared logo/history files win.
-                  selected = [betting, rebuild]
-              else:
-                  raise SystemExit(f"Unknown patch selection: {choice}")
-          elif event_name == "push":
-              event = json.loads(Path(os.environ["EVENT_PATH"]).read_text())
-              changed = set()
-              for commit in event.get("commits", []):
-                  for key in ("added", "modified"):
-                      changed.update(commit.get(key, []))
-              head = event.get("head_commit") or {}
-              for key in ("added", "modified"):
-                  changed.update(head.get(key, []))
-              if rebuild in changed:
-                  selected.append(rebuild)
-              if betting in changed:
-                  selected.insert(0, betting)
-          else:
-              raise SystemExit(f"Unsupported event: {event_name}")
-
-          if not selected:
-              print("No recognized patch ZIP was changed by this push; nothing to apply.")
-              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                  output.write("run_patches=false\nrebuild=false\npatches=\n")
-          else:
-              missing = [name for name in selected if not Path(name).is_file()]
-              if missing:
-                  raise SystemExit(f"Selected patch ZIP not found in repository root: {missing}")
-              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                  output.write("run_patches=true\n")
-                  output.write(f"rebuild={'true' if rebuild in selected else 'false'}\n")
-                  output.write("patches<<EOF\n")
-                  output.write("\n".join(selected) + "\n")
-                  output.write("EOF\n")
-
-          print("Selected patches:", selected)
-          PY
-
-      - name: Validate ZIP manifests and extract selected patches
-        if: steps.select.outputs.run_patches == 'true'
-        shell: bash
-        env:
-          PATCHES: ${{ steps.select.outputs.patches }}
         run: |
           set -euo pipefail
 
           python3 - <<'PY'
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
-          import os
           import shutil
           import stat
           import tempfile
 
-          rebuild_zip = "FunSub-Rebuild-Markup-Logo-Patch.zip"
-          betting_zip = "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
+          zip_path = Path("FunSub-Service-Markup-Logo-Fix.zip")
+          if not zip_path.is_file() or zip_path.stat().st_size == 0:
+              raise SystemExit(
+                  "FunSub-Service-Markup-Logo-Fix.zip was not found in the repository root."
+              )
 
-          rebuild_expected = {
+          expected = {
               "Backend/admin.js",
               "Backend/server.js",
               "Backend/services/markupConfig.js",
@@ -138,147 +59,106 @@ jobs:
               "FUNSUB-LOGO-FILENAME-MAP.txt",
               "admin-system.html",
               "airtime.html",
+              "betting.html",
               "cable.html",
               "dashboard.html",
               "data.html",
+              "images/providers/dstv.png",
               "images/providers/flutterwave.png",
-              "images/providers/history/1xbet.png",
-              "images/providers/history/aedc.png",
-              "images/providers/history/bangbet.png",
-              "images/providers/history/bedc.png",
-              "images/providers/history/bet9ja.png",
-              "images/providers/history/betking.png",
-              "images/providers/history/betway.png",
-              "images/providers/history/cloudbet.png",
-              "images/providers/history/dstv.png",
-              "images/providers/history/eedc.png",
-              "images/providers/history/ekedc.png",
-              "images/providers/history/flutterwave.png",
-              "images/providers/history/gotv.png",
-              "images/providers/history/ibedc.png",
-              "images/providers/history/ikedc.png",
-              "images/providers/history/jedc.png",
-              "images/providers/history/kaedco.png",
-              "images/providers/history/kedco.png",
-              "images/providers/history/livescorebet.png",
-              "images/providers/history/merrybet.png",
-              "images/providers/history/msport.png",
-              "images/providers/history/nairabet.png",
-              "images/providers/history/phedc.png",
-              "images/providers/history/showmax.png",
-              "images/providers/history/sportybet.png",
-              "images/providers/history/startimes.png",
-              "images/providers/history/yedc.png",
+              "images/providers/gotv.png",
+              "images/providers/livescorebet.png",
+              "images/providers/msport.png",
+              "images/providers/showmax.png",
+              "images/providers/startimes.png",
               "provider-logos.js",
               "sw.js",
               "transaction.html",
               "viewpin.html",
           }
 
-          betting_expected = {
-              "FUNSUB-LOGO-FILENAME-MAP.txt",
-              "betting.html",
-              "dashboard.html",
-              "images/providers/1xbet.png",
-              "images/providers/bangbet.png",
-              "images/providers/bet9ja.png",
-              "images/providers/betking.png",
-              "images/providers/betway.png",
-              "images/providers/cloudbet.png",
-              "images/providers/merrybet.png",
-              "images/providers/nairabet.png",
-              "images/providers/sportybet.png",
-              "pricing.html",
-              "provider-logos.js",
-              "sw.js",
-              "transaction.html",
-          }
+          with ZipFile(zip_path, "r") as archive:
+              corrupt = archive.testzip()
+              if corrupt:
+                  raise SystemExit(f"ZIP integrity check failed at: {corrupt}")
 
-          expected_by_zip = {
-              rebuild_zip: rebuild_expected,
-              betting_zip: betting_expected,
-          }
+              infos = archive.infolist()
+              names = [item.filename for item in infos]
 
-          selected = [line.strip() for line in os.environ["PATCHES"].splitlines() if line.strip()]
-          if not selected:
-              raise SystemExit("No patch ZIPs were selected.")
+              if len(names) != len(set(names)):
+                  raise SystemExit("Duplicate paths found in amendment ZIP.")
 
-          with tempfile.TemporaryDirectory(prefix="funsub-patch-") as temp:
-              staging = Path(temp)
+              actual = set(names)
 
-              # Preserve selection order: existing betting patch first,
-              # current rebuild patch second when both are selected.
-              for zip_name in selected:
-                  if zip_name not in expected_by_zip:
-                      raise SystemExit(f"Unrecognized patch ZIP: {zip_name}")
-                  archive = Path(zip_name)
-                  if not archive.is_file() or archive.stat().st_size == 0:
-                      raise SystemExit(f"Patch ZIP is missing or empty: {zip_name}")
+              if actual != expected:
+                  missing = sorted(expected - actual)
+                  extra = sorted(actual - expected)
+                  raise SystemExit(
+                      "Amendment ZIP contents do not match.\n"
+                      f"Missing: {missing}\nUnexpected: {extra}"
+                  )
 
-                  with ZipFile(archive, "r") as zf:
-                      if zf.testzip() is not None:
-                          raise SystemExit(f"ZIP integrity check failed: {zip_name}")
+              for item in infos:
+                  entry = PurePosixPath(item.filename)
 
-                      infos = zf.infolist()
-                      names = [info.filename for info in infos]
-                      if len(names) != len(set(names)):
-                          raise SystemExit(f"Duplicate paths found in {zip_name}")
+                  if entry.is_absolute() or ".." in entry.parts or not entry.parts:
+                      raise SystemExit(f"Unsafe ZIP path: {item.filename}")
 
-                      for info in infos:
-                          path = PurePosixPath(info.filename)
-                          if path.is_absolute() or ".." in path.parts or "" in path.parts:
-                              raise SystemExit(f"Unsafe path in {zip_name}: {info.filename}")
-                          if stat.S_ISLNK(info.external_attr >> 16):
-                              raise SystemExit(f"Symbolic link is not allowed: {info.filename}")
-                          if info.is_dir():
-                              raise SystemExit(f"Unexpected directory entry: {info.filename}")
+                  if stat.S_ISLNK(item.external_attr >> 16):
+                      raise SystemExit(f"Symbolic links are not allowed: {item.filename}")
 
-                      actual = set(names)
-                      expected = expected_by_zip[zip_name]
-                      if actual != expected:
-                          missing = sorted(expected - actual)
-                          unexpected = sorted(actual - expected)
-                          raise SystemExit(
-                              f"Manifest mismatch in {zip_name}.\n"
-                              f"Missing: {missing}\nUnexpected: {unexpected}"
-                          )
+                  if item.is_dir():
+                      raise SystemExit(f"Unexpected directory: {item.filename}")
 
-                      patch_stage = staging / zip_name.replace(".zip", "")
-                      patch_stage.mkdir(parents=True, exist_ok=True)
-                      zf.extractall(patch_stage)
+              with tempfile.TemporaryDirectory(prefix="funsub-amendment-") as temp_dir:
+                  staging = Path(temp_dir)
+                  archive.extractall(staging)
 
-                  for relative in sorted(expected_by_zip[zip_name]):
-                      source = patch_stage / relative
+                  for relative in sorted(expected):
+                      source = staging / relative
                       destination = Path.cwd() / relative
+
+                      if not source.is_file():
+                          raise SystemExit(f"Missing extracted file: {relative}")
+
                       destination.parent.mkdir(parents=True, exist_ok=True)
                       shutil.copy2(source, destination)
 
-                  print(f"Validated and extracted {zip_name}")
+          # Confirm every new provider logo is a valid PNG.
+          for brand in (
+              "dstv", "gotv", "startimes", "showmax",
+              "livescorebet", "msport", "flutterwave"
+          ):
+              image_path = Path("images/providers") / f"{brand}.png"
 
-          print("All selected patch files were safely extracted.")
-          PY
+              if not image_path.is_file():
+                  raise SystemExit(f"Missing provider artwork: {image_path}")
 
-      - name: Install backend test dependencies
-        if: steps.select.outputs.run_patches == 'true'
+              if image_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit(f"Invalid PNG artwork: {image_path}")
+
+          print(f"Successfully extracted and verified {len(expected)} files.")
+          print("All seven provider logos are present.")
+
+      - name: Install backend dependencies
         working-directory: Backend
         run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Check backend and shared JavaScript syntax
-        if: steps.select.outputs.run_patches == 'true'
         shell: bash
         run: |
           set -euo pipefail
+
           node --check provider-logos.js
           node --check sw.js
           node --check Backend/server.js
           node --check Backend/admin.js
           node --check Backend/services/markupConfig.js
 
-      - name: Check inline JavaScript in amended pages
-        if: steps.select.outputs.run_patches == 'true'
+      - name: Check inline JavaScript in updated pages
         shell: bash
         run: |
           set -euo pipefail
+
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -292,29 +172,32 @@ jobs:
               "cable.html",
               "dashboard.html",
               "data.html",
-              "pricing.html",
               "transaction.html",
               "viewpin.html",
           ]
 
           for page in pages:
-              path = Path(page)
-              if not path.is_file():
-                  continue
-              source = path.read_text(encoding="utf-8")
+              source = Path(page).read_text(encoding="utf-8")
+
               scripts = re.findall(
                   r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
                   source,
                   re.IGNORECASE,
               )
-              for index, script in enumerate(scripts, start=1):
+
+              for script in scripts:
                   if not script.strip():
                       continue
+
                   with tempfile.NamedTemporaryFile(
-                      mode="w", suffix=".js", encoding="utf-8", delete=False
+                      mode="w",
+                      suffix=".js",
+                      encoding="utf-8",
+                      delete=False,
                   ) as handle:
                       handle.write(script)
                       script_path = Path(handle.name)
+
                   try:
                       subprocess.run(
                           ["node", "--check", str(script_path)],
@@ -324,65 +207,81 @@ jobs:
                       )
                   finally:
                       script_path.unlink(missing_ok=True)
-              print(f"{page}: inline scripts valid")
-          PY
 
-      - name: Run backend tests and verify logo cache assets
-        if: steps.select.outputs.run_patches == 'true'
+              print(f"{page}: inline JavaScript passed")
+
+      - name: Run backend tests
         working-directory: Backend
+        run: npm test
+
+      - name: Verify provider logo references
         shell: bash
         run: |
           set -euo pipefail
-          npm test
-          cd ..
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
 
-          source = Path("sw.js").read_text(encoding="utf-8")
-          paths = re.findall(r'"(\./images/[^"?]+)', source)
-          missing = [path[2:] for path in paths if not Path(path[2:]).is_file()]
-          if missing:
-              raise SystemExit(f"Service worker references missing image files: {missing}")
-          print("All service-worker image cache paths exist.")
-          PY
+          node --test Backend/tests/providerLogos.test.js
 
-      - name: Check patch whitespace
-        if: steps.select.outputs.run_patches == 'true'
-        run: git diff --check
+          git diff --check
 
       - name: Commit and push extracted amendments
-        if: steps.select.outputs.run_patches == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+actions[bot]@users.noreply.github.com"
 
-          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+actions[bot]@users.noreply.github.com"
+
+          git add -- \
+            Backend/admin.js \
+            Backend/server.js \
+            Backend/services/markupConfig.js \
+            Backend/tests/markupConfig.test.js \
+            Backend/tests/providerLogos.test.js \
+            FUNSUB-LOGO-FILENAME-MAP.txt \
+            admin-system.html \
+            airtime.html \
+            betting.html \
+            cable.html \
+            dashboard.html \
+            data.html \
+            images/providers/dstv.png \
+            images/providers/flutterwave.png \
+            images/providers/gotv.png \
+            images/providers/livescorebet.png \
+            images/providers/msport.png \
+            images/providers/showmax.png \
+            images/providers/startimes.png \
+            provider-logos.js \
+            sw.js \
+            transaction.html \
+            viewpin.html
+
           git diff --cached --check
 
           if git diff --cached --quiet; then
-            echo "Extracted files are already up to date. No commit is needed."
+            echo "Amendments are already up to date."
             exit 0
           fi
 
-          git commit -m "Rebuild FunSub markup pricing and transaction logos"
+          git commit -m "Fix service markup band saving and provider logos"
+
           git push origin HEAD:main
 
-      - name: Trigger Render deployment when the rebuild patch was applied
-        if: steps.select.outputs.rebuild == 'true'
+      - name: Trigger Render deployment if a deploy hook is configured
+        shell: bash
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        shell: bash
         run: |
           set -euo pipefail
+
           if [[ -n "${RENDER_DEPLOY_HOOK_URL:-}" ]]; then
             curl --fail --silent --show-error \
               --retry 2 --retry-delay 3 --max-time 60 \
               -X POST "$RENDER_DEPLOY_HOOK_URL"
-            echo "Render deployment hook requested successfully."
+
+            echo "Render deployment hook triggered."
           else
-            echo "RENDER_DEPLOY_HOOK_URL is not configured. Confirm Render Auto-Deploy is enabled for the main branch, or deploy the backend manually."
+            echo "No Render deploy hook configured."
+            echo "Ensure Render Auto-Deploy is enabled for main, or deploy the backend manually."
           fi
-          
