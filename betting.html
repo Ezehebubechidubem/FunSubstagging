@@ -36,7 +36,7 @@
  .verify-btn:disabled{ opacity:.7; cursor:not-allowed; }
  .user-info{ background:var(--gold-soft); border:1px solid var(--gold-border); padding:12px; border-radius:12px; margin-top:12px; display:none; color:var(--gold); font-weight:700; }
 
-  /* All betting providers stay in a horizontal swipe row; Show More expands the full grid. */
+  /* All betting providers remain available in a horizontal swipe row. */
  .platform-grid{ display:flex; flex-wrap:nowrap; width:100%; min-width:0; max-width:100%; gap:10px; margin-top:10px; overflow-x:auto; overflow-y:hidden; padding:2px 1px 9px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:thin; }
  .platform-grid .platform-card{ flex:0 0 78px; min-width:78px; min-height:88px; padding:10px 7px; scroll-snap-align:start; }
  .platform-grid.expanded{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; padding:2px 0 0; }
@@ -113,10 +113,10 @@
 
   .platform-grid .platform-card {
     box-sizing: border-box;
-    flex: 0 0 82px;
-    width: 82px;
-    min-width: 82px;
-    max-width: 82px;
+    flex: 0 0 96px;
+    width: 96px;
+    min-width: 0;
+    max-width: 112px;
     min-height: 108px;
     padding: 10px 6px;
     gap: 6px;
@@ -187,7 +187,7 @@
 
   @media (max-width: 380px) {
     .platform-grid { gap: 8px; }
-    .platform-grid .platform-card { flex-basis: 76px; width: 76px; min-width: 76px; max-width: 76px; min-height: 94px; padding: 8px 4px; }
+    .platform-grid .platform-card { flex-basis: 88px; width: 88px; min-height: 100px; padding: 8px 4px; }
     .platform-grid.expanded { gap: 7px; }
     .platform-grid.expanded .platform-card { min-height: 98px; }
     .platform-card > .platform-name { font-size: 10.5px; }
@@ -261,20 +261,20 @@
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/betting');
 
   const BETTING_LOGO_FILES = {
-    "1xbet": "images/providers/1xbet.svg",
-    "bangbet": "images/providers/bangbet.svg",
-    "bet9ja": "images/providers/bet9ja.svg",
-    "betking": "images/providers/betking.svg",
+    "1xbet": "images/providers/1xbet.png",
+    "bangbet": "images/providers/bangbet.png",
+    "bet9ja": "images/providers/bet9ja.png",
+    "betking": "images/providers/betking.png",
     "betland": "images/providers/betland.svg",
     "betlion": "images/providers/betlion.svg",
-    "betway": "images/providers/betway.svg",
-    "cloudbet": "images/providers/cloudbet.svg",
+    "betway": "images/providers/betway.png",
+    "cloudbet": "images/providers/cloudbet.png",
     "livescorebet": "images/providers/livescorebet.svg",
-    "merrybet": "images/providers/merrybet.svg",
+    "merrybet": "images/providers/merrybet.png",
     "naijabet": "images/providers/naijabet.svg",
-    "nairabet": "images/providers/nairabet.svg",
+    "nairabet": "images/providers/nairabet.png",
     "supabet": "images/providers/supabet.svg",
-    "sportybet": "images/providers/sportybet.svg",
+    "sportybet": "images/providers/sportybet.png",
     "footballcom": "images/providers/footballdotcom.svg"
   };
 

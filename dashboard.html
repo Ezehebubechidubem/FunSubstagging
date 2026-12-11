@@ -1282,7 +1282,7 @@
 </script>
 <script src="theme.js" defer></script>
  <script src="user-session.js"></script>
-  <script src="provider-logos.js?v=20261211-1"></script>
+  <script src="provider-logos.js?v=20261211-betting-logos-1"></script>
     <script>
   const API_ROOT = (window.FUNSUB_API_BASE);
 
@@ -2059,7 +2059,7 @@ if (
     else if (category.includes("airtime") || category === "topup" || category === "top_up") title = [networkName, "Airtime"].filter(Boolean).join(" ") || "Airtime";
     else if (category.includes("bet")) title = "Betting Fund";
     else if (category.includes("cable")) title = [meta.providerLabel || meta.cable_provider || meta.service_id || "Cable", "TV"].join(" ");
-    else if (category.includes("electric")) { const discoLabel = dashboardProviderInfo(tx).label || "Electricity"; title = `${discoLabel} ${/electric/i.test(discoLabel) ? "Bill" : "Electricity Bill"}`; }
+    else if (category.includes("electric")) title = [meta.providerLabel || meta.disco || meta.service_id || "Electricity", "Bill"].join(" ");
     else if (category.includes("referral") || String(tx?.type || "").toLowerCase().includes("referral_reward")) title = "Referral Reward";
     else if (category.includes("wallet") || category.includes("fund")) title = "Wallet Funding";
     else if (category.includes("pin")) title = "Recharge PIN";

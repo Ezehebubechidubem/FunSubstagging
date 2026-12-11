@@ -1,22 +1,20 @@
-const CACHE_NAME = "funsub-v7"
+const CACHE_NAME = "funsub-v7-betting-logos"
 const ASSETS = [
   "./login",
-  "./provider-logos.js?v=20261211-1",
+  "./provider-logos.js?v=20261211-betting-logos-1",
   "./icons/funsub-logo.png",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./images/providers/aedc.png",
-  "./images/providers/bedc.png",
-  "./images/providers/eedc.png",
-  "./images/providers/ekedc.png",
-  "./images/providers/ibedc.png",
-  "./images/providers/ikedc.png",
-  "./images/providers/jedc.png",
-  "./images/providers/kaedco.png",
-  "./images/providers/kedco.png",
-  "./images/providers/phedc.png",
-  "./images/providers/yedc.png"
+  "./images/providers/1xbet.png",
+  "./images/providers/bangbet.png",
+  "./images/providers/bet9ja.png",
+  "./images/providers/betking.png",
+  "./images/providers/betway.png",
+  "./images/providers/cloudbet.png",
+  "./images/providers/merrybet.png",
+  "./images/providers/nairabet.png",
+  "./images/providers/sportybet.png"
 ];
 
 self.addEventListener("install", (event) => {

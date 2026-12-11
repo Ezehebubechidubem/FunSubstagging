@@ -1,7 +1,7 @@
 FUNSUB PROVIDER LOGO FILE NAMES
 ===============================
 
-These are the exact file paths used by the updated December 11 project.
+These are the exact file paths used by the updated December 11 betting-logo patch.
 Keep the directory, spelling, lower-case filename and extension exactly as shown.
 If you replace or upload a logo, overwrite the matching file at this path; do not
 create a differently named duplicate unless you also change provider-logos.js.
@@ -32,35 +32,35 @@ CABLE TV
 - Generic cable TV fallback: images/providers/cable.svg
 
 BETTING
-- 1xBet: images/providers/1xbet.svg
-- BangBet: images/providers/bangbet.svg
-- Bet9ja: images/providers/bet9ja.svg
-- BetKing: images/providers/betking.svg
+- 1xBet: images/providers/1xbet.png
+- BangBet: images/providers/bangbet.png
+- Bet9ja: images/providers/bet9ja.png
+- BetKing: images/providers/betking.png
 - BetLand: images/providers/betland.svg
 - BetLion: images/providers/betlion.svg
-- BetWay: images/providers/betway.svg
-- CloudBet: images/providers/cloudbet.svg
+- BetWay: images/providers/betway.png
+- CloudBet: images/providers/cloudbet.png
 - LiveScoreBet: images/providers/livescorebet.svg
-- MerryBet: images/providers/merrybet.svg
+- MerryBet: images/providers/merrybet.png
 - NaijaBet: images/providers/naijabet.svg
-- NairaBet: images/providers/nairabet.svg
+- NairaBet: images/providers/nairabet.png
 - SupaBet: images/providers/supabet.svg
-- SportyBet: images/providers/sportybet.svg
+- SportyBet: images/providers/sportybet.png
 - Generic betting fallback: images/providers/betting.svg
 
 ELECTRICITY / DISCOS
 - Aba Power / ABA: images/providers/aba.svg
-- Abuja / AEDC: images/providers/aedc.png
-- Benin / BEDC: images/providers/bedc.png
-- Enugu / EEDC: images/providers/eedc.png
-- Eko / EKEDC: images/providers/ekedc.png
-- Ibadan / IBEDC: images/providers/ibedc.png
-- Ikeja / IKEDC: images/providers/ikedc.png
-- Jos / JED: images/providers/jedc.png
-- Kaduna / KAEDCO: images/providers/kaedco.png
-- Kano / KEDCO: images/providers/kedco.png
-- Port Harcourt / PHED: images/providers/phedc.png
-- Yola / YEDC: images/providers/yedc.png
+- Abuja / AEDC: images/providers/aedc.svg
+- Benin / BEDC: images/providers/bedc.svg
+- Enugu / EEDC: images/providers/eedc.svg
+- Eko / EKEDC: images/providers/ekedc.svg
+- Ibadan / IBEDC: images/providers/ibedc.svg
+- Ikeja / IKEDC: images/providers/ikedc.svg
+- Jos / JED: images/providers/jedc.svg
+- Kaduna / KAEDCO: images/providers/kaedco.svg
+- Kano / KEDCO: images/providers/kedco.svg
+- Port Harcourt / PHED: images/providers/phedc.svg
+- Yola / YEDC: images/providers/yedc.svg
 - Generic electricity fallback: images/providers/electricity.svg
 
 GENERIC SERVICE ICONS
@@ -79,18 +79,18 @@ NAME ALIASES RESOLVED BY provider-logos.js
 - Glo, Glo Mobile -> images/glo.png
 - 9mobile, Nine Mobile, Etisalat -> images/9mobile.png
 - Flutterwave, Flutterwave Gateway, Flutterwave V3, Flutterwave V4, Flutterwave V4 Virtual Account, FLW, FLW V4 -> images/providers/flutterwave.svg
-- Ikeja Electric, Ikeja, IKEDC -> images/providers/ikedc.png
-- Eko Electric, Eko, EKEDC -> images/providers/ekedc.png
-- Abuja Electric, Abuja, AEDC -> images/providers/aedc.png
-- Kano Electric, Kano, KEDCO -> images/providers/kedco.png
-- Port Harcourt Electric, PHED, PHEDC -> images/providers/phedc.png
-- Ibadan Electric, IBEDC -> images/providers/ibedc.png
-- Kaduna Electric, KAEDCO -> images/providers/kaedco.png
-- Jos Electric, JED, JEDC -> images/providers/jedc.png
-- Enugu Electric, EEDC -> images/providers/eedc.png
-- Benin Electric, BEDC -> images/providers/bedc.png
+- Ikeja Electric, Ikeja, IKEDC -> images/providers/ikedc.svg
+- Eko Electric, Eko, EKEDC -> images/providers/ekedc.svg
+- Abuja Electric, Abuja, AEDC -> images/providers/aedc.svg
+- Kano Electric, Kano, KEDCO -> images/providers/kedco.svg
+- Port Harcourt Electric, PHED, PHEDC -> images/providers/phedc.svg
+- Ibadan Electric, IBEDC -> images/providers/ibedc.svg
+- Kaduna Electric, KAEDCO -> images/providers/kaedco.svg
+- Jos Electric, JED, JEDC -> images/providers/jedc.svg
+- Enugu Electric, EEDC -> images/providers/eedc.svg
+- Benin Electric, BEDC -> images/providers/bedc.svg
 - Aba Power, ABA -> images/providers/aba.svg
-- Yola Electric, YEDC -> images/providers/yedc.png
+- Yola Electric, YEDC -> images/providers/yedc.svg
 - DStv, DStv Nigeria -> images/providers/dstv.svg
 - GOtv, GOtv Nigeria -> images/providers/gotv.svg
 - StarTimes, StarTimes Nigeria -> images/providers/startimes.svg
