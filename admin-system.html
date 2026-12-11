@@ -3453,7 +3453,9 @@
     let markupSelectedService = "data";
 
     function markupRuleKey(serviceType, walletProvider, productProvider, bandKey) {
-      return [serviceType, walletProvider, productProvider, bandKey].join("::");
+      // Backend getRuleKey stores band keys in lowercase. Match it exactly so
+      // 300001_ABOVE is recognized as an already-configured row, not a new edit.
+      return [serviceType, walletProvider, productProvider, String(bandKey || "flat").trim().toLowerCase()].join("::");
     }
 
     function markupNumber(value) {

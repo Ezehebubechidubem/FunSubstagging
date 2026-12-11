@@ -41,6 +41,41 @@ test("flat services do not create artificial amount bands", () => {
   }
 });
 
+test("every data provider and every data band can be saved, including 300001_ABOVE", () => {
+  for (const walletProvider of ["iacafe", "mysubwallet"]) {
+    for (const productProvider of ["mtn", "glo", "airtel", "9mobile"]) {
+      for (const band of DATA_BANDS) {
+        for (const submittedBandKey of [band.key, band.key.toLowerCase()]) {
+          const saved = validateMarkupRule({
+            serviceType: "data",
+            walletProvider,
+            productProvider,
+            bandKey: submittedBandKey,
+            markupPercent: 10,
+          });
+          assert.equal(saved.bandKey, band.key, `${walletProvider}/${productProvider}/${submittedBandKey}`);
+          assert.equal(
+            saved.ruleKey,
+            getRuleKey("data", walletProvider, productProvider, band.key)
+          );
+        }
+      }
+    }
+  }
+
+  // The UI normalizes its DOM/data key to lowercase to match the DB rule_key.
+  // The backend must still accept it and persist the canonical configured key.
+  const lowercaseTopBand = validateMarkupRule({
+    serviceType: "data",
+    walletProvider: "iacafe",
+    productProvider: "mtn",
+    bandKey: "300001_above",
+    markupPercent: 12.5,
+  });
+  assert.equal(lowercaseTopBand.bandKey, "300001_ABOVE");
+  assert.equal(lowercaseTopBand.ruleKey, "data::iacafe::mtn::300001_above");
+});
+
 test("markup rules are isolated by wallet source", () => {
   assert.notEqual(
     getRuleKey("airtime", "mysubwallet", "mtn", "flat"),

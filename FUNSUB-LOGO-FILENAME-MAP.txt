@@ -13,7 +13,7 @@ MOBILE NETWORKS (existing artwork and display dimensions unchanged)
 
 ONLINE FUNDING
 - Flutterwave full wordmark, cropped from the supplied reference image:
-  images/providers/history/flutterwave.png
+  images/providers/flutterwave.png
 - Flutterwave compatibility fallback:
   images/providers/flutterwave.png
 - OPay: images/opay.png
@@ -22,40 +22,40 @@ ONLINE FUNDING
 - Wallet / referral reward: images/providers/wallet.svg
 
 CABLE TV
-- DStv: images/providers/history/dstv.png
-- GOtv: images/providers/history/gotv.png
-- StarTimes: images/providers/history/startimes.png
-- Showmax: images/providers/history/showmax.png
+- DStv: images/providers/dstv.png
+- GOtv: images/providers/gotv.png
+- StarTimes: images/providers/startimes.png
+- Showmax: images/providers/showmax.png
 - Generic cable category fallback: images/providers/cable.svg
 
 BETTING
-- 1xBet: images/providers/history/1xbet.png
-- BangBet: images/providers/history/bangbet.png
-- Bet9ja: images/providers/history/bet9ja.png
-- BetKing: images/providers/history/betking.png
-- BetWay: images/providers/history/betway.png
-- CloudBet: images/providers/history/cloudbet.png
-- LiveScoreBet: images/providers/history/livescorebet.png
-- MerryBet: images/providers/history/merrybet.png
-- NairaBet: images/providers/history/nairabet.png
-- SportyBet: images/providers/history/sportybet.png
-- M SPORT: images/providers/history/msport.png
+- 1xBet: images/providers/1xbet.png
+- BangBet: images/providers/bangbet.png
+- Bet9ja: images/providers/bet9ja.png
+- BetKing: images/providers/betking.png
+- BetWay: images/providers/betway.png
+- CloudBet: images/providers/cloudbet.png
+- LiveScoreBet: images/providers/livescorebet.png
+- MerryBet: images/providers/merrybet.png
+- NairaBet: images/providers/nairabet.png
+- SportyBet: images/providers/sportybet.png
+- M SPORT: images/providers/msport.png
 - BetLand, BetLion, NaijaBet and SupaBet: neutral category fallback at
   images/providers/betting.svg until authentic provider artwork is supplied.
 
 ELECTRICITY / DISTRIBUTION COMPANIES
 - Aba Power: images/providers/aba.svg
-- AEDC: images/providers/history/aedc.png
-- BEDC: images/providers/history/bedc.png
-- EEDC: images/providers/history/eedc.png
-- EKEDC: images/providers/history/ekedc.png
-- IBEDC: images/providers/history/ibedc.png
-- IKEDC: images/providers/history/ikedc.png
-- JEDC: images/providers/history/jedc.png
-- KAEDCO: images/providers/history/kaedco.png
-- KEDCO: images/providers/history/kedco.png
-- PHED: images/providers/history/phedc.png
-- YEDC: images/providers/history/yedc.png
+- AEDC: images/providers/aedc.png
+- BEDC: images/providers/bedc.png
+- EEDC: images/providers/eedc.png
+- EKEDC: images/providers/ekedc.png
+- IBEDC: images/providers/ibedc.png
+- IKEDC: images/providers/ikedc.png
+- JEDC: images/providers/jedc.png
+- KAEDCO: images/providers/kaedco.png
+- KEDCO: images/providers/kedco.png
+- PHED: images/providers/phedc.png
+- YEDC: images/providers/yedc.png
 
 GENERIC SERVICE FALLBACKS
 - Airtime: images/providers/airtime.svg

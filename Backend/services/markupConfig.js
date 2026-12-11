@@ -472,9 +472,15 @@ function validateMarkupRule(input) {
     throw new Error(`Unsupported ${definition.label} provider: ${productProvider} for ${walletProvider}.`);
   }
 
-  const bandKey = String(input?.bandKey || input?.band_key || "flat").trim().toLowerCase();
-  const band = definition.bands.find((item) => item.key === bandKey);
-  if (!band) throw new Error(`Unsupported price band for ${definition.label}.`);
+  const requestedBandKey = String(input?.bandKey || input?.band_key || "flat").trim();
+  // Keys such as 300001_ABOVE are intentionally uppercase in the existing
+  // data-band configuration. Normalize for comparison, but preserve the
+  // canonical configured key for database lookups and stored band_key values.
+  const band = definition.bands.find(
+    (item) => String(item.key).trim().toLowerCase() === requestedBandKey.toLowerCase()
+  );
+  if (!band) throw new Error(`Unsupported price band for ${definition.label}: ${requestedBandKey || "(empty)"}.`);
+  const bandKey = band.key;
 
   const markupPercent = Number(input?.markupPercent ?? input?.markup_percent);
   if (!Number.isFinite(markupPercent) || markupPercent < 0 || markupPercent > 100) {

@@ -142,10 +142,10 @@
   .platform-card > img,
   .platform-card > .bet-provider-fallback {
     display: block;
-    flex: 0 0 44px;
-    width: 44px;
+    flex: 0 0 58px;
+    width: 58px;
     min-width: 44px;
-    max-width: 44px;
+    max-width: 58px;
     height: 44px;
     max-height: 44px;
     margin: 0 auto 2px;
@@ -269,7 +269,8 @@
     "betlion": "images/providers/betlion.svg",
     "betway": "images/providers/betway.png",
     "cloudbet": "images/providers/cloudbet.png",
-    "livescorebet": "images/providers/livescorebet.svg",
+    "livescorebet": "images/providers/livescorebet.png?v=20261211-direct-provider-assets-3",
+    "msport": "images/providers/msport.png?v=20261211-direct-provider-assets-3",
     "merrybet": "images/providers/merrybet.png",
     "naijabet": "images/providers/naijabet.svg",
     "nairabet": "images/providers/nairabet.png",
@@ -311,19 +312,18 @@
   }
 
   function getBettingLogoPath(name, id) {
-    const key = normalizeBettingKey(name || id);
-    if (BETTING_LOGO_FILES[key]) return BETTING_LOGO_FILES[key];
-
-    // MySubWallet may label the biller "Football.com" or append a country
-    // suffix. Keep it on the same local SVG path as every other provider.
-    if (key.startsWith("football")) return "images/providers/footballdotcom.svg";
-
-    const known = Object.keys(BETTING_LOGO_FILES).find(brand => key.startsWith(brand));
-    if (known) return BETTING_LOGO_FILES[known];
-
-    // Prepare a predictable local SVG filename for additional billers whose
-    // logos will be uploaded during the final logo pass.
-    return `images/providers/${key || "betting"}.svg`;
+    const candidates = [name, id].map(normalizeBettingKey).filter(Boolean);
+    for (const key of candidates) {
+      if (BETTING_LOGO_FILES[key]) return BETTING_LOGO_FILES[key];
+      if (key.startsWith("football")) return "images/providers/footballdotcom.svg";
+      const known = Object.keys(BETTING_LOGO_FILES)
+        .sort((a, b) => b.length - a.length)
+        .find((brand) => key.startsWith(brand));
+      if (known) return BETTING_LOGO_FILES[known];
+    }
+    // Unknown billers get a real neutral category icon instead of a broken
+    // request to a provider SVG file that may not exist.
+    return "images/providers/betting.svg";
   }
 
   function normalizeBettingOption(option) {

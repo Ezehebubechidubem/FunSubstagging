@@ -610,7 +610,7 @@
 
 .provider-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .provider-grid .provider-card{min-width:0;min-height:92px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
-.provider-grid .provider-card img{width:46px;height:42px;object-fit:contain;margin:0}
+.provider-grid .provider-card img{width:68px;height:44px;max-width:100%;object-fit:contain;margin:0;background:#fff;border-radius:6px}
 .provider-grid .provider-name{display:block;color:var(--text);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
 .package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .package-card{min-width:0;min-height:112px;padding:14px 8px;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
@@ -620,7 +620,7 @@
 .package-card:hover,.package-card:focus-visible,.package-card.active{border-color:var(--gold)!important;background:var(--gold-soft)!important;box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
 .package-card:active{transform:scale(.985)}
 .package-empty{grid-column:1/-1;padding:16px 12px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
-@media(max-width:380px){.provider-grid{gap:6px}.provider-grid .provider-card{min-height:82px;padding:8px 2px}.provider-grid .provider-card img{width:38px;height:36px}.provider-grid .provider-name{font-size:11px}.package-card{min-height:104px}.package-card strong{font-size:14px}}
+@media(max-width:380px){.provider-grid{gap:6px}.provider-grid .provider-card{min-height:82px;padding:8px 2px}.provider-grid .provider-card img{width:52px;height:40px}.provider-grid .provider-name{font-size:11px}.package-card{min-height:104px}.package-card strong{font-size:14px}}
 
 </style>
 <style id="funsub-cable-provider-grid-balance">
@@ -651,10 +651,10 @@
 
   .provider-grid .provider-card img,
   .provider-grid .provider-card .provider-fallback-mark {
-    flex: 0 0 44px;
-    width: 44px;
-    min-width: 44px;
-    max-width: 44px;
+    flex: 0 0 64px;
+    width: 64px;
+    min-width: 0;
+    max-width: 100%;
     height: 44px;
     max-height: 44px;
     object-fit: contain;
@@ -680,10 +680,10 @@
     .provider-grid .provider-card { min-height: 82px; padding: 8px 3px; }
     .provider-grid .provider-card img,
     .provider-grid .provider-card .provider-fallback-mark {
-      flex-basis: 40px;
-      width: 40px;
-      min-width: 40px;
-      max-width: 40px;
+      flex-basis: 56px;
+      width: 56px;
+      min-width: 0;
+      max-width: 100%;
       height: 40px;
       max-height: 40px;
     }
@@ -704,22 +704,22 @@
 
       <div class="provider-grid" id="providerGrid">
         <div class="provider-card active" data-provider="dstv" data-label="DStv">
-          <img src="images/providers/dstv.svg" alt="DStv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));"><span class="provider-name">DStv</span>
+          <img src="images/providers/dstv.png?v=20261211-direct-provider-assets-3" alt="DStv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'DStv'}));"><span class="provider-name">DStv</span>
 
         </div>
 
         <div class="provider-card" data-provider="gotv" data-label="GOtv">
-          <img src="images/providers/gotv.svg" alt="GOtv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));"><span class="provider-name">GOtv</span>
+          <img src="images/providers/gotv.png?v=20261211-direct-provider-assets-3" alt="GOtv logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'GOtv'}));"><span class="provider-name">GOtv</span>
 
         </div>
 
         <div class="provider-card" data-provider="startimes" data-label="Startimes">
-          <img src="images/providers/startimes.svg" alt="StarTimes logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));"><span class="provider-name">StarTimes</span>
+          <img src="images/providers/startimes.png?v=20261211-direct-provider-assets-3" alt="StarTimes logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'StarTimes'}));"><span class="provider-name">StarTimes</span>
 
         </div>
 
         <div class="provider-card" data-provider="showmax" data-label="Showmax">
-          <img src="images/providers/showmax.svg" alt="Showmax logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));"><span class="provider-name">Showmax</span>
+          <img src="images/providers/showmax.png?v=20261211-direct-provider-assets-3" alt="Showmax logo" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'provider-fallback-mark',textContent:'Showmax'}));"><span class="provider-name">Showmax</span>
 
         </div>
       </div>
@@ -830,7 +830,7 @@
 
   <script src="theme.js" defer></script>
 <script src="user-session.js"></script>
-  <script src="provider-logos.js?v=20261211-transaction-logos-4"></script>
+  <script src="provider-logos.js?v=20261211-direct-provider-assets-3"></script>
 <script>
   const OPTIONS_URL = (window.FUNSUB_API_BASE + '/api/services/cable/options');
   const BUY_URL = (window.FUNSUB_API_BASE + '/api/services/cable');
