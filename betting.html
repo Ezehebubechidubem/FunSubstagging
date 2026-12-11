@@ -36,8 +36,8 @@
  .verify-btn:disabled{ opacity:.7; cursor:not-allowed; }
  .user-info{ background:var(--gold-soft); border:1px solid var(--gold-border); padding:12px; border-radius:12px; margin-top:12px; display:none; color:var(--gold); font-weight:700; }
 
-  /* 2 COLUMNS + SHOW 4 INITIALLY */
- .platform-grid{ display:flex; flex-wrap:nowrap; gap:10px; margin-top:10px; overflow-x:auto; overflow-y:hidden; padding:2px 1px 9px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  /* All betting providers stay in a horizontal swipe row; Show More expands the full grid. */
+ .platform-grid{ display:flex; flex-wrap:nowrap; width:100%; min-width:0; max-width:100%; gap:10px; margin-top:10px; overflow-x:auto; overflow-y:hidden; padding:2px 1px 9px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:thin; }
  .platform-grid .platform-card{ flex:0 0 78px; min-width:78px; min-height:88px; padding:10px 7px; scroll-snap-align:start; }
  .platform-grid.expanded{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; padding:2px 0 0; }
  .platform-grid.expanded .platform-card{ min-width:0; width:100%; }
@@ -46,7 +46,6 @@
  .platform-card img{ width:46px; height:46px; object-fit:contain; margin-bottom:6px; }
  .platform-card span{ font-size:13px; font-weight:700; }
  .platform-card.active{ border-color:var(--gold); background:var(--gold-soft); }
- .platform-card.hidden{ display:none; }
 
  .show-more-btn{ width:100%; height:45px; border:1px dashed var(--border); border-radius:12px; margin-top:15px; background:transparent; color:var(--muted); font-weight:700; cursor:pointer; }
  .buy-btn{ width:100%; height:55px; border:none; border-radius:15px; margin-top:25px; background:var(--gold); color:white; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 10px 20px rgba(212,175,55,.18); }
@@ -114,10 +113,10 @@
 
   .platform-grid .platform-card {
     box-sizing: border-box;
-    flex: 0 0 96px;
-    width: 96px;
-    min-width: 0;
-    max-width: 112px;
+    flex: 0 0 82px;
+    width: 82px;
+    min-width: 82px;
+    max-width: 82px;
     min-height: 108px;
     padding: 10px 6px;
     gap: 6px;
@@ -188,7 +187,7 @@
 
   @media (max-width: 380px) {
     .platform-grid { gap: 8px; }
-    .platform-grid .platform-card { flex-basis: 88px; width: 88px; min-height: 100px; padding: 8px 4px; }
+    .platform-grid .platform-card { flex-basis: 76px; width: 76px; min-width: 76px; max-width: 76px; min-height: 94px; padding: 8px 4px; }
     .platform-grid.expanded { gap: 7px; }
     .platform-grid.expanded .platform-card { min-height: 98px; }
     .platform-card > .platform-name { font-size: 10.5px; }
@@ -364,7 +363,6 @@
     BETTING_PLATFORMS.forEach((platform, index) => {
       const card = document.createElement("div");
       card.className = "platform-card";
-      if (index >= 4 && !showAll) card.classList.add("hidden");
 
       const initials = platform.name.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase() || "BET";
       const logoImage = document.createElement("img");
@@ -404,7 +402,7 @@
     if (!currentPlatform || !BETTING_PLATFORMS.some(item => item.service_id === currentPlatform.service_id)) {
       currentPlatform = BETTING_PLATFORMS[0];
     }
-    const firstVisibleCard = grid.querySelector(`.platform-card${showAll ? "" : ":not(.hidden)"}`);
+    const firstVisibleCard = grid.querySelector(".platform-card");
     if (firstVisibleCard && !grid.querySelector(".platform-card.active")) firstVisibleCard.classList.add("active");
     showMoreBtn.style.display = BETTING_PLATFORMS.length > 4 ? "block" : "none";
     showMoreBtn.innerText = showAll ? "Show Less" : "Show More";

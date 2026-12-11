@@ -46,17 +46,17 @@
     sportybet: "images/providers/sportybet.svg",
 
     aba: "images/providers/aba.svg",
-    aedc: "images/providers/aedc.svg",
-    bedc: "images/providers/bedc.svg",
-    eedc: "images/providers/eedc.svg",
-    ekedc: "images/providers/ekedc.svg",
-    ibedc: "images/providers/ibedc.svg",
-    ikedc: "images/providers/ikedc.svg",
-    jedc: "images/providers/jedc.svg",
-    kaedco: "images/providers/kaedco.svg",
-    kedco: "images/providers/kedco.svg",
-    phedc: "images/providers/phedc.svg",
-    yedc: "images/providers/yedc.svg"
+    aedc: "images/providers/aedc.png",
+    bedc: "images/providers/bedc.png",
+    eedc: "images/providers/eedc.png",
+    ekedc: "images/providers/ekedc.png",
+    ibedc: "images/providers/ibedc.png",
+    ikedc: "images/providers/ikedc.png",
+    jedc: "images/providers/jedc.png",
+    kaedco: "images/providers/kaedco.png",
+    kedco: "images/providers/kedco.png",
+    phedc: "images/providers/phedc.png",
+    yedc: "images/providers/yedc.png"
   });
 
   const LABELS = Object.freeze({
@@ -113,6 +113,7 @@
     kanoelectric: "kedco",
     kanoelectricity: "kedco",
     phed: "phedc",
+    phedisco: "phedc",
     ph: "phedc",
     portharcourt: "phedc",
     portharcourtelectric: "phedc",
@@ -127,6 +128,7 @@
     ibadanelectric: "ibedc",
     ibadanelectricity: "ibedc",
     kaduna: "kaedco",
+    kadunadistribution: "kaedco",
     kadunaelectric: "kaedco",
     kadunaelectricity: "kaedco",
     jos: "jedc",

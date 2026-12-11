@@ -153,6 +153,9 @@
       height:46px;
       object-fit:contain;
       margin:0 auto 8px;
+      padding:2px;
+      background:#ffffff;
+      border-radius:7px;
     }
 
     .provider-card span{
@@ -373,6 +376,9 @@
       gap:8px;
       justify-content:flex-end;
     }
+
+    .receipt-provider{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;text-align:right;}
+    .receipt-provider-logo{width:54px;height:27px;flex:0 0 54px;object-fit:contain;padding:2px;background:#fff;border:1px solid var(--border);border-radius:6px;}
 
     #receiptNetworkLogo{
       width:22px;
@@ -716,61 +722,61 @@
 
       <div class="provider-grid" id="providerGrid">
         <div class="provider-card active" data-provider="ikeja-electric" data-label="Ikeja Electric">
-          <img class="provider-logo" src="images/providers/ikedc.svg" alt="Ikeja Electric">
+          <img class="provider-logo" src="images/providers/ikedc.png" alt="Ikeja Electric">
           <span>IKEDC</span>
           <small>Lagos Ikeja axis</small>
         </div>
 
         <div class="provider-card" data-provider="eko-electric" data-label="Eko Electric">
-          <img class="provider-logo" src="images/providers/ekedc.svg" alt="Eko Electric">
+          <img class="provider-logo" src="images/providers/ekedc.png" alt="Eko Electric">
           <span>EKEDC</span>
           <small>Lagos Eko axis</small>
         </div>
 
         <div class="provider-card" data-provider="abuja-electric" data-label="Abuja Electric">
-          <img class="provider-logo" src="images/providers/aedc.svg" alt="Abuja Electric">
+          <img class="provider-logo" src="images/providers/aedc.png" alt="Abuja Electric">
           <span>AEDC</span>
           <small>Abuja, Niger, Kogi</small>
         </div>
 
         <div class="provider-card" data-provider="kano-electric" data-label="Kano Electric">
-          <img class="provider-logo" src="images/providers/kedco.svg" alt="Kano Electric">
+          <img class="provider-logo" src="images/providers/kedco.png" alt="Kano Electric">
           <span>KEDCO</span>
           <small>Kano, Jigawa, Katsina</small>
         </div>
 
         <div class="provider-card" data-provider="portharcourt-electric" data-label="Port Harcourt Electric">
-          <img class="provider-logo" src="images/providers/phedc.svg" alt="Port Harcourt Electric">
+          <img class="provider-logo" src="images/providers/phedc.png" alt="Port Harcourt Electric">
           <span>PHED</span>
           <small>Rivers, Bayelsa, Cross River</small>
         </div>
 
         <div class="provider-card" data-provider="ibadan-electric" data-label="Ibadan Electric">
-          <img class="provider-logo" src="images/providers/ibedc.svg" alt="Ibadan Electric">
+          <img class="provider-logo" src="images/providers/ibedc.png" alt="Ibadan Electric">
           <span>IBEDC</span>
           <small>Oyo, Ogun, Osun</small>
         </div>
 
         <div class="provider-card" data-provider="kaduna-electric" data-label="Kaduna Electric">
-          <img class="provider-logo" src="images/providers/kaedco.svg" alt="Kaduna Electric">
+          <img class="provider-logo" src="images/providers/kaedco.png" alt="Kaduna Electric">
           <span>KAEDCO</span>
           <small>Kaduna, Sokoto, Kebbi</small>
         </div>
 
         <div class="provider-card" data-provider="jos-electric" data-label="Jos Electric">
-          <img class="provider-logo" src="images/providers/jedc.svg" alt="Jos Electric">
+          <img class="provider-logo" src="images/providers/jedc.png" alt="Jos Electric">
           <span>JED</span>
           <small>Plateau, Bauchi, Benue</small>
         </div>
 
         <div class="provider-card" data-provider="enugu-electric" data-label="Enugu Electric">
-          <img class="provider-logo" src="images/providers/eedc.svg" alt="Enugu Electric">
+          <img class="provider-logo" src="images/providers/eedc.png" alt="Enugu Electric">
           <span>EEDC</span>
           <small>Enugu, Anambra, Imo</small>
         </div>
 
         <div class="provider-card" data-provider="benin-electric" data-label="Benin Electric">
-          <img class="provider-logo" src="images/providers/bedc.svg" alt="Benin Electric">
+          <img class="provider-logo" src="images/providers/bedc.png" alt="Benin Electric">
           <span>BEDC</span>
           <small>Edo, Delta, Ondo</small>
         </div>
@@ -782,7 +788,7 @@
         </div>
 
         <div class="provider-card" data-provider="yola-electric" data-label="Yola Electric">
-          <img class="provider-logo" src="images/providers/yedc.svg" alt="Yola Electric">
+          <img class="provider-logo" src="images/providers/yedc.png" alt="Yola Electric">
           <span>YEDC</span>
           <small>Adamawa, Taraba, Borno</small>
         </div>
@@ -830,7 +836,7 @@
       <p id="transactionMessage">Please wait...</p>
 
       <div id="receiptSection" style="display:none; margin-top:18px;">
-        <div class="receipt-row"><span>DisCo</span><span id="receiptProvider"></span></div>
+        <div class="receipt-row"><span>DisCo</span><span id="receiptProvider" class="receipt-provider"></span></div>
         <div class="receipt-row"><span>Meter Number</span><span id="receiptCustomerId"></span></div>
         <div class="receipt-row"><span>Customer Name</span><span id="receiptCustomerName"></span></div>
         <div class="receipt-row"><span>Meter Type</span><span id="receiptMeterType"></span></div>
@@ -1097,7 +1103,18 @@
       reference,
       status
     }) {
-      receiptProvider.innerText = provider || "";
+      receiptProvider.replaceChildren();
+      const selectedLogo = providerGrid.querySelector(".provider-card.active .provider-logo");
+      if (selectedLogo) {
+        const logo = document.createElement("img");
+        logo.className = "receipt-provider-logo";
+        logo.src = selectedLogo.getAttribute("src");
+        logo.alt = `${provider || "Electricity provider"} logo`;
+        receiptProvider.appendChild(logo);
+      }
+      const providerText = document.createElement("span");
+      providerText.textContent = provider || "";
+      receiptProvider.appendChild(providerText);
       receiptCustomerId.innerText = customerIdValue || "";
       receiptCustomerName.innerText = customerName || "";
       receiptMeterType.innerText = meterType || "";

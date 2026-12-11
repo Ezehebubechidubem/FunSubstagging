@@ -497,7 +497,7 @@
     font-weight:600;
   }
 
-  
+
 /* ================================
    PROMO SLIDER
 ================================ */
@@ -638,7 +638,7 @@
     font-weight:800;
   }
 
-  
+
   .promo-title{
     font-size:20px;
     font-weight:900;
@@ -654,9 +654,9 @@
     max-width:220px;
   }
 
-  
 
-  
+
+
   .recent{
     margin-top:18px;
     background:var(--card);
@@ -1282,7 +1282,7 @@
 </script>
 <script src="theme.js" defer></script>
  <script src="user-session.js"></script>
-  <script src="provider-logos.js?v=20261207-1"></script>
+  <script src="provider-logos.js?v=20261211-1"></script>
     <script>
   const API_ROOT = (window.FUNSUB_API_BASE);
 
@@ -1559,7 +1559,7 @@ function showPromo(
       ? `
         <img
           src="${escapeHtml(promo.image_url)}"
-          alt="${escapeHtml(promo.title || "Promotion")}" 
+          alt="${escapeHtml(promo.title || "Promotion")}"
           class="promo-image"
           loading="lazy"
           draggable="false"
@@ -2059,7 +2059,7 @@ if (
     else if (category.includes("airtime") || category === "topup" || category === "top_up") title = [networkName, "Airtime"].filter(Boolean).join(" ") || "Airtime";
     else if (category.includes("bet")) title = "Betting Fund";
     else if (category.includes("cable")) title = [meta.providerLabel || meta.cable_provider || meta.service_id || "Cable", "TV"].join(" ");
-    else if (category.includes("electric")) title = [meta.providerLabel || meta.disco || meta.service_id || "Electricity", "Bill"].join(" ");
+    else if (category.includes("electric")) { const discoLabel = dashboardProviderInfo(tx).label || "Electricity"; title = `${discoLabel} ${/electric/i.test(discoLabel) ? "Bill" : "Electricity Bill"}`; }
     else if (category.includes("referral") || String(tx?.type || "").toLowerCase().includes("referral_reward")) title = "Referral Reward";
     else if (category.includes("wallet") || category.includes("fund")) title = "Wallet Funding";
     else if (category.includes("pin")) title = "Recharge PIN";

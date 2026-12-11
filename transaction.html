@@ -540,14 +540,14 @@
     }
 
     .provider-mini img{
-      width:24px;
-      height:24px;
+      width:38px;
+      height:26px;
       object-fit:contain;
-      border-radius:7px;
+      border-radius:6px;
       border:1px solid rgba(0,0,0,.05);
       background:#fff;
-      flex:0 0 24px;
-      padding:1px;
+      flex:0 0 38px;
+      padding:2px;
     }
 
     .provider-mini span{
@@ -720,7 +720,7 @@
       .detail-card{padding:7px 8px}
       .detail-row{padding:7px 0;font-size:11px;gap:8px}
       .detail-label{min-width:78px}
-      .provider-mini span{max-width:96px}
+      .provider-mini span{max-width:86px}
       .button-grid{gap:8px;margin-top:8px}
       .receipt-btn{height:41px;font-size:12px}
       .receipt-footer{padding-top:9px;font-size:10px}
@@ -882,7 +882,7 @@
   <div class="toast" id="toast">Copied</div>
 <script src="user-session.js"></script>
   <script src="theme.js" defer></script>
-  <script src="provider-logos.js?v=20261207-1"></script>
+  <script src="provider-logos.js?v=20261211-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
@@ -1147,7 +1147,7 @@
     if (category.includes('data')) return [actor.label, 'Data', dataSize].filter(Boolean).join(' ');
     if (category.includes('cable')) return `${actor.label} Cable TV`;
     if (category.includes('bet')) return 'Betting Fund';
-    if (category.includes('electric')) return `${actor.label} Electricity`;
+    if (category.includes('electric')) return `${actor.label} ${/electric/i.test(actor.label) ? 'Bill' : 'Electricity'}`;
     if (category.includes('wallet') || category.includes('fund')) return 'Wallet Funding';
     if (category.includes('recharge_pin')) return `${actor.label} Recharge PIN`;
     if (category.includes('data_pin')) return `${actor.label} Data PIN`;
