@@ -12,7 +12,7 @@
     "9mobile": "images/9mobile.png",
     opay: "images/opay.png",
     palmpay: "images/palmpay.png",
-    flutterwave: "images/providers/flutterwave.png",
+    flutterwave: "images/providers/history/flutterwave.png",
     manualfunding: "images/providers/manual.svg",
     banktransfer: "images/providers/manual.svg",
     wallet: "images/providers/wallet.svg",
@@ -25,38 +25,42 @@
     rechargepin: "images/providers/manual.svg",
     transaction: "images/providers/transaction.svg",
 
-    dstv: "images/providers/dstv.svg",
-    gotv: "images/providers/gotv.svg",
-    startimes: "images/providers/startimes.svg",
-    showmax: "images/providers/showmax.svg",
+    dstv: "images/providers/history/dstv.png",
+    gotv: "images/providers/history/gotv.png",
+    startimes: "images/providers/history/startimes.png",
+    showmax: "images/providers/history/showmax.png",
 
-    "1xbet": "images/providers/1xbet.png",
-    bangbet: "images/providers/bangbet.png",
-    bet9ja: "images/providers/bet9ja.png",
-    betking: "images/providers/betking.png",
-    betland: "images/providers/betland.svg",
-    betlion: "images/providers/betlion.svg",
-    betway: "images/providers/betway.png",
-    cloudbet: "images/providers/cloudbet.png",
-    livescorebet: "images/providers/livescorebet.svg",
-    merrybet: "images/providers/merrybet.png",
-    naijabet: "images/providers/naijabet.svg",
-    nairabet: "images/providers/nairabet.png",
-    supabet: "images/providers/supabet.svg",
-    sportybet: "images/providers/sportybet.png",
+    "1xbet": "images/providers/history/1xbet.png",
+    bangbet: "images/providers/history/bangbet.png",
+    bet9ja: "images/providers/history/bet9ja.png",
+    betking: "images/providers/history/betking.png",
+    // These provider names are recognized, but the original repository did not
+    // contain authentic artwork for them. Use the neutral betting category mark
+    // instead of showing a fabricated provider logo.
+    betland: "images/providers/betting.svg",
+    betlion: "images/providers/betting.svg",
+    betway: "images/providers/history/betway.png",
+    cloudbet: "images/providers/history/cloudbet.png",
+    livescorebet: "images/providers/history/livescorebet.png",
+    merrybet: "images/providers/history/merrybet.png",
+    naijabet: "images/providers/betting.svg",
+    nairabet: "images/providers/history/nairabet.png",
+    supabet: "images/providers/betting.svg",
+    sportybet: "images/providers/history/sportybet.png",
+    msport: "images/providers/history/msport.png",
 
     aba: "images/providers/aba.svg",
-    aedc: "images/providers/aedc.svg",
-    bedc: "images/providers/bedc.svg",
-    eedc: "images/providers/eedc.svg",
-    ekedc: "images/providers/ekedc.svg",
-    ibedc: "images/providers/ibedc.svg",
-    ikedc: "images/providers/ikedc.svg",
-    jedc: "images/providers/jedc.svg",
-    kaedco: "images/providers/kaedco.svg",
-    kedco: "images/providers/kedco.svg",
-    phedc: "images/providers/phedc.svg",
-    yedc: "images/providers/yedc.svg"
+    aedc: "images/providers/history/aedc.png",
+    bedc: "images/providers/history/bedc.png",
+    eedc: "images/providers/history/eedc.png",
+    ekedc: "images/providers/history/ekedc.png",
+    ibedc: "images/providers/history/ibedc.png",
+    ikedc: "images/providers/history/ikedc.png",
+    jedc: "images/providers/history/jedc.png",
+    kaedco: "images/providers/history/kaedco.png",
+    kedco: "images/providers/history/kedco.png",
+    phedc: "images/providers/history/phedc.png",
+    yedc: "images/providers/history/yedc.png"
   });
 
   const LABELS = Object.freeze({
@@ -70,7 +74,7 @@
     "1xbet": "1xBet", bangbet: "BangBet", bet9ja: "Bet9ja", betking: "BetKing",
     betland: "BetLand", betlion: "BetLion", betway: "BetWay", cloudbet: "CloudBet",
     livescorebet: "LiveScoreBet", merrybet: "MerryBet", naijabet: "NaijaBet",
-    nairabet: "NairaBet", supabet: "SupaBet", sportybet: "SportyBet",
+    nairabet: "NairaBet", supabet: "SupaBet", sportybet: "SportyBet", msport: "M SPORT",
     aba: "Aba Power", aedc: "AEDC", bedc: "BEDC", eedc: "EEDC", ekedc: "EKEDC",
     ibedc: "IBEDC", ikedc: "Ikeja Electric", jedc: "JED", kaedco: "KAEDCO",
     kedco: "KEDCO", phedc: "PHED", yedc: "YEDC"
@@ -96,6 +100,9 @@
     walletfunding: "flutterwave",
     walletfund: "flutterwave",
     walletdeposit: "flutterwave",
+    msport: "msport",
+    mobilesport: "msport",
+    msports: "msport",
     virtualaccount: "flutterwave",
     dstvng: "dstv",
     gotvng: "gotv",
@@ -140,22 +147,51 @@
     "aba-electric": "aba"
   });
 
+  const BETTING_BRANDS = Object.freeze([
+    "livescorebet", "sportybet", "merrybet", "cloudbet", "nairabet",
+    "naijabet", "betking", "betland", "betlion", "bet9ja", "bangbet",
+    "betway", "supabet", "msport", "1xbet"
+  ]);
+
+  const ELECTRICITY_BRANDS = Object.freeze([
+    "ikedc", "ekedc", "aedc", "bedc", "eedc", "ibedc", "jedc",
+    "kaedco", "kedco", "phedc", "yedc", "aba"
+  ]);
+
   function normalize(value) {
     const key = String(value == null ? "" : value)
       .normalize("NFKD")
       .toLowerCase()
       .replace(/&/g, "and")
       .replace(/[^a-z0-9]/g, "");
+
+    if (!key) return "";
     if (ALIASES[key]) return ALIASES[key];
+
     if (key.includes("flutterwave") || key === "flwva" || key.startsWith("flw")) return "flutterwave";
-    if (key.startsWith("mtn")) return "mtn";
-    if (key.startsWith("airtel")) return "airtel";
-    if (key.startsWith("glo")) return "glo";
-    if (key.includes("9mobile") || key.includes("ninemobile") || key.includes("etisalat")) return "9mobile";
+    if (key.includes("ninemobile") || key.includes("9mobile") || key.includes("etisalat")) return "9mobile";
+    if (key.includes("airtel")) return "airtel";
+    if (key.includes("mtn")) return "mtn";
+    if (key.includes("glo")) return "glo";
+
+    if (key.includes("dstv")) return "dstv";
+    if (key.includes("gotv")) return "gotv";
+    if (key.includes("startimes")) return "startimes";
+    if (key.includes("showmax")) return "showmax";
+
+    if (key.startsWith("opay")) return "opay";
+    if (key.startsWith("palmpay")) return "palmpay";
+
+    const bettingBrand = BETTING_BRANDS.find((brand) => key.includes(brand));
+    if (bettingBrand) return bettingBrand;
+
+    const electricityBrand = ELECTRICITY_BRANDS.find((brand) => key.includes(brand));
+    if (electricityBrand) return electricityBrand;
+
     if (key.includes("ikeja")) return "ikedc";
     if (key.includes("eko")) return "ekedc";
     if (key.includes("abuja")) return "aedc";
-    if (key.includes("portharcourt")) return "phedc";
+    if (key.includes("portharcourt") || key === "ph") return "phedc";
     if (key.includes("enugu")) return "eedc";
     if (key.includes("benin")) return "bedc";
     if (key.includes("ibadan")) return "ibedc";
@@ -164,18 +200,7 @@
     if (key.includes("jos")) return "jedc";
     if (key.includes("yola")) return "yedc";
     if (key.includes("aba")) return "aba";
-    if (key.includes("dstv")) return "dstv";
-    if (key.includes("gotv")) return "gotv";
-    if (key.includes("startimes")) return "startimes";
-    if (key.includes("showmax")) return "showmax";
-    if (key.startsWith("opay")) return "opay";
-    if (key.startsWith("palmpay")) return "palmpay";
-    const bettingBrands = [
-      "1xbet", "bangbet", "bet9ja", "betking", "betland", "betlion", "betway",
-      "cloudbet", "livescorebet", "merrybet", "naijabet", "nairabet", "supabet", "sportybet"
-    ];
-    const bettingBrand = bettingBrands.find(brand => key === brand || key.startsWith(brand));
-    if (bettingBrand) return bettingBrand;
+
     return key;
   }
 
@@ -206,73 +231,100 @@
     return path.split(".").reduce((current, key) => current && current[key], obj) || "";
   }
 
+  function textValues(values) {
+    return values.flat(Infinity).filter((value) => value !== undefined && value !== null && value !== "");
+  }
+
+  function isNetworkTransaction(tx) {
+    const meta = parseMeta(tx && tx.meta);
+    const text = [
+      tx && tx.category, tx && tx.type, tx && tx.description,
+      meta.serviceType, meta.service_type, meta.category, meta.serviceName
+    ].filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return /airtime|data|rechargepin|datapin/.test(text);
+  }
+
   function forTransaction(tx) {
     const meta = parseMeta(tx && tx.meta);
-    const categoryRaw = tx && (tx.category || meta.serviceType || meta.category) || "";
-    const typeRaw = tx && tx.type || "";
-    const category = normalize(categoryRaw);
-    const type = normalize(typeRaw);
-    const combined = category + " " + type;
+    const selectedPlan = meta.selectedPlan && typeof meta.selectedPlan === "object" ? meta.selectedPlan : {};
+    const selectedPlanMeta = selectedPlan.meta && typeof selectedPlan.meta === "object" ? selectedPlan.meta : {};
+    const providerResponse = meta.providerResponse && typeof meta.providerResponse === "object" ? meta.providerResponse : {};
+    const providerData = providerResponse.data && typeof providerResponse.data === "object" ? providerResponse.data : {};
 
-    if (combined.includes("referralreward") || category === "referral") {
+    const categoryRaw = tx && (tx.category || meta.serviceType || meta.service_type || meta.category) || "";
+    const typeRaw = tx && tx.type || "";
+    const description = tx && tx.description || "";
+    const combinedRaw = [categoryRaw, typeRaw, description, meta.serviceName, meta.service_name].filter(Boolean).join(" ");
+    // Keep service/category detection separate from provider-name normalization.
+    // normalize("Airtime purchase MTN") correctly resolves MTN as a provider,
+    // but must not erase the Airtime service context.
+    const contextKey = combinedRaw.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const combined = normalize(combinedRaw);
+
+    if (contextKey.includes("referralreward") || normalize(categoryRaw) === "referral") {
       return resolve("referral");
     }
 
-    const networkMode = /airtime|data|rechargepin|datapin/.test(combined);
-    const walletOutflow = /withdraw|cashout|payout|wallettransfer/.test(combined);
+    const networkMode = /airtime|data|rechargepin|datapin/.test(contextKey);
+    const walletOutflow = /withdraw|cashout|payout|wallettransfer/.test(contextKey);
     const walletFunding = !walletOutflow && (
-      /wallet|deposit|virtualaccount/.test(combined) || (/funding/.test(combined) && !/bet/.test(combined))
+      /wallet|deposit|virtualaccount/.test(contextKey) || (/funding/.test(contextKey) && !/bet/.test(contextKey))
     );
 
-    const candidates = networkMode
-      ? [
-          meta.network, meta.networkName, meta.network_name, meta.networkProvider, meta.network_provider,
-          nested(meta, "selectedPlan.meta.network"), nested(meta, "selectedPlan.meta.service_id"),
-          nested(meta, "providerResponse.data.network"), nested(meta, "providerResponse.data.service_name"),
-          meta.service_id, meta.serviceId, meta.providerLabel, meta.provider_name, meta.providerName
-        ]
-      : walletFunding
-        ? [meta.gateway, meta.gatewayName, meta.gateway_name, meta.payment_gateway, meta.paymentGateway,
-           meta.payment_gateway_name, meta.payment_provider, meta.provider, meta.providerName,
-           meta.payment_method, meta.paymentMethod, tx && tx.provider, meta.providerLabel]
-        : [meta.providerLabel, meta.providerName, meta.provider_name, meta.disco, meta.discoName,
-           meta.disco_name, meta.cable_provider, meta.cableProvider, meta.betting_provider,
-           meta.bettingProvider, meta.service_id, meta.serviceId, meta.provider, tx && tx.provider,
-           nested(meta, "selectedPlan.meta.service_id")];
+    const networkCandidates = [
+      meta.network, meta.networkName, meta.network_name, meta.networkProvider, meta.network_provider,
+      meta.service_id, meta.serviceId, meta.network_id, meta.networkId,
+      selectedPlan.network, selectedPlan.service_id, selectedPlanMeta.network, selectedPlanMeta.service_id,
+      providerData.network, providerData.service_name, providerData.service_id,
+      meta.providerLabel, meta.provider_label, meta.provider_name, meta.providerName,
+      description
+    ];
 
-    let found = null;
-    for (const candidate of candidates) {
-      if (!candidate) continue;
+    const fundingCandidates = [
+      meta.gateway, meta.gatewayName, meta.gateway_name, meta.payment_gateway, meta.paymentGateway,
+      meta.payment_gateway_name, meta.payment_provider, meta.provider, meta.providerName,
+      tx && tx.provider, meta.providerLabel, description
+    ];
+
+    const serviceCandidates = [
+      meta.providerLabel, meta.provider_label, meta.providerName, meta.provider_name,
+      meta.disco, meta.discoName, meta.disco_name, meta.cable_provider, meta.cableProvider,
+      meta.betting_provider, meta.bettingProvider, meta.service_id, meta.serviceId,
+      selectedPlan.provider, selectedPlan.service_id, selectedPlan.name,
+      selectedPlanMeta.service_id, selectedPlanMeta.provider, tx && tx.provider,
+      description
+    ];
+
+    const candidates = networkMode ? networkCandidates : (walletFunding ? fundingCandidates : serviceCandidates);
+
+    for (const candidate of textValues(candidates)) {
       const candidateKey = normalize(candidate);
-      if (["iacafe", "aicafe", "mysubwallet"].includes(candidateKey)) continue;
-      if (ASSETS[candidateKey]) {
-        found = resolve(candidate);
-        break;
-      }
+      if (!candidateKey || ["iacafe", "aicafe", "mysubwallet"].includes(candidateKey)) continue;
+      if (ASSETS[candidateKey]) return resolve(candidate);
     }
 
-    if (found) return found;
-
-    if (walletFunding && /manual/.test(combined)) return resolve("manualfunding");
-    if (walletFunding && /banktransfer/.test(combined)) return resolve("banktransfer");
-
-    if (walletOutflow) return resolve("wallet");
+    // Provider names sometimes live only in the description on older records.
+    // Search the combined transaction text as a final recovery path.
+    const combinedCandidates = networkMode
+      ? ["mtn", "glo", "airtel", "9mobile"]
+      : (walletFunding ? ["flutterwave", "manualfunding", "banktransfer"] : [
+          ...BETTING_BRANDS, "dstv", "gotv", "startimes", "showmax", ...ELECTRICITY_BRANDS
+        ]);
+    const matched = combinedCandidates.find((key) => contextKey.includes(key));
+    if (matched && ASSETS[matched]) return resolve(matched);
 
     if (walletFunding) {
-      // Wallet funding through the live app defaults to Flutterwave when the
-      // transaction record does not explicitly identify another method.
+      if (/manual/.test(combined)) return resolve("manualfunding");
+      if (/banktransfer/.test(combined)) return resolve("banktransfer");
       return resolve("flutterwave");
     }
 
-    if (/electric/.test(combined)) return resolve("electricity");
-    if (/cable|dstv|gotv|startimes|showmax/.test(combined)) {
-      const cable = candidates.find(value => ASSETS[normalize(value)]);
-      return cable ? resolve(cable) : resolve("cabletv");
-    }
-    if (/bet/.test(combined)) return resolve("betting");
-    if (/airtime/.test(combined)) return resolve("airtime");
-    if (/data/.test(combined)) return resolve("data");
-    if (/wallet/.test(combined)) return resolve("wallet");
+    if (/electric/.test(contextKey)) return resolve("electricity");
+    if (/cable|dstv|gotv|startimes|showmax/.test(contextKey)) return resolve("cabletv");
+    if (/bet/.test(contextKey)) return resolve("betting");
+    if (/airtime/.test(contextKey)) return resolve("airtime");
+    if (/data/.test(contextKey)) return resolve("data");
+    if (/wallet/.test(contextKey)) return resolve("wallet");
     return resolve("transaction");
   }
 
@@ -298,6 +350,7 @@
     normalize,
     resolve,
     forTransaction,
-    isCreditTransaction
+    isCreditTransaction,
+    isNetworkTransaction
   });
 })(window);

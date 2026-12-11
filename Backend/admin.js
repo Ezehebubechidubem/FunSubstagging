@@ -7553,12 +7553,19 @@ router.patch(
 
         return respondOk(
           res,
-          { services: serviceConfigs, rules: rulesResult.rows },
+          {
+            apiVersion: "service-markup-db-v3",
+            services: serviceConfigs,
+            rules: rulesResult.rows,
+          },
           "Markup configuration loaded."
         );
       } catch (err) {
         console.error("ADMIN MARKUP CONFIG LOAD ERROR:", err?.message || err);
-        return respondError(res, 500, "Unable to load markup configuration.");
+        if (err?.code === "42P01") {
+          return respondError(res, 503, "Markup database table is not initialized. Redeploy the Render backend and check its startup logs.");
+        }
+        return respondError(res, 500, "Unable to load markup configuration. Check the Render backend logs and database connection.");
       }
     }
   );

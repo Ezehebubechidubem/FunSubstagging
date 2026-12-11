@@ -956,6 +956,10 @@
     fill:none;
     stroke-width:2;
   }
+  .history-item-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
+  .history-item-icon.txn-icon-service{width:64px;flex-basis:64px;padding:0}
+  .history-item-icon.txn-icon-service img{padding:1px}
+  .history-item-icon.txn-icon-network img{padding:4px}
 
   .history-item-title{
     font-size:14px;
@@ -1069,7 +1073,7 @@
   .avatar.has-photo img{display:block}
   .avatar.has-photo svg{display:none}
   .txn-icon{overflow:hidden;background:#fff;padding:5px}
-  .txn-icon-service{width:56px;flex-basis:56px;padding:0}
+  .txn-icon-service{width:64px;flex-basis:64px;padding:0}
   .txn-provider-logo{width:100%;height:100%;object-fit:contain;border-radius:9px}
   .txn-provider-logo[data-logo-kind="service"]{padding:1px;object-fit:contain}
   .txn-provider-fallback{font-size:12px;font-weight:900;color:#6f4f00;background:#fff0b8;border-radius:9px;width:100%;height:100%;display:grid;place-items:center}
@@ -1284,7 +1288,7 @@
 </script>
 <script src="theme.js" defer></script>
  <script src="user-session.js"></script>
-  <script src="provider-logos.js?v=20261211-betting-logos-1"></script>
+  <script src="provider-logos.js?v=20261211-transaction-logos-4"></script>
     <script>
   const API_ROOT = (window.FUNSUB_API_BASE);
 
@@ -2110,8 +2114,9 @@ if (
       : { label: "Transaction", logo: "images/providers/transaction.svg" };
     const label = resolved.label || "Transaction";
     const meta = tx?.meta && typeof tx.meta === "object" ? tx.meta : {};
-    const category = String(tx?.category || meta.serviceType || meta.service_type || "").toLowerCase();
-    const isNetwork = /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
+    const isNetwork = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.isNetworkTransaction(tx)
+      : /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(String(tx?.category || tx?.type || tx?.description || "").toLowerCase());
     return {
       label,
       logo: resolved.logo || "images/providers/transaction.svg",
@@ -2122,9 +2127,10 @@ if (
   }
 
   function providerContainerKind(tx) {
-    const meta = tx?.meta && typeof tx.meta === "object" ? tx.meta : {};
-    const category = String(tx?.category || meta.serviceType || meta.service_type || "").toLowerCase();
-    return /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category) ? "txn-icon-network" : "txn-icon-service";
+    const isNetwork = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.isNetworkTransaction(tx)
+      : /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(String(tx?.category || tx?.type || tx?.description || "").toLowerCase());
+    return isNetwork ? "txn-icon-network" : "txn-icon-service";
   }
 
   function transactionProviderMarkup(tx) {
@@ -2241,12 +2247,8 @@ if (
         ${group.items.map(tx => `
           <div class="history-item">
             <div class="history-item-left">
-              <div class="history-item-icon">
-                <svg viewBox="0 0 24 24">
-                  ${isCreditTransaction(tx)
-                    ? '<path d="M20 12H4"></path><path d="M14 6l6 6-6 6"></path>'
-                    : '<path d="M4 12h16"></path><path d="M10 6l-6 6 6 6"></path>'}
-                </svg>
+              <div class="history-item-icon ${providerContainerKind(tx)}">
+                ${transactionProviderMarkup(tx)}
               </div>
               <div style="min-width:0;">
                 <div class="history-item-title">${escapeHtml(getTxnTitle(tx))}</div>

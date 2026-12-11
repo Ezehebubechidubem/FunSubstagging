@@ -792,6 +792,7 @@
     .markup-filter select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:11px;padding:9px 12px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
     .markup-count{grid-column:1/-1;color:var(--muted);font-size:12px}
     .markup-description{padding:11px 13px;border-radius:10px;background:var(--gold-soft);color:var(--text);font-size:13px;line-height:1.5;margin-bottom:13px}
+    .markup-description-warning{background:rgba(217,153,38,.12);border:1px solid rgba(217,153,38,.35)}
     .markup-editor-grid{display:grid;grid-template-columns:1fr;gap:10px}
     .markup-provider-group{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--bg)}
     .markup-provider-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;background:var(--card);font-size:13px;font-weight:800}
@@ -1937,15 +1938,15 @@
             <span>Service</span>
             <select id="markupServiceSelect"></select>
           </label>
-          <div class="markup-count" id="pricingCount">Loading rules...</div>
+          <div class="markup-count" id="markupRuleCount" role="status" aria-live="polite">Connecting to markup service...</div>
         </div>
         <div id="markupServiceDescription" class="markup-description"></div>
         <div id="pricingGrid" class="markup-editor-grid">
           <div class="empty">Loading markup configuration...</div>
         </div>
         <div id="markupSaveAllBar" class="markup-save-all-bar" hidden>
-          <div><strong id="markupDirtyCount">0 changes</strong><span>Save all pending markup amendments together.</span></div>
-          <button type="button" id="markupSaveAllButton" class="markup-save-button">Save All</button>
+          <div><strong id="markupDirtyCount">0 changes</strong><span id="markupSaveInstruction">Save pending markup changes after PIN verification.</span></div>
+          <button type="button" id="markupSaveAllButton" class="markup-save-button">Save</button>
         </div>
       </section>
 
@@ -2295,84 +2296,61 @@
     }
 
 
-    async function adminFetch(
-      path,
-      options = {}
-    ) {
-
-      if (
-        !checkSession()
-      ) {
-
-        throw new Error(
-          "Admin session expired."
-        );
-
+    async function adminFetch(path, options = {}) {
+      if (!checkSession()) {
+        throw new Error("Admin session expired. Sign in again and retry.");
       }
 
-
-      const token =
-        getAdminToken();
-
-
+      const token = getAdminToken();
+      const url = `${ADMIN_API_BASE}${path}`;
       const headers = {
-
-        Accept:
-          "application/json",
-
+        Accept: "application/json",
         ...(options.headers || {}),
-
-        Authorization:
-          `Bearer ${token}`
-
+        Authorization: `Bearer ${token}`
       };
 
-
-      const response =
-        await fetch(
-          `${ADMIN_API_BASE}${path}`,
-          {
-            ...options,
-            headers
-          }
+      let response;
+      try {
+        response = await fetch(url, { ...options, headers });
+      } catch (networkError) {
+        const backend = String(window.FUNSUB_API_BASE || "the configured backend");
+        const error = new Error(
+          `Cannot reach the FunSub backend at ${backend}. Check that the Render backend is running, that its latest Backend files have been deployed, and that its CORS frontend URL allows this Pages site.`
         );
-
-
-      const data =
-        await response
-          .json()
-          .catch(
-            () => ({})
-          );
-
-
-      if (
-        response.status === 401 ||
-        response.status === 403
-      ) {
-
-        logoutAdmin();
-
-        throw new Error(
-          data?.message ||
-          "Admin session expired."
-        );
-
+        error.cause = networkError;
+        error.code = "BACKEND_UNREACHABLE";
+        throw error;
       }
 
+      const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+      let data = {};
+      if (contentType.includes("application/json")) {
+        data = await response.json().catch(() => ({}));
+      } else {
+        const bodyText = await response.text().catch(() => "");
+        data = { message: bodyText.slice(0, 240) };
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        logoutAdmin();
+        const error = new Error(data?.message || "Admin session expired. Sign in again.");
+        error.status = response.status;
+        throw error;
+      }
 
       if (!response.ok) {
-
-        throw new Error(
-          data?.message ||
-          "Admin request failed."
-        );
-
+        let message = data?.message || response.statusText || "Admin request failed.";
+        if (response.status === 404 && path === "/markup/config") {
+          message = "The Render backend does not have the markup configuration API yet. Deploy the updated Backend folder to the Render service, then refresh this System page.";
+        } else if (response.status >= 500 && path.startsWith("/markup/")) {
+          message = `${message} The markup request reached Render, but the backend/database returned an error. Check the Render service logs and confirm the service_markup_rules table was initialized.`;
+        }
+        const error = new Error(`${message} (HTTP ${response.status}: ${path})`);
+        error.status = response.status;
+        throw error;
       }
 
-
       return data;
-
     }
 
 
@@ -3512,13 +3490,28 @@
       const allCount = document.getElementById("markupDirtyCount");
       const count = markupDirty.size;
       const multi = count > 1;
-      if (allBar) allBar.hidden = !multi;
+      const saveButton = document.getElementById("markupSaveAllButton");
+      const instruction = document.getElementById("markupSaveInstruction");
+      const singleKey = count === 1 ? markupDirty.keys().next().value : null;
+      const singleRowIsVisible = Boolean(singleKey && grid &&
+        Array.from(grid.querySelectorAll("[data-markup-row-save]"))
+          .some((button) => button.getAttribute("data-markup-row-save") === singleKey));
+
+      // One edit gets a Save button beside that exact row. Multiple edits replace
+      // all row-level Save buttons with a single Save All action. If the admin has
+      // switched away from the row containing one pending edit, keep a global
+      // Save action visible so the pending edit cannot become stranded.
+      if (allBar) allBar.hidden = count === 0 || (count === 1 && singleRowIsVisible);
       if (allCount) allCount.textContent = `${count} pending change${count === 1 ? "" : "s"}`;
+      if (saveButton) saveButton.textContent = multi ? "Save All" : "Save";
+      if (instruction) instruction.textContent = multi
+        ? "Save every pending markup amendment together in one database transaction."
+        : "Save the one pending markup setting after PIN verification.";
       if (!grid) return;
 
       grid.querySelectorAll("[data-markup-row-save]").forEach((button) => {
         const key = button.getAttribute("data-markup-row-save");
-        button.hidden = multi || count !== 1 || !markupDirty.has(key);
+        button.hidden = !(count === 1 && markupDirty.has(key));
       });
       grid.querySelectorAll("[data-markup-input]").forEach((input) => {
         input.classList.toggle("is-dirty", markupDirty.has(input.getAttribute("data-markup-input")));
@@ -3543,7 +3536,12 @@
         `<option value="${escapeHtml(wallet)}" ${wallet === walletProvider ? "selected" : ""}>${wallet === "mysubwallet" ? "My Sub Wallet" : "AICAF"}</option>`
       ).join("");
 
-      document.getElementById("markupServiceDescription").textContent = service.description || "Configure markup for this service.";
+      const serviceDescription = document.getElementById("markupServiceDescription");
+      serviceDescription.textContent = [
+        service.description || "Configure markup for this service.",
+        service.checkoutNote || ""
+      ].filter(Boolean).join(" ");
+      serviceDescription.classList.toggle("markup-description-warning", service.checkoutEnabled === false);
       const walletLabel = walletProvider === "mysubwallet" ? "My Sub Wallet" : "AICAF";
       const visibleProviders = service.productProvidersByWallet?.[walletProvider] || service.productProviders || [];
       const providerGroups = visibleProviders.map((provider) => {
@@ -3551,11 +3549,10 @@
           const key = markupRuleKey(service.serviceType, walletProvider, provider.key, band.key);
           const value = markupDrafts.has(key) ? markupDrafts.get(key) : markupInitial.get(key);
           const safeValue = Number.isFinite(Number(value)) ? Number(value) : 0;
-          const button = `<button type="button" class="markup-save-button markup-row-save" data-markup-row-save="${escapeHtml(key)}" hidden>Save</button>`;
           return `<tr>
             <td>${escapeHtml(band.label)}</td>
             <td><div class="markup-input-wrap"><input type="number" inputmode="decimal" min="0" max="100" step="0.01" value="${safeValue.toFixed(2)}" data-markup-input="${escapeHtml(key)}" aria-label="${escapeHtml(provider.label)} ${escapeHtml(band.label)} markup percentage"><span>%</span></div></td>
-            <td>${button}</td>
+            <td><button type="button" class="markup-save-button markup-row-save" data-markup-row-save="${escapeHtml(key)}" hidden>Save</button></td>
           </tr>`;
         }).join("");
         return `<section class="markup-provider-group">
@@ -3571,7 +3568,7 @@
       grid.querySelectorAll("[data-markup-row-save]").forEach((button) => {
         button.addEventListener("click", () => {
           const key = button.getAttribute("data-markup-row-save");
-          if (!markupDirty.has(key)) return;
+          if (markupDirty.size !== 1 || !markupDirty.has(key)) return;
           openMarkupPinModal(createMarkupPayload(key, markupDirty.get(key)), button, "single");
         });
       });
@@ -3580,10 +3577,24 @@
 
     async function loadMarkupConfiguration() {
       const grid = document.getElementById("pricingGrid");
+      const serviceSelect = document.getElementById("markupServiceSelect");
+      const count = document.getElementById("markupRuleCount");
+      if (grid) grid.innerHTML = '<div class="empty">Connecting to the live markup configuration...</div>';
+      if (count) count.textContent = "Contacting Render backend...";
+
       try {
         const data = await adminFetch("/markup/config");
-        markupServices = data?.services || data?.data?.services || [];
-        const rules = data?.rules || data?.data?.rules || [];
+        const payload = data?.data || data;
+        if (payload?.apiVersion !== "service-markup-db-v3") {
+          throw new Error("The Render backend responded, but it is running an older markup API. Deploy the updated Backend folder to Render before using this panel.");
+        }
+
+        markupServices = Array.isArray(payload?.services) ? payload.services : [];
+        const rules = Array.isArray(payload?.rules) ? payload.rules : [];
+        if (!markupServices.length) {
+          throw new Error("The markup API is deployed but returned no service definitions. Check the Render backend logs and markup service configuration.");
+        }
+
         markupInitial = new Map();
         rules.forEach((rule) => {
           const key = rule.rule_key || markupRuleKey(rule.service_type, rule.wallet_provider, rule.product_provider, rule.band_key);
@@ -3591,7 +3602,6 @@
         });
 
         // Preserve unsaved edits while the administrator switches services/wallets.
-        const serviceSelect = document.getElementById("markupServiceSelect");
         serviceSelect.innerHTML = markupServices.map((service) =>
           `<option value="${escapeHtml(service.serviceType)}">${escapeHtml(service.label)}</option>`
         ).join("");
@@ -3599,10 +3609,20 @@
           markupSelectedService = markupServices.find((service) => service.serviceType === "data")?.serviceType || markupServices[0]?.serviceType;
         }
         serviceSelect.value = markupSelectedService;
-        document.getElementById("pricingCount").textContent = `${rules.length.toLocaleString("en-NG")} configured markup settings`;
+        if (count) count.textContent = `${rules.length.toLocaleString("en-NG")} configured markup settings · live database`;
         renderMarkupEditor();
       } catch (error) {
-        grid.innerHTML = `<div class="empty">${escapeHtml(error.message || "Unable to load markup configuration.")}</div>`;
+        const status = Number(error?.status || 0);
+        let explanation = error?.message || "Unable to load markup configuration.";
+        if (!status && error?.code === "BACKEND_UNREACHABLE") {
+          explanation += " The page itself may be available on Cloudflare Pages while the API runs separately on Render.";
+        }
+        if (count) count.textContent = status ? `Markup API error · HTTP ${status}` : "Markup API unavailable";
+        if (serviceSelect) serviceSelect.innerHTML = '<option value="">Markup services could not be loaded</option>';
+        if (grid) {
+          grid.innerHTML = `<div class="empty" style="text-align:left;line-height:1.6;white-space:normal"><strong>Markup configuration could not load.</strong><br>${escapeHtml(explanation)}<br><br><strong>Deployment check:</strong> this page is served by Cloudflare Pages, but this API is served by the Render backend configured in <code>api-config.js</code>. The updated Backend files must be deployed to Render as well as the frontend files to Pages.</div>`;
+        }
+        console.error("FUNSUB MARKUP CONFIG LOAD FAILED:", error);
       }
     }
 
@@ -3612,9 +3632,10 @@
       renderMarkupEditor();
     });
     document.getElementById("markupSaveAllButton")?.addEventListener("click", (event) => {
-      if (markupDirty.size < 2) return;
+      if (!markupDirty.size) return;
       const changes = Array.from(markupDirty.entries()).map(([key, value]) => createMarkupPayload(key, value));
-      openMarkupPinModal(changes, event.currentTarget, "all");
+      const mode = changes.length > 1 ? "all" : "single";
+      openMarkupPinModal(mode === "all" ? changes : changes[0], event.currentTarget, mode);
     });
 
     function renderRecentLogs(

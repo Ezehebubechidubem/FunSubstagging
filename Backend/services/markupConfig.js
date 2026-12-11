@@ -115,6 +115,15 @@ const SERVICE_DEFINITIONS = Object.freeze({
   },
 });
 
+const CHECKOUT_ENABLED_SERVICES = new Set([
+  "airtime",
+  "data",
+  "cable_tv",
+  "betting",
+  "electricity",
+  "recharge_pin",
+]);
+
 const SERVICE_ENV_DEFAULTS = Object.freeze({
   airtime: { keys: ["AIRTIME_MARKUP_PERCENT"], fallback: 1 },
   data: { keys: ["DATA_MARKUP_PERCENT"], fallback: 1.5 },
@@ -224,6 +233,10 @@ function getServiceMarkupUiConfig() {
     label: definition.label || SERVICE_LABELS[serviceType] || serviceType,
     mode: definition.mode,
     description: definition.description,
+    checkoutEnabled: CHECKOUT_ENABLED_SERVICES.has(serviceType),
+    checkoutNote: CHECKOUT_ENABLED_SERVICES.has(serviceType)
+      ? "Markup is applied by the active purchase route."
+      : "This service is registered for configuration, but this project does not currently have an active purchase/debit route for it. The saved percentage will not affect customer charges until that checkout is implemented.",
     bands: definition.bands.map((band) => ({ ...band })),
     productProviders: definition.productProviders.map((provider) => ({ ...provider })),
     productProvidersByWallet: Object.fromEntries(
@@ -487,6 +500,7 @@ module.exports = {
   CABLE_BANDS,
   NETWORK_PROVIDERS,
   SERVICE_DEFINITIONS,
+  CHECKOUT_ENABLED_SERVICES,
   getServiceMarkupUiConfig,
   getProductProvidersForWallet,
   getBandForAmount,

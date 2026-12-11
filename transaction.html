@@ -257,7 +257,7 @@
       display:block;
       padding:4px;
     }
-    .tx-logo-service{width:56px;flex-basis:56px;}
+    .tx-logo-service{width:64px;height:40px;flex-basis:64px;}
     .tx-logo-service img{padding:1px;}
     .tx-logo-network img{padding:4px;}
     .tx-logo-fallback-text{font-size:12px;font-weight:900;color:#9a6b00;letter-spacing:-.3px}
@@ -711,7 +711,7 @@
       .tx-title{font-size:14px}
       .tx-right{min-width:84px}
       .tx-logo{width:38px;height:38px;flex-basis:38px}
-      .tx-logo-service{width:50px;flex-basis:50px}
+      .tx-logo-service{width:64px;height:40px;flex-basis:64px}
       .receipt-shell{width:min(88vw, 332px)}
       .receipt-header{padding:10px 11px 18px}
       .receipt-header::after{height:24px;bottom:-10px}
@@ -886,7 +886,7 @@
   <div class="toast" id="toast">Copied</div>
 <script src="user-session.js"></script>
   <script src="theme.js" defer></script>
-  <script src="provider-logos.js?v=20261211-betting-logos-1"></script>
+  <script src="provider-logos.js?v=20261211-transaction-logos-4"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
@@ -1049,7 +1049,7 @@
     if (walletFunding && window.FUNSUB_PROVIDER_LOGOS) {
       const declaredMethod = String(
         meta?.gateway || meta?.gatewayName || meta?.gateway_name ||
-        meta?.payment_gateway || meta?.paymentGateway || meta?.provider || ""
+        meta?.payment_gateway || meta?.paymentGateway || meta?.payment_provider || meta?.provider || ""
       ).toLowerCase().replace(/[^a-z0-9]/g, "");
 
       if (/manual/.test(declaredMethod)) {
@@ -1064,7 +1064,9 @@
     }
 
     const category = getCategory(tx);
-    const networkMode = /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
+    const networkMode = window.FUNSUB_PROVIDER_LOGOS
+      ? window.FUNSUB_PROVIDER_LOGOS.isNetworkTransaction(tx)
+      : /airtime|data|recharge[_-]?pin|data[_-]?pin/.test(category);
     return {
       key: resolved.key || "transaction",
       label: resolved.label || "Transaction",

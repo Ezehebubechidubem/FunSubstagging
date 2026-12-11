@@ -78,3 +78,42 @@ test("admin configuration exposes the existing wallet capabilities", () => {
   assert.equal(cable.productProvidersByWallet.mysubwallet.length, 3);
   assert.equal(cable.productProvidersByWallet.iacafe.length, 4);
 });
+
+test("live checkout services are distinguished from registered-but-inactive services", () => {
+  const services = getServiceMarkupUiConfig();
+  const activeTypes = ["airtime", "data", "cable_tv", "betting", "electricity", "recharge_pin"];
+  for (const serviceType of activeTypes) {
+    assert.equal(services.find((item) => item.serviceType === serviceType).checkoutEnabled, true);
+  }
+  for (const serviceType of ["data_pin", "exam_pin", "bulk_sms", "airtime_to_cash"]) {
+    const service = services.find((item) => item.serviceType === serviceType);
+    assert.equal(service.checkoutEnabled, false);
+    assert.match(service.checkoutNote, /does not currently have an active purchase\/debit route/i);
+  }
+});
+
+test("database markup lookup uses selected wallet, provider and amount band", async () => {
+  const { getMarkupPercentFromDatabase } = require("../services/markupConfig");
+  const calls = [];
+  const pool = {
+    async query(sql, values) {
+      calls.push(values);
+      const wallet = values[1];
+      return { rows: [{ markup_percent: wallet === "mysubwallet" ? "7.5" : "11.25", is_active: true }] };
+    },
+  };
+
+  const mySub = await getMarkupPercentFromDatabase(pool, "data", 400, {
+    walletProvider: "mysubwallet",
+    productProvider: "mtn",
+  });
+  const aicaf = await getMarkupPercentFromDatabase(pool, "data", 400, {
+    walletProvider: "iacafe",
+    productProvider: "mtn",
+  });
+
+  assert.equal(mySub, 7.5);
+  assert.equal(aicaf, 11.25);
+  assert.deepEqual(calls[0], ["data", "mysubwallet", "mtn", "0_500"]);
+  assert.deepEqual(calls[1], ["data", "iacafe", "mtn", "0_500"]);
+});
