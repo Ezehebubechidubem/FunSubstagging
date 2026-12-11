@@ -1,16 +1,16 @@
 
-name: Apply FUNSUB Targeted Patches
+name: Apply FUNSUB Rebuild and Existing Betting Patches
 
 on:
   workflow_dispatch:
     inputs:
       patch:
-        description: Select which uploaded amendment ZIP to apply
+        description: Select which uploaded patch ZIP to apply
         required: true
         type: choice
-        default: markup
+        default: rebuild
         options:
-          - markup
+          - rebuild
           - betting
           - both
 
@@ -18,15 +18,14 @@ on:
     branches:
       - main
     paths:
-      - "FunSub-Markup-Logo-Amendments.zip"
+      - "FunSub-Rebuild-Markup-Logo-Patch.zip"
       - "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
-      - ".github/workflows/main.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: funsub-targeted-patches-${{ github.ref }}
+  group: funsub-patches-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,82 +33,84 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout the repository and download its complete Git history.
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      # 2. Determine which amendment ZIP should be extracted.
-      - name: Select uploaded patch ZIPs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Select patch ZIPs without comparing commit SHAs
         id: select
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PATCH_CHOICE: ${{ inputs.patch }}
-          BEFORE_SHA: ${{ github.event.before }}
+          EVENT_PATH: ${{ github.event_path }}
         run: |
           set -euo pipefail
 
-          patches=()
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
 
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            case "$PATCH_CHOICE" in
-              markup)
-                patches+=("FunSub-Markup-Logo-Amendments.zip")
-                ;;
-              betting)
-                patches+=("FUNSUB-Betting-Only-Logos-Scroll-Patch.zip")
-                ;;
-              both)
-                patches+=("FUNSUB-Betting-Only-Logos-Scroll-Patch.zip")
-                patches+=("FunSub-Markup-Logo-Amendments.zip")
-                ;;
-              *)
-                echo "Unknown patch selection: $PATCH_CHOICE"
-                exit 1
-                ;;
-            esac
-          else
-            if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
-              changed_files="$(git show --format= --name-only HEAD)"
-            else
-              # Verify that the previous commit is available.
-              if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-                echo "Previous commit not found. Fetching it..."
-                git fetch --no-tags origin "$BEFORE_SHA"
-              fi
+          rebuild = "FunSub-Rebuild-Markup-Logo-Patch.zip"
+          betting = "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
+          event_name = os.environ.get("EVENT_NAME", "")
+          selected = []
 
-              changed_files="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
-            fi
+          if event_name == "workflow_dispatch":
+              choice = os.environ.get("PATCH_CHOICE", "rebuild")
+              if choice == "rebuild":
+                  selected = [rebuild]
+              elif choice == "betting":
+                  selected = [betting]
+              elif choice == "both":
+                  # Apply the older betting patch first. The rebuild patch is
+                  # applied second so its newer shared logo/history files win.
+                  selected = [betting, rebuild]
+              else:
+                  raise SystemExit(f"Unknown patch selection: {choice}")
+          elif event_name == "push":
+              event = json.loads(Path(os.environ["EVENT_PATH"]).read_text())
+              changed = set()
+              for commit in event.get("commits", []):
+                  for key in ("added", "modified"):
+                      changed.update(commit.get(key, []))
+              head = event.get("head_commit") or {}
+              for key in ("added", "modified"):
+                  changed.update(head.get(key, []))
+              if rebuild in changed:
+                  selected.append(rebuild)
+              if betting in changed:
+                  selected.insert(0, betting)
+          else:
+              raise SystemExit(f"Unsupported event: {event_name}")
 
-            for zip in \
-              "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip" \
-              "FunSub-Markup-Logo-Amendments.zip"; do
+          if not selected:
+              print("No recognized patch ZIP was changed by this push; nothing to apply.")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  output.write("run_patches=false\nrebuild=false\npatches=\n")
+          else:
+              missing = [name for name in selected if not Path(name).is_file()]
+              if missing:
+                  raise SystemExit(f"Selected patch ZIP not found in repository root: {missing}")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  output.write("run_patches=true\n")
+                  output.write(f"rebuild={'true' if rebuild in selected else 'false'}\n")
+                  output.write("patches<<EOF\n")
+                  output.write("\n".join(selected) + "\n")
+                  output.write("EOF\n")
 
-              if grep -Fxq "$zip" <<< "$changed_files"; then
-                patches+=("$zip")
-              fi
-            done
-          fi
+          print("Selected patches:", selected)
+          PY
 
-          if [[ ${#patches[@]} -eq 0 ]]; then
-            echo "No amendment ZIP was changed by this push."
-            echo "Nothing to extract."
-            echo "run_patches=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          {
-            echo "patches<<EOF"
-            printf '%s\n' "${patches[@]}"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          echo "run_patches=true" >> "$GITHUB_OUTPUT"
-
-      # 3. Verify ZIP contents and extract only approved files.
-      - name: Verify and extract selected patch ZIPs
+      - name: Validate ZIP manifests and extract selected patches
         if: steps.select.outputs.run_patches == 'true'
         shell: bash
         env:
@@ -117,107 +118,167 @@ jobs:
         run: |
           set -euo pipefail
 
-          temp_dir="$(mktemp -d)"
-          trap 'rm -rf "$temp_dir"' EXIT
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import os
+          import shutil
+          import stat
+          import tempfile
 
-          while IFS= read -r zip; do
-            [[ -n "$zip" ]] || continue
+          rebuild_zip = "FunSub-Rebuild-Markup-Logo-Patch.zip"
+          betting_zip = "FUNSUB-Betting-Only-Logos-Scroll-Patch.zip"
 
-            test -s "$zip"
-            unzip -tq "$zip"
+          rebuild_expected = {
+              "Backend/admin.js",
+              "Backend/server.js",
+              "Backend/services/markupConfig.js",
+              "Backend/tests/markupConfig.test.js",
+              "Backend/tests/providerLogos.test.js",
+              "FUNSUB-LOGO-FILENAME-MAP.txt",
+              "admin-system.html",
+              "airtime.html",
+              "cable.html",
+              "dashboard.html",
+              "data.html",
+              "images/providers/flutterwave.png",
+              "images/providers/history/1xbet.png",
+              "images/providers/history/aedc.png",
+              "images/providers/history/bangbet.png",
+              "images/providers/history/bedc.png",
+              "images/providers/history/bet9ja.png",
+              "images/providers/history/betking.png",
+              "images/providers/history/betway.png",
+              "images/providers/history/cloudbet.png",
+              "images/providers/history/dstv.png",
+              "images/providers/history/eedc.png",
+              "images/providers/history/ekedc.png",
+              "images/providers/history/flutterwave.png",
+              "images/providers/history/gotv.png",
+              "images/providers/history/ibedc.png",
+              "images/providers/history/ikedc.png",
+              "images/providers/history/jedc.png",
+              "images/providers/history/kaedco.png",
+              "images/providers/history/kedco.png",
+              "images/providers/history/livescorebet.png",
+              "images/providers/history/merrybet.png",
+              "images/providers/history/msport.png",
+              "images/providers/history/nairabet.png",
+              "images/providers/history/phedc.png",
+              "images/providers/history/showmax.png",
+              "images/providers/history/sportybet.png",
+              "images/providers/history/startimes.png",
+              "images/providers/history/yedc.png",
+              "provider-logos.js",
+              "sw.js",
+              "transaction.html",
+              "viewpin.html",
+          }
 
-            expected="$RUNNER_TEMP/expected-${zip}.txt"
-            actual="$RUNNER_TEMP/actual-${zip}.txt"
+          betting_expected = {
+              "FUNSUB-LOGO-FILENAME-MAP.txt",
+              "betting.html",
+              "dashboard.html",
+              "images/providers/1xbet.png",
+              "images/providers/bangbet.png",
+              "images/providers/bet9ja.png",
+              "images/providers/betking.png",
+              "images/providers/betway.png",
+              "images/providers/cloudbet.png",
+              "images/providers/merrybet.png",
+              "images/providers/nairabet.png",
+              "images/providers/sportybet.png",
+              "pricing.html",
+              "provider-logos.js",
+              "sw.js",
+              "transaction.html",
+          }
 
-            case "$zip" in
+          expected_by_zip = {
+              rebuild_zip: rebuild_expected,
+              betting_zip: betting_expected,
+          }
 
-              FUNSUB-Betting-Only-Logos-Scroll-Patch.zip)
-                printf '%s\n' \
-                  'FUNSUB-LOGO-FILENAME-MAP.txt' \
-                  'betting.html' \
-                  'dashboard.html' \
-                  'images/providers/1xbet.png' \
-                  'images/providers/bangbet.png' \
-                  'images/providers/bet9ja.png' \
-                  'images/providers/betking.png' \
-                  'images/providers/betway.png' \
-                  'images/providers/cloudbet.png' \
-                  'images/providers/merrybet.png' \
-                  'images/providers/nairabet.png' \
-                  'images/providers/sportybet.png' \
-                  'pricing.html' \
-                  'provider-logos.js' \
-                  'sw.js' \
-                  'transaction.html' > "$expected"
-                ;;
+          selected = [line.strip() for line in os.environ["PATCHES"].splitlines() if line.strip()]
+          if not selected:
+              raise SystemExit("No patch ZIPs were selected.")
 
-              FunSub-Markup-Logo-Amendments.zip)
-                printf '%s\n' \
-                  'Backend/admin.js' \
-                  'Backend/server.js' \
-                  'Backend/services/markupConfig.js' \
-                  'Backend/tests/markupConfig.test.js' \
-                  'FUNSUB-LOGO-FILENAME-MAP.txt' \
-                  'admin-system.html' \
-                  'dashboard.html' \
-                  'images/providers/flutterwave.png' \
-                  'provider-logos.js' \
-                  'transaction.html' > "$expected"
-                ;;
+          with tempfile.TemporaryDirectory(prefix="funsub-patch-") as temp:
+              staging = Path(temp)
 
-              *)
-                echo "Unrecognized patch ZIP: $zip"
-                exit 1
-                ;;
-            esac
+              # Preserve selection order: existing betting patch first,
+              # current rebuild patch second when both are selected.
+              for zip_name in selected:
+                  if zip_name not in expected_by_zip:
+                      raise SystemExit(f"Unrecognized patch ZIP: {zip_name}")
+                  archive = Path(zip_name)
+                  if not archive.is_file() or archive.stat().st_size == 0:
+                      raise SystemExit(f"Patch ZIP is missing or empty: {zip_name}")
 
-            LC_ALL=C sort -o "$expected" "$expected"
-            unzip -Z1 "$zip" | LC_ALL=C sort > "$actual"
+                  with ZipFile(archive, "r") as zf:
+                      if zf.testzip() is not None:
+                          raise SystemExit(f"ZIP integrity check failed: {zip_name}")
 
-            if ! diff -u "$expected" "$actual"; then
-              echo "Unexpected files in $zip."
-              echo "Refusing to extract this ZIP."
-              exit 1
-            fi
+                      infos = zf.infolist()
+                      names = [info.filename for info in infos]
+                      if len(names) != len(set(names)):
+                          raise SystemExit(f"Duplicate paths found in {zip_name}")
 
-            patch_dir="$temp_dir/${zip%.zip}"
-            mkdir -p "$patch_dir"
+                      for info in infos:
+                          path = PurePosixPath(info.filename)
+                          if path.is_absolute() or ".." in path.parts or "" in path.parts:
+                              raise SystemExit(f"Unsafe path in {zip_name}: {info.filename}")
+                          if stat.S_ISLNK(info.external_attr >> 16):
+                              raise SystemExit(f"Symbolic link is not allowed: {info.filename}")
+                          if info.is_dir():
+                              raise SystemExit(f"Unexpected directory entry: {info.filename}")
 
-            unzip -oq "$zip" -d "$patch_dir"
+                      actual = set(names)
+                      expected = expected_by_zip[zip_name]
+                      if actual != expected:
+                          missing = sorted(expected - actual)
+                          unexpected = sorted(actual - expected)
+                          raise SystemExit(
+                              f"Manifest mismatch in {zip_name}.\n"
+                              f"Missing: {missing}\nUnexpected: {unexpected}"
+                          )
 
-            cp -a "$patch_dir/." "$GITHUB_WORKSPACE/"
+                      patch_stage = staging / zip_name.replace(".zip", "")
+                      patch_stage.mkdir(parents=True, exist_ok=True)
+                      zf.extractall(patch_stage)
 
-            echo "Successfully extracted: $zip"
+                  for relative in sorted(expected_by_zip[zip_name]):
+                      source = patch_stage / relative
+                      destination = Path.cwd() / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(source, destination)
 
-          done <<< "$PATCHES"
+                  print(f"Validated and extracted {zip_name}")
 
-      # 4. Check backend JavaScript syntax.
-      - name: Validate backend and shared JavaScript
+          print("All selected patch files were safely extracted.")
+          PY
+
+      - name: Install backend test dependencies
+        if: steps.select.outputs.run_patches == 'true'
+        working-directory: Backend
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Check backend and shared JavaScript syntax
         if: steps.select.outputs.run_patches == 'true'
         shell: bash
         run: |
           set -euo pipefail
+          node --check provider-logos.js
+          node --check sw.js
+          node --check Backend/server.js
+          node --check Backend/admin.js
+          node --check Backend/services/markupConfig.js
 
-          for script in \
-            provider-logos.js \
-            sw.js \
-            Backend/server.js \
-            Backend/admin.js \
-            Backend/services/markupConfig.js; do
-
-            if [ -f "$script" ]; then
-              echo "Checking $script"
-              node --check "$script"
-            fi
-          done
-
-      # 5. Check JavaScript inside the affected HTML pages.
-      - name: Validate inline page scripts
+      - name: Check inline JavaScript in amended pages
         if: steps.select.outputs.run_patches == 'true'
         shell: bash
         run: |
           set -euo pipefail
-
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -226,39 +287,34 @@ jobs:
 
           pages = [
               "admin-system.html",
+              "airtime.html",
               "betting.html",
+              "cable.html",
               "dashboard.html",
+              "data.html",
               "pricing.html",
               "transaction.html",
+              "viewpin.html",
           ]
 
           for page in pages:
               path = Path(page)
-
-              if not path.exists():
+              if not path.is_file():
                   continue
-
               source = path.read_text(encoding="utf-8")
-
               scripts = re.findall(
                   r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
                   source,
                   re.IGNORECASE,
               )
-
-              for script in scripts:
+              for index, script in enumerate(scripts, start=1):
                   if not script.strip():
                       continue
-
                   with tempfile.NamedTemporaryFile(
-                      mode="w",
-                      suffix=".js",
-                      encoding="utf-8",
-                      delete=False
+                      mode="w", suffix=".js", encoding="utf-8", delete=False
                   ) as handle:
                       handle.write(script)
                       script_path = Path(handle.name)
-
                   try:
                       subprocess.run(
                           ["node", "--check", str(script_path)],
@@ -268,45 +324,65 @@ jobs:
                       )
                   finally:
                       script_path.unlink(missing_ok=True)
-
-              print(f"{page}: inline JavaScript OK")
+              print(f"{page}: inline scripts valid")
           PY
 
-      # 6. Run backend tests and verify extracted files.
-      - name: Run backend tests and check patch formatting
+      - name: Run backend tests and verify logo cache assets
         if: steps.select.outputs.run_patches == 'true'
+        working-directory: Backend
         shell: bash
         run: |
           set -euo pipefail
+          npm test
+          cd ..
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-          node --test Backend/tests/*.test.js
+          source = Path("sw.js").read_text(encoding="utf-8")
+          paths = re.findall(r'"(\./images/[^"?]+)', source)
+          missing = [path[2:] for path in paths if not Path(path[2:]).is_file()]
+          if missing:
+              raise SystemExit(f"Service worker references missing image files: {missing}")
+          print("All service-worker image cache paths exist.")
+          PY
 
-          if [ -f images/providers/flutterwave.png ]; then
-            test -s images/providers/flutterwave.png
-          fi
+      - name: Check patch whitespace
+        if: steps.select.outputs.run_patches == 'true'
+        run: git diff --check
 
-          git diff --check
-
-      # 7. Commit the amendments to the main branch.
       - name: Commit and push extracted amendments
         if: steps.select.outputs.run_patches == 'true'
         shell: bash
         run: |
           set -euo pipefail
-
           git config user.name "github-actions[bot]"
-          git config user.email \
-            "41898282+actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+actions[bot]@users.noreply.github.com"
 
           git add -A
-
           git diff --cached --check
 
           if git diff --cached --quiet; then
-            echo "No extracted file changes to commit."
+            echo "Extracted files are already up to date. No commit is needed."
             exit 0
           fi
 
-          git commit -m "Apply FUNSUB markup and logo amendments"
-
+          git commit -m "Rebuild FunSub markup pricing and transaction logos"
           git push origin HEAD:main
+
+      - name: Trigger Render deployment when the rebuild patch was applied
+        if: steps.select.outputs.rebuild == 'true'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${RENDER_DEPLOY_HOOK_URL:-}" ]]; then
+            curl --fail --silent --show-error \
+              --retry 2 --retry-delay 3 --max-time 60 \
+              -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render deployment hook requested successfully."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL is not configured. Confirm Render Auto-Deploy is enabled for the main branch, or deploy the backend manually."
+          fi
+          
