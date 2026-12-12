@@ -856,6 +856,35 @@
   </style>
 
   <link rel="stylesheet" href="theme-contrast.css">
+
+  <style id="pricing-provider-logo-visibility-fix">
+    .pricing-service-logo,
+    .pricing-service-logo-fallback {
+      width: 44px !important;
+      height: 36px !important;
+      min-width: 44px;
+      flex: 0 0 44px;
+      object-fit: contain;
+      padding: 2px;
+      border-radius: 7px;
+    }
+
+    .pricing-service-logo {
+      display: block;
+      background: #fff;
+    }
+
+    @media (max-width: 700px) {
+      .pricing-service-logo,
+      .pricing-service-logo-fallback {
+        width: 40px !important;
+        height: 34px !important;
+        min-width: 40px;
+        flex-basis: 40px;
+      }
+    }
+  </style>
+
 </head>
 
 
@@ -1333,10 +1362,10 @@ const DATA_NETWORKS = [
 ========================= */
 
 const CABLE_META_CATALOG = {
-  dstv: { name: "DStv", logo: "images/providers/dstv.svg" },
-  gotv: { name: "GOtv", logo: "images/providers/gotv.svg" },
-  startimes: { name: "StarTimes", logo: "images/providers/startimes.svg" },
-  showmax: { name: "Showmax", logo: "images/providers/showmax.svg" }
+  dstv: { name: "DStv", logo: "images/providers/dstv.png?v=20261212-pricing-logos-1" },
+  gotv: { name: "GOtv", logo: "images/providers/gotv.png?v=20261212-pricing-logos-1" },
+  startimes: { name: "StarTimes", logo: "images/providers/startimes.png?v=20261212-pricing-logos-1" },
+  showmax: { name: "Showmax", logo: "images/providers/showmax.png?v=20261212-pricing-logos-1" }
 };
 
 const AICAFE_CABLE_PROVIDERS = ["dstv", "gotv", "startimes", "showmax"];
@@ -1448,7 +1477,8 @@ const BETTING_LOGO_FILES = {
   "betlion": "images/providers/betlion.svg",
   "betway": "images/providers/betway.png",
   "cloudbet": "images/providers/cloudbet.png",
-  "livescorebet": "images/providers/livescorebet.svg",
+  "livescorebet": "images/providers/livescorebet.png?v=20261212-pricing-logos-1",
+  "msport": "images/providers/msport.png?v=20261212-pricing-logos-1",
   "merrybet": "images/providers/merrybet.png",
   "naijabet": "images/providers/naijabet.svg",
   "nairabet": "images/providers/nairabet.png",
@@ -1873,11 +1903,16 @@ function logoHtml(
     ).trim();
 
 
+  const isPricingServiceLogo = String(className || "")
+    .split(/\s+/)
+    .includes("pricing-service-logo");
+
   const fallbackClass =
-    className ===
-    "network-logo"
+    className === "network-logo"
       ? "network-fallback"
-      : "provider-fallback";
+      : (isPricingServiceLogo
+          ? "provider-fallback pricing-service-logo-fallback"
+          : "provider-fallback");
 
 
   if(logo){
@@ -1897,8 +1932,9 @@ function logoHtml(
         loading="lazy"
 
         onerror="
+          this.onerror=null;
           this.style.display='none';
-          this.nextElementSibling.style.display='grid';
+          if(this.nextElementSibling){this.nextElementSibling.style.display='grid';}
         "
       >
 
@@ -2317,7 +2353,7 @@ function renderBetting(){
 
                 ${logoHtml(
                   platform,
-                  "provider-logo"
+                  "provider-logo pricing-service-logo"
                 )}
 
                 <span class="network-name">
@@ -2886,7 +2922,7 @@ function renderCableProvider(
 
                   ${logoHtml(
                     meta,
-                    "provider-logo"
+                    "provider-logo pricing-service-logo"
                   )}
 
                   <span class="network-name">
@@ -2924,7 +2960,7 @@ function renderCableProvider(
 
         ${logoHtml(
           meta,
-          "provider-logo"
+          "provider-logo pricing-service-logo"
         )}
 
         <span class="network-name">
@@ -3037,9 +3073,11 @@ async function loadCablePlans(){
       container.appendChild(renderCableProvider(result));
     });
 
+    // Provider gateway names are internal implementation details.
+    // The user-facing pricing page shows only the available plan count.
     count.textContent = totalPlans
-      ? `${totalPlans} Plans · ${selected.provider === "mysubwallet" ? "MySubWallet" : "AICAF"}`
-      : `No Plans · ${selected.provider === "mysubwallet" ? "MySubWallet" : "AICAF"}`;
+      ? `${totalPlans} Plans`
+      : "No Plans";
   } catch (error) {
     console.error("PRICING CABLE CATALOGUE ERROR:", error);
     CABLE_META = {};
