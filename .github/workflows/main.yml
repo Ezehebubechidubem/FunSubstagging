@@ -1,5 +1,5 @@
 
-name: Apply FunSub Service Markup and Logo Fix
+name: Apply FunSub Pricing Logos and User-View Fix
 
 on:
   workflow_dispatch:
@@ -7,17 +7,17 @@ on:
     branches:
       - main
     paths:
-      - "FunSub-Service-Markup-Logo-Fix.zip"
+      - "FunSub-Pricing-Logos-User-View-Fix.zip"
 
 permissions:
   contents: write
 
 concurrency:
-  group: funsub-service-markup-logo-fix-${{ github.ref }}
+  group: funsub-pricing-logos-fix-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  apply-patch:
+  apply-pricing-fix:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,12 +27,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Validate and extract targeted amendment ZIP
+      - name: Validate and extract the targeted ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -44,73 +39,53 @@ jobs:
           import stat
           import tempfile
 
-          zip_path = Path("FunSub-Service-Markup-Logo-Fix.zip")
-          if not zip_path.is_file() or zip_path.stat().st_size == 0:
-              raise SystemExit(
-                  "FunSub-Service-Markup-Logo-Fix.zip was not found in the repository root."
-              )
+          archive_path = Path("FunSub-Pricing-Logos-User-View-Fix.zip")
+
+          if not archive_path.is_file() or archive_path.stat().st_size == 0:
+              raise SystemExit("Pricing amendment ZIP is missing.")
 
           expected = {
-              "Backend/admin.js",
-              "Backend/server.js",
-              "Backend/services/markupConfig.js",
-              "Backend/tests/markupConfig.test.js",
-              "Backend/tests/providerLogos.test.js",
-              "FUNSUB-LOGO-FILENAME-MAP.txt",
-              "admin-system.html",
-              "airtime.html",
-              "betting.html",
-              "cable.html",
-              "dashboard.html",
-              "data.html",
+              "pricing.html",
               "images/providers/dstv.png",
-              "images/providers/flutterwave.png",
               "images/providers/gotv.png",
+              "images/providers/startimes.png",
+              "images/providers/showmax.png",
               "images/providers/livescorebet.png",
               "images/providers/msport.png",
-              "images/providers/showmax.png",
-              "images/providers/startimes.png",
-              "provider-logos.js",
-              "sw.js",
-              "transaction.html",
-              "viewpin.html",
           }
 
-          with ZipFile(zip_path, "r") as archive:
-              corrupt = archive.testzip()
-              if corrupt:
-                  raise SystemExit(f"ZIP integrity check failed at: {corrupt}")
+          with ZipFile(archive_path, "r") as archive:
+              bad_file = archive.testzip()
 
-              infos = archive.infolist()
-              names = [item.filename for item in infos]
+              if bad_file:
+                  raise SystemExit(f"ZIP integrity failed: {bad_file}")
+
+              entries = archive.infolist()
+              names = [entry.filename for entry in entries]
 
               if len(names) != len(set(names)):
-                  raise SystemExit("Duplicate paths found in amendment ZIP.")
+                  raise SystemExit("Duplicate paths found in ZIP.")
 
-              actual = set(names)
-
-              if actual != expected:
-                  missing = sorted(expected - actual)
-                  extra = sorted(actual - expected)
+              if set(names) != expected:
                   raise SystemExit(
-                      "Amendment ZIP contents do not match.\n"
-                      f"Missing: {missing}\nUnexpected: {extra}"
+                      f"Missing files: {sorted(expected - set(names))}\n"
+                      f"Unexpected files: {sorted(set(names) - expected)}"
                   )
 
-              for item in infos:
-                  entry = PurePosixPath(item.filename)
+              for entry in entries:
+                  relative = PurePosixPath(entry.filename)
 
-                  if entry.is_absolute() or ".." in entry.parts or not entry.parts:
-                      raise SystemExit(f"Unsafe ZIP path: {item.filename}")
+                  if relative.is_absolute() or ".." in relative.parts:
+                      raise SystemExit(f"Unsafe path: {entry.filename}")
 
-                  if stat.S_ISLNK(item.external_attr >> 16):
-                      raise SystemExit(f"Symbolic links are not allowed: {item.filename}")
+                  if stat.S_ISLNK(entry.external_attr >> 16):
+                      raise SystemExit("Symbolic links are not allowed.")
 
-                  if item.is_dir():
-                      raise SystemExit(f"Unexpected directory: {item.filename}")
+                  if entry.is_dir():
+                      raise SystemExit("Unexpected directory entry.")
 
-              with tempfile.TemporaryDirectory(prefix="funsub-amendment-") as temp_dir:
-                  staging = Path(temp_dir)
+              with tempfile.TemporaryDirectory() as temp:
+                  staging = Path(temp)
                   archive.extractall(staging)
 
                   for relative in sorted(expected):
@@ -120,41 +95,29 @@ jobs:
                       if not source.is_file():
                           raise SystemExit(f"Missing extracted file: {relative}")
 
-                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.parent.mkdir(
+                          parents=True,
+                          exist_ok=True
+                      )
+
                       shutil.copy2(source, destination)
 
-          # Confirm every new provider logo is a valid PNG.
-          for brand in (
-              "dstv", "gotv", "startimes", "showmax",
-              "livescorebet", "msport", "flutterwave"
+          for provider in (
+              "dstv", "gotv", "startimes",
+              "showmax", "livescorebet", "msport"
           ):
-              image_path = Path("images/providers") / f"{brand}.png"
+              image = Path("images/providers") / f"{provider}.png"
 
-              if not image_path.is_file():
-                  raise SystemExit(f"Missing provider artwork: {image_path}")
+              if not image.is_file():
+                  raise SystemExit(f"Missing logo: {image}")
 
-              if image_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-                  raise SystemExit(f"Invalid PNG artwork: {image_path}")
+              if image.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit(f"Invalid PNG: {image}")
 
-          print(f"Successfully extracted and verified {len(expected)} files.")
-          print("All seven provider logos are present.")
+          print("All pricing files and logos extracted successfully.")
+          PY
 
-      - name: Install backend dependencies
-        working-directory: Backend
-        run: npm install --no-package-lock --no-audit --no-fund
-
-      - name: Check backend and shared JavaScript syntax
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          node --check provider-logos.js
-          node --check sw.js
-          node --check Backend/server.js
-          node --check Backend/admin.js
-          node --check Backend/services/markupConfig.js
-
-      - name: Check inline JavaScript in updated pages
+      - name: Validate pricing page JavaScript
         shell: bash
         run: |
           set -euo pipefail
@@ -165,65 +128,49 @@ jobs:
           import subprocess
           import tempfile
 
-          pages = [
-              "admin-system.html",
-              "airtime.html",
-              "betting.html",
-              "cable.html",
-              "dashboard.html",
-              "data.html",
-              "transaction.html",
-              "viewpin.html",
-          ]
+          page = Path("pricing.html")
+          source = page.read_text(encoding="utf-8")
 
-          for page in pages:
-              source = Path(page).read_text(encoding="utf-8")
+          scripts = re.findall(
+              r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
+              source,
+              re.IGNORECASE
+          )
 
-              scripts = re.findall(
-                  r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
-                  source,
-                  re.IGNORECASE,
+          for script in scripts:
+              if not script.strip():
+                  continue
+
+              with tempfile.NamedTemporaryFile(
+                  mode="w",
+                  suffix=".js",
+                  encoding="utf-8",
+                  delete=False
+              ) as handle:
+                  handle.write(script)
+                  script_path = Path(handle.name)
+
+              try:
+                  subprocess.run(
+                      ["node", "--check", str(script_path)],
+                      check=True,
+                      capture_output=True,
+                      text=True
+                  )
+              finally:
+                  script_path.unlink(missing_ok=True)
+
+          if '`${totalPlans} Plans · ${selected.provider' in source:
+              raise SystemExit(
+                  "Internal gateway name is still exposed."
               )
 
-              for script in scripts:
-                  if not script.strip():
-                      continue
-
-                  with tempfile.NamedTemporaryFile(
-                      mode="w",
-                      suffix=".js",
-                      encoding="utf-8",
-                      delete=False,
-                  ) as handle:
-                      handle.write(script)
-                      script_path = Path(handle.name)
-
-                  try:
-                      subprocess.run(
-                          ["node", "--check", str(script_path)],
-                          check=True,
-                          capture_output=True,
-                          text=True,
-                      )
-                  finally:
-                      script_path.unlink(missing_ok=True)
-
-              print(f"{page}: inline JavaScript passed")
-
-      - name: Run backend tests
-        working-directory: Backend
-        run: npm test
-
-      - name: Verify provider logo references
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          node --test Backend/tests/providerLogos.test.js
+          print("Pricing page validation passed.")
+          PY
 
           git diff --check
 
-      - name: Commit and push extracted amendments
+      - name: Commit and push pricing amendments
         shell: bash
         run: |
           set -euo pipefail
@@ -233,55 +180,21 @@ jobs:
             "41898282+actions[bot]@users.noreply.github.com"
 
           git add -- \
-            Backend/admin.js \
-            Backend/server.js \
-            Backend/services/markupConfig.js \
-            Backend/tests/markupConfig.test.js \
-            Backend/tests/providerLogos.test.js \
-            FUNSUB-LOGO-FILENAME-MAP.txt \
-            admin-system.html \
-            airtime.html \
-            betting.html \
-            cable.html \
-            dashboard.html \
-            data.html \
+            pricing.html \
             images/providers/dstv.png \
-            images/providers/flutterwave.png \
             images/providers/gotv.png \
-            images/providers/livescorebet.png \
-            images/providers/msport.png \
-            images/providers/showmax.png \
             images/providers/startimes.png \
-            provider-logos.js \
-            sw.js \
-            transaction.html \
-            viewpin.html
+            images/providers/showmax.png \
+            images/providers/livescorebet.png \
+            images/providers/msport.png
 
           git diff --cached --check
 
           if git diff --cached --quiet; then
-            echo "Amendments are already up to date."
+            echo "Pricing amendments are already applied."
             exit 0
           fi
 
-          git commit -m "Fix service markup band saving and provider logos"
+          git commit -m "Fix pricing cable and betting logos and hide gateway label"
 
           git push origin HEAD:main
-
-      - name: Trigger Render deployment if a deploy hook is configured
-        shell: bash
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          set -euo pipefail
-
-          if [[ -n "${RENDER_DEPLOY_HOOK_URL:-}" ]]; then
-            curl --fail --silent --show-error \
-              --retry 2 --retry-delay 3 --max-time 60 \
-              -X POST "$RENDER_DEPLOY_HOOK_URL"
-
-            echo "Render deployment hook triggered."
-          else
-            echo "No Render deploy hook configured."
-            echo "Ensure Render Auto-Deploy is enabled for main, or deploy the backend manually."
-          fi
