@@ -1,23 +1,24 @@
 
-name: Apply FunSub Pricing Logos and User-View Fix
+name: Extract FunSub Electricity Pricing Logos Fix
 
 on:
   workflow_dispatch:
+
   push:
     branches:
       - main
     paths:
-      - "FunSub-Pricing-Logos-User-View-Fix.zip"
+      - "FunSub-Pricing-Electricity-Logos-Fix.zip"
 
 permissions:
   contents: write
 
 concurrency:
-  group: funsub-pricing-logos-fix-${{ github.ref }}
+  group: funsub-electricity-pricing-fix-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  apply-pricing-fix:
+  extract-electricity-logos:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +28,12 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Validate and extract the targeted ZIP
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate and extract amendment ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -39,50 +45,66 @@ jobs:
           import stat
           import tempfile
 
-          archive_path = Path("FunSub-Pricing-Logos-User-View-Fix.zip")
+          zip_path = Path(
+              "FunSub-Pricing-Electricity-Logos-Fix.zip"
+          )
 
-          if not archive_path.is_file() or archive_path.stat().st_size == 0:
-              raise SystemExit("Pricing amendment ZIP is missing.")
+          if not zip_path.is_file() or zip_path.stat().st_size == 0:
+              raise SystemExit("Electricity logo ZIP not found.")
 
-          expected = {
-              "pricing.html",
-              "images/providers/dstv.png",
-              "images/providers/gotv.png",
-              "images/providers/startimes.png",
-              "images/providers/showmax.png",
-              "images/providers/livescorebet.png",
-              "images/providers/msport.png",
-          }
+          providers = [
+              "ikedc",
+              "ekedc",
+              "aedc",
+              "kedco",
+              "phedc",
+              "ibedc",
+              "kaedco",
+              "jedc",
+              "eedc",
+              "bedc",
+              "aba",
+              "yedc",
+          ]
 
-          with ZipFile(archive_path, "r") as archive:
-              bad_file = archive.testzip()
+          expected = {"pricing.html", "sw.js"}
 
-              if bad_file:
-                  raise SystemExit(f"ZIP integrity failed: {bad_file}")
+          expected.update(
+              f"images/providers/{provider}.png"
+              for provider in providers
+          )
+
+          with ZipFile(zip_path, "r") as archive:
+
+              if archive.testzip() is not None:
+                  raise SystemExit("ZIP integrity check failed.")
 
               entries = archive.infolist()
               names = [entry.filename for entry in entries]
 
               if len(names) != len(set(names)):
-                  raise SystemExit("Duplicate paths found in ZIP.")
+                  raise SystemExit("Duplicate ZIP paths detected.")
 
-              if set(names) != expected:
+              actual = set(names)
+
+              if actual != expected:
                   raise SystemExit(
-                      f"Missing files: {sorted(expected - set(names))}\n"
-                      f"Unexpected files: {sorted(set(names) - expected)}"
+                      f"Missing: {sorted(expected - actual)}\n"
+                      f"Unexpected: {sorted(actual - expected)}"
                   )
 
               for entry in entries:
-                  relative = PurePosixPath(entry.filename)
+                  path = PurePosixPath(entry.filename)
 
-                  if relative.is_absolute() or ".." in relative.parts:
-                      raise SystemExit(f"Unsafe path: {entry.filename}")
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(
+                          f"Unsafe ZIP path: {entry.filename}"
+                      )
 
                   if stat.S_ISLNK(entry.external_attr >> 16):
-                      raise SystemExit("Symbolic links are not allowed.")
-
-                  if entry.is_dir():
-                      raise SystemExit("Unexpected directory entry.")
+                      raise SystemExit(
+                          f"Symbolic link rejected: {entry.filename}"
+                      )
 
               with tempfile.TemporaryDirectory() as temp:
                   staging = Path(temp)
@@ -93,7 +115,9 @@ jobs:
                       destination = Path.cwd() / relative
 
                       if not source.is_file():
-                          raise SystemExit(f"Missing extracted file: {relative}")
+                          raise SystemExit(
+                              f"Missing extracted file: {relative}"
+                          )
 
                       destination.parent.mkdir(
                           parents=True,
@@ -102,19 +126,23 @@ jobs:
 
                       shutil.copy2(source, destination)
 
-          for provider in (
-              "dstv", "gotv", "startimes",
-              "showmax", "livescorebet", "msport"
-          ):
-              image = Path("images/providers") / f"{provider}.png"
+          # Verify all electricity logos are valid PNG files.
+          for provider in providers:
+              image = Path(
+                  f"images/providers/{provider}.png"
+              )
 
               if not image.is_file():
-                  raise SystemExit(f"Missing logo: {image}")
+                  raise SystemExit(
+                      f"Missing electricity logo: {provider}"
+                  )
 
               if image.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-                  raise SystemExit(f"Invalid PNG: {image}")
+                  raise SystemExit(
+                      f"Invalid PNG: {provider}"
+                  )
 
-          print("All pricing files and logos extracted successfully.")
+          print("All 12 electricity logos extracted successfully.")
           PY
 
       - name: Validate pricing page JavaScript
@@ -128,8 +156,26 @@ jobs:
           import subprocess
           import tempfile
 
-          page = Path("pricing.html")
-          source = page.read_text(encoding="utf-8")
+          source = Path("pricing.html").read_text(
+              encoding="utf-8"
+          )
+
+          providers = [
+              "ikedc", "ekedc", "aedc", "kedco",
+              "phedc", "ibedc", "kaedco", "jedc",
+              "eedc", "bedc", "aba", "yedc"
+          ]
+
+          for provider in providers:
+              expected = (
+                  f"images/providers/{provider}.png?"
+                  "v=20261212-electricity-pricing-1"
+              )
+
+              if expected not in source:
+                  raise SystemExit(
+                      f"Pricing page logo reference missing: {provider}"
+                  )
 
           scripts = re.findall(
               r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
@@ -160,17 +206,16 @@ jobs:
               finally:
                   script_path.unlink(missing_ok=True)
 
-          if '`${totalPlans} Plans · ${selected.provider' in source:
-              raise SystemExit(
-                  "Internal gateway name is still exposed."
-              )
-
-          print("Pricing page validation passed.")
+          print("Pricing page and electricity logos validated.")
           PY
 
+      - name: Validate service worker
+        run: |
+          set -euo pipefail
+          node --check sw.js
           git diff --check
 
-      - name: Commit and push pricing amendments
+      - name: Commit and push amendments
         shell: bash
         run: |
           set -euo pipefail
@@ -179,22 +224,27 @@ jobs:
           git config user.email \
             "41898282+actions[bot]@users.noreply.github.com"
 
-          git add -- \
-            pricing.html \
-            images/providers/dstv.png \
-            images/providers/gotv.png \
-            images/providers/startimes.png \
-            images/providers/showmax.png \
-            images/providers/livescorebet.png \
-            images/providers/msport.png
+          git add -- pricing.html sw.js \
+            images/providers/ikedc.png \
+            images/providers/ekedc.png \
+            images/providers/aedc.png \
+            images/providers/kedco.png \
+            images/providers/phedc.png \
+            images/providers/ibedc.png \
+            images/providers/kaedco.png \
+            images/providers/jedc.png \
+            images/providers/eedc.png \
+            images/providers/bedc.png \
+            images/providers/aba.png \
+            images/providers/yedc.png
 
           git diff --cached --check
 
           if git diff --cached --quiet; then
-            echo "Pricing amendments are already applied."
+            echo "Electricity logos are already updated."
             exit 0
           fi
 
-          git commit -m "Fix pricing cable and betting logos and hide gateway label"
+          git commit -m "Fix electricity provider logos on pricing page"
 
           git push origin HEAD:main
