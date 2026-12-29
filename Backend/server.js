@@ -2193,7 +2193,14 @@ async function processServicePayment(req, res, serviceType, serviceName) {
         },
       };
 
-      description = `${serviceName} - ${selectedPlan.name}`;
+      // Keep the provider's original plan name/price in internal metadata for
+      // provider processing, but do not expose MySubWallet's base price in the
+      // customer-facing transaction description. The transaction amount above
+      // remains the server-calculated final price after markup.
+      const customerPlanName = providerName === "mysubwallet"
+        ? removeEmbeddedProviderPrice(selectedPlan.name)
+        : selectedPlan.name;
+      description = `${serviceName} - ${customerPlanName}`;
     }
 
     if (!pricing) {
@@ -8251,6 +8258,31 @@ function toNetworkId(value) {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+function getDataPlanDescription(plan) {
+  const meta = plan?.meta && typeof plan.meta === "object" ? plan.meta : {};
+  const planName = String(plan?.name || plan?.plan_name || "").trim().toLowerCase();
+  const candidates = [
+    plan?.description, plan?.plan_description, plan?.data_description,
+    plan?.description_text, plan?.desc, plan?.details, plan?.benefits,
+    meta.plan_description, meta.data_description, meta.description_text,
+    meta.description, meta.desc, meta.details, meta.benefits,
+  ];
+
+  for (const value of candidates) {
+    if (typeof value !== "string") continue;
+    const description = value.trim();
+    if (description && description.toLowerCase() !== planName) return description;
+  }
+  return "";
+}
+
+function removeEmbeddedProviderPrice(planName) {
+  return String(planName || "")
+    .replace(/\s*=\s*(?:(?:₦|NGN|N)\s*[\d,]+(?:\.\d{1,2})?|[\d,]+\.\d{2})/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function getNetworkServiceId(networkId, providerName = "iacafe") {
   const iacafeMap = {
     1: 'mtn',
@@ -8377,6 +8409,7 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
           return {
             id: planId,
             name: plan.name ?? plan.plan_name ?? 'Budget Data Plan',
+            description: getDataPlanDescription(plan),
             rawPrice: Number(plan.price ?? plan.api_user_price ?? plan.amount ?? 0),
             availability: plan.availability ?? 'Available',
             source: 'budget-data',
@@ -8405,6 +8438,7 @@ app.get('/api/services/:serviceType/plans', requireAuth, async (req, res) => {
           return {
             id: planId,
             name: plan.name ?? plan.plan_name ?? plan.variation_name ?? plan.data_plan ?? 'Data Plan',
+            description: getDataPlanDescription(plan),
             rawPrice: Number(plan.rawPrice ?? plan.reseller_price ?? plan.price ?? plan.amount ?? 0),
             availability: plan.availability ?? plan.status ?? 'Available',
             source: 'regular',

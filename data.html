@@ -445,6 +445,10 @@
 .plan-card{min-width:0;min-height:112px;padding:14px 8px;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
 .plan-card strong{font-size:17px;line-height:1.2;font-weight:800}
 .plan-card span{font-size:14px;color:var(--muted)}
+.plan-card .plan-description-viewport{display:block;flex:0 0 auto;width:100%;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;line-height:1.3;color:var(--muted);text-align:center}
+.plan-card .plan-description-text{display:block;width:100%;white-space:nowrap;text-align:center;font-size:12px;color:var(--muted)}
+.plan-card .plan-description-viewport.is-overflowing .plan-description-text{display:inline-block;width:max-content;max-width:none;text-align:left;animation:plan-description-marquee var(--plan-description-duration,8s) linear infinite;will-change:transform}
+@keyframes plan-description-marquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 .plan-card b{font-size:18px;color:var(--gold);font-weight:800}
 .plan-card:hover,.plan-card:focus-visible,.plan-card.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
 .plan-card:active{transform:scale(.985)}
@@ -827,23 +831,72 @@
   let planLoadSequence = 0;
 
 
-  const DATA_CATEGORY_ORDER = ["SME", "SME 2", "Awuf", "Gifting", "Normal Data"];
+  const DATA_CATEGORY_ORDER = ["SME", "SME 2", "Awuf", "Gifting", "Social", "Normal Data"];
   const DATA_DURATION_ORDER = ["Daily", "Weekly", "Monthly"];
 
   function getDataCategory(plan) {
+    const meta = plan?.meta && typeof plan.meta === "object" ? plan.meta : {};
     const source = [
       plan?.category, plan?.category_name, plan?.categoryName,
       plan?.plan_category, plan?.planCategory, plan?.plan_type,
       plan?.planType, plan?.type, plan?.name, plan?.description,
-      plan?.network_type, plan?.networkType
+      plan?.network_type, plan?.networkType,
+      meta.category, meta.category_name, meta.categoryName,
+      meta.plan_category, meta.planCategory, meta.plan_type,
+      meta.planType, meta.type, meta.name, meta.description,
+      meta.network_type, meta.networkType
     ].filter(value => value !== undefined && value !== null).join(" ").toLowerCase();
 
+    if (/\bsocial\b/.test(source)) return "Social";
     if (/\bsme\s*2\b|\bsme2\b/.test(source)) return "SME 2";
     if (/\bsme\b/.test(source)) return "SME";
     if (/\bawuf\b|\bawoof\b/.test(source)) return "Awuf";
     if (/\bgifting\b|\bgift\s*data\b/.test(source)) return "Gifting";
     return "Normal Data";
   }
+
+  function getDataPlanDescription(plan) {
+    const meta = plan?.meta && typeof plan.meta === "object" ? plan.meta : {};
+    const planName = String(plan?.name || plan?.plan_name || "").trim().toLowerCase();
+    const candidates = [
+      plan?.description, plan?.plan_description, plan?.data_description,
+      plan?.description_text, plan?.desc, plan?.details, plan?.benefits,
+      meta.plan_description, meta.data_description, meta.description_text,
+      meta.description, meta.desc, meta.details, meta.benefits
+    ];
+
+    for (const value of candidates) {
+      if (typeof value !== "string") continue;
+      const description = value.trim();
+      if (description && description.toLowerCase() !== planName) return description;
+    }
+    return "";
+  }
+
+  function configurePlanDescriptionMarquee(viewport, text) {
+    const measure = () => {
+      viewport.classList.remove("is-overflowing");
+      viewport.style.removeProperty("--plan-description-duration");
+
+      const availableWidth = viewport.clientWidth;
+      const textWidth = text.scrollWidth;
+      if (availableWidth > 0 && textWidth > availableWidth + 2) {
+        // A moderate pixel-per-second speed keeps the complete sentence readable.
+        const durationSeconds = Math.max(6, Math.min(24, (availableWidth + textWidth) / 34));
+        viewport.style.setProperty("--plan-description-duration", `${durationSeconds.toFixed(2)}s`);
+        viewport.classList.add("is-overflowing");
+      }
+    };
+
+    requestAnimationFrame(measure);
+  }
+
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".plan-description-viewport").forEach(viewport => {
+      const text = viewport.querySelector(".plan-description-text");
+      if (text) configurePlanDescriptionMarquee(viewport, text);
+    });
+  });
 
   function getDataDurationDetails(plan) {
     const rawDuration = [
@@ -914,7 +967,22 @@
       const price = document.createElement("b");
       const finalPrice = Number(item.plan?.pricing?.finalPrice ?? item.plan?.rawPrice ?? item.plan?.price ?? 0);
       price.textContent = formatNaira(finalPrice);
-      card.append(name, duration, price);
+
+      const planDescription = getDataPlanDescription(item.plan);
+      if (planDescription) {
+        const descriptionViewport = document.createElement("div");
+        descriptionViewport.className = "plan-description-viewport";
+        descriptionViewport.setAttribute("aria-label", planDescription);
+        const descriptionText = document.createElement("span");
+        descriptionText.className = "plan-description-text";
+        descriptionText.textContent = planDescription;
+        descriptionViewport.appendChild(descriptionText);
+        card.append(name, duration, descriptionViewport, price);
+        configurePlanDescriptionMarquee(descriptionViewport, descriptionText);
+      } else {
+        // No description means no description element and therefore no reserved gap.
+        card.append(name, duration, price);
+      }
       card.addEventListener("click", () => {
         const select = document.getElementById("planSelect");
         select.selectedIndex = item.index + 1;
