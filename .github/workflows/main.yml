@@ -1,250 +1,56 @@
 
-name: Extract FunSub Electricity Pricing Logos Fix
+name: Apply FunSub Targeted Data Fixes
 
 on:
   workflow_dispatch:
 
-  push:
-    branches:
-      - main
-    paths:
-      - "FunSub-Pricing-Electricity-Logos-Fix.zip"
-
 permissions:
   contents: write
 
-concurrency:
-  group: funsub-electricity-pricing-fix-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  extract-electricity-logos:
+  apply-targeted-fixes:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+
+      - name: Confirm patch archive
+        run: |
+          test -f FunSub-Targeted-Data-Fixes.zip
+
+      - name: Extract requested files
+        run: unzip -o FunSub-Targeted-Data-Fixes.zip -d .
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Validate and extract amendment ZIP
-        shell: bash
+      - name: Validate JavaScript
+        run: node --check Backend/server.js
+
+      - name: Run backend tests
+        working-directory: Backend
         run: |
-          set -euo pipefail
+          npm install --no-package-lock --no-audit --no-fund
+          npm test
 
-          python3 - <<'PY'
-          from pathlib import Path, PurePosixPath
-          from zipfile import ZipFile
-          import shutil
-          import stat
-          import tempfile
-
-          zip_path = Path(
-              "FunSub-Pricing-Electricity-Logos-Fix.zip"
-          )
-
-          if not zip_path.is_file() or zip_path.stat().st_size == 0:
-              raise SystemExit("Electricity logo ZIP not found.")
-
-          providers = [
-              "ikedc",
-              "ekedc",
-              "aedc",
-              "kedco",
-              "phedc",
-              "ibedc",
-              "kaedco",
-              "jedc",
-              "eedc",
-              "bedc",
-              "aba",
-              "yedc",
-          ]
-
-          expected = {"pricing.html", "sw.js"}
-
-          expected.update(
-              f"images/providers/{provider}.png"
-              for provider in providers
-          )
-
-          with ZipFile(zip_path, "r") as archive:
-
-              if archive.testzip() is not None:
-                  raise SystemExit("ZIP integrity check failed.")
-
-              entries = archive.infolist()
-              names = [entry.filename for entry in entries]
-
-              if len(names) != len(set(names)):
-                  raise SystemExit("Duplicate ZIP paths detected.")
-
-              actual = set(names)
-
-              if actual != expected:
-                  raise SystemExit(
-                      f"Missing: {sorted(expected - actual)}\n"
-                      f"Unexpected: {sorted(actual - expected)}"
-                  )
-
-              for entry in entries:
-                  path = PurePosixPath(entry.filename)
-
-                  if path.is_absolute() or ".." in path.parts:
-                      raise SystemExit(
-                          f"Unsafe ZIP path: {entry.filename}"
-                      )
-
-                  if stat.S_ISLNK(entry.external_attr >> 16):
-                      raise SystemExit(
-                          f"Symbolic link rejected: {entry.filename}"
-                      )
-
-              with tempfile.TemporaryDirectory() as temp:
-                  staging = Path(temp)
-                  archive.extractall(staging)
-
-                  for relative in sorted(expected):
-                      source = staging / relative
-                      destination = Path.cwd() / relative
-
-                      if not source.is_file():
-                          raise SystemExit(
-                              f"Missing extracted file: {relative}"
-                          )
-
-                      destination.parent.mkdir(
-                          parents=True,
-                          exist_ok=True
-                      )
-
-                      shutil.copy2(source, destination)
-
-          # Verify all electricity logos are valid PNG files.
-          for provider in providers:
-              image = Path(
-                  f"images/providers/{provider}.png"
-              )
-
-              if not image.is_file():
-                  raise SystemExit(
-                      f"Missing electricity logo: {provider}"
-                  )
-
-              if image.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-                  raise SystemExit(
-                      f"Invalid PNG: {provider}"
-                  )
-
-          print("All 12 electricity logos extracted successfully.")
-          PY
-
-      - name: Validate pricing page JavaScript
-        shell: bash
+      - name: Commit updated files
         run: |
-          set -euo pipefail
-
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          import subprocess
-          import tempfile
-
-          source = Path("pricing.html").read_text(
-              encoding="utf-8"
-          )
-
-          providers = [
-              "ikedc", "ekedc", "aedc", "kedco",
-              "phedc", "ibedc", "kaedco", "jedc",
-              "eedc", "bedc", "aba", "yedc"
-          ]
-
-          for provider in providers:
-              expected = (
-                  f"images/providers/{provider}.png?"
-                  "v=20261212-electricity-pricing-1"
-              )
-
-              if expected not in source:
-                  raise SystemExit(
-                      f"Pricing page logo reference missing: {provider}"
-                  )
-
-          scripts = re.findall(
-              r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',
-              source,
-              re.IGNORECASE
-          )
-
-          for script in scripts:
-              if not script.strip():
-                  continue
-
-              with tempfile.NamedTemporaryFile(
-                  mode="w",
-                  suffix=".js",
-                  encoding="utf-8",
-                  delete=False
-              ) as handle:
-                  handle.write(script)
-                  script_path = Path(handle.name)
-
-              try:
-                  subprocess.run(
-                      ["node", "--check", str(script_path)],
-                      check=True,
-                      capture_output=True,
-                      text=True
-                  )
-              finally:
-                  script_path.unlink(missing_ok=True)
-
-          print("Pricing page and electricity logos validated.")
-          PY
-
-      - name: Validate service worker
-        run: |
-          set -euo pipefail
-          node --check sw.js
-          git diff --check
-
-      - name: Commit and push amendments
-        shell: bash
-        run: |
-          set -euo pipefail
-
           git config user.name "github-actions[bot]"
-          git config user.email \
-            "41898282+actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- pricing.html sw.js \
-            images/providers/ikedc.png \
-            images/providers/ekedc.png \
-            images/providers/aedc.png \
-            images/providers/kedco.png \
-            images/providers/phedc.png \
-            images/providers/ibedc.png \
-            images/providers/kaedco.png \
-            images/providers/jedc.png \
-            images/providers/eedc.png \
-            images/providers/bedc.png \
-            images/providers/aba.png \
-            images/providers/yedc.png
+          git add -- data.html Backend/server.js
 
-          git diff --cached --check
+          if git ls-files --error-unmatch FunSub-Targeted-Data-Fixes.zip >/dev/null 2>&1; then
+            git rm --cached --ignore-unmatch FunSub-Targeted-Data-Fixes.zip
+            rm -f FunSub-Targeted-Data-Fixes.zip
+          fi
 
           if git diff --cached --quiet; then
-            echo "Electricity logos are already updated."
+            echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "Fix electricity provider logos on pricing page"
-
-          git push origin HEAD:main
+          git commit -m "Fix data plan descriptions and Social category"
+          git push
