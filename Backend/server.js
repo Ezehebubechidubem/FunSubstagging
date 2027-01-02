@@ -8268,11 +8268,46 @@ function getDataPlanDescription(plan) {
     meta.description, meta.desc, meta.details, meta.benefits,
   ];
 
+  // Preserve an explicit provider description as the first choice.
   for (const value of candidates) {
     if (typeof value !== "string") continue;
     const description = value.trim();
     if (description && description.toLowerCase() !== planName) return description;
   }
+
+  // Some data providers expose a plan classification (for example,
+  // network_type=SOCIAL) but omit a separate description field. Use only
+  // those provider-supplied classification values as the display fallback.
+  const classificationFields = [
+    plan?.category, plan?.category_name, plan?.categoryName,
+    plan?.plan_category, plan?.planCategory, plan?.data_category,
+    plan?.dataCategory, plan?.plan_type, plan?.planType,
+    plan?.package_type, plan?.packageType, plan?.bundle_type,
+    plan?.bundleType, plan?.product_type, plan?.productType,
+    plan?.plan_class, plan?.planClass, plan?.network_type,
+    plan?.networkType, plan?.type, plan?.name, plan?.plan_name,
+    meta.category, meta.category_name, meta.categoryName,
+    meta.plan_category, meta.planCategory, meta.data_category,
+    meta.dataCategory, meta.plan_type, meta.planType,
+    meta.package_type, meta.packageType, meta.bundle_type,
+    meta.bundleType, meta.product_type, meta.productType,
+    meta.plan_class, meta.planClass, meta.network_type,
+    meta.networkType, meta.type, meta.name, meta.plan_name,
+  ];
+  const classification = classificationFields
+    .filter((value) => value !== undefined && value !== null)
+    .map((value) => String(value).replace(/[_-]+/g, " "))
+    .join(" ")
+    .toLowerCase();
+
+  if (/\bsocial\b/.test(classification)) return "Social Bundle";
+  if (/\bsme\s*2\b|\bsme2\b/.test(classification)) return "SME 2 Data";
+  if (/\bsme\b/.test(classification)) return "SME Data";
+  if (/\bawuf\b|\bawoof\b/.test(classification)) return "Awuf Data";
+  if (/\bgifting\b|\bgift\s*data\b/.test(classification)) return "Gifting Data";
+  if (/\bnormal\s*data\b/.test(classification)) return "Normal Data";
+
+  // No description or recognizable provider classification: leave blank.
   return "";
 }
 

@@ -446,9 +446,9 @@
 .plan-card strong{font-size:17px;line-height:1.2;font-weight:800}
 .plan-card span{font-size:14px;color:var(--muted)}
 .plan-card .plan-description-viewport{display:block;flex:0 0 auto;width:100%;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;line-height:1.3;color:var(--muted);text-align:center}
-.plan-card .plan-description-text{display:block;width:100%;white-space:nowrap;text-align:center;font-size:12px;color:var(--muted)}
+.plan-card .plan-description-text{display:block;width:100%;box-sizing:border-box;white-space:nowrap;text-align:center;font-size:12px;color:var(--muted)}
 .plan-card .plan-description-viewport.is-overflowing .plan-description-text{display:inline-block;width:max-content;max-width:none;text-align:left;animation:plan-description-marquee var(--plan-description-duration,8s) linear infinite;will-change:transform}
-@keyframes plan-description-marquee{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@keyframes plan-description-marquee{from{transform:translateX(var(--plan-description-start,-100%))}to{transform:translateX(var(--plan-description-end,100%))}}
 .plan-card b{font-size:18px;color:var(--gold);font-weight:800}
 .plan-card:hover,.plan-card:focus-visible,.plan-card.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px rgba(212,175,55,.16),0 8px 18px rgba(212,175,55,.10);outline:none}
 .plan-card:active{transform:scale(.985)}
@@ -836,16 +836,28 @@
 
   function getDataCategory(plan) {
     const meta = plan?.meta && typeof plan.meta === "object" ? plan.meta : {};
-    const source = [
+    const categoryFields = [
       plan?.category, plan?.category_name, plan?.categoryName,
-      plan?.plan_category, plan?.planCategory, plan?.plan_type,
-      plan?.planType, plan?.type, plan?.name, plan?.description,
+      plan?.plan_category, plan?.planCategory, plan?.data_category,
+      plan?.dataCategory, plan?.plan_type, plan?.planType,
+      plan?.package_type, plan?.packageType, plan?.bundle_type,
+      plan?.bundleType, plan?.product_type, plan?.productType,
+      plan?.plan_class, plan?.planClass, plan?.type,
       plan?.network_type, plan?.networkType,
+      plan?.name, plan?.plan_name, plan?.description,
       meta.category, meta.category_name, meta.categoryName,
-      meta.plan_category, meta.planCategory, meta.plan_type,
-      meta.planType, meta.type, meta.name, meta.description,
-      meta.network_type, meta.networkType
-    ].filter(value => value !== undefined && value !== null).join(" ").toLowerCase();
+      meta.plan_category, meta.planCategory, meta.data_category,
+      meta.dataCategory, meta.plan_type, meta.planType,
+      meta.package_type, meta.packageType, meta.bundle_type,
+      meta.bundleType, meta.product_type, meta.productType,
+      meta.plan_class, meta.planClass, meta.type,
+      meta.network_type, meta.networkType,
+      meta.name, meta.plan_name, meta.description
+    ];
+    const source = categoryFields
+      .filter(value => value !== undefined && value !== null)
+      .map(value => String(value).replace(/[_-]+/g, " "))
+      .join(" ").toLowerCase();
 
     if (/\bsocial\b/.test(source)) return "Social";
     if (/\bsme\s*2\b|\bsme2\b/.test(source)) return "SME 2";
@@ -858,18 +870,53 @@
   function getDataPlanDescription(plan) {
     const meta = plan?.meta && typeof plan.meta === "object" ? plan.meta : {};
     const planName = String(plan?.name || plan?.plan_name || "").trim().toLowerCase();
-    const candidates = [
+    const descriptionCandidates = [
       plan?.description, plan?.plan_description, plan?.data_description,
       plan?.description_text, plan?.desc, plan?.details, plan?.benefits,
       meta.plan_description, meta.data_description, meta.description_text,
       meta.description, meta.desc, meta.details, meta.benefits
     ];
 
-    for (const value of candidates) {
+    // Prefer the provider's actual description whenever one is supplied.
+    for (const value of descriptionCandidates) {
       if (typeof value !== "string") continue;
       const description = value.trim();
       if (description && description.toLowerCase() !== planName) return description;
     }
+
+    // Some providers supply the plan type/category instead of a separate
+    // description. Use that provider-supplied classification so customers can
+    // still identify Social, SME, Gifting and Awuf packages on the card.
+    const classificationFields = [
+      plan?.category, plan?.category_name, plan?.categoryName,
+      plan?.plan_category, plan?.planCategory, plan?.data_category,
+      plan?.dataCategory, plan?.plan_type, plan?.planType,
+      plan?.package_type, plan?.packageType, plan?.bundle_type,
+      plan?.bundleType, plan?.product_type, plan?.productType,
+      plan?.plan_class, plan?.planClass, plan?.network_type,
+      plan?.networkType, plan?.type, plan?.name, plan?.plan_name,
+      meta.category, meta.category_name, meta.categoryName,
+      meta.plan_category, meta.planCategory, meta.data_category,
+      meta.dataCategory, meta.plan_type, meta.planType,
+      meta.package_type, meta.packageType, meta.bundle_type,
+      meta.bundleType, meta.product_type, meta.productType,
+      meta.plan_class, meta.planClass, meta.network_type,
+      meta.networkType, meta.type, meta.name, meta.plan_name
+    ];
+    const classification = classificationFields
+      .filter(value => value !== undefined && value !== null)
+      .map(value => String(value).replace(/[_-]+/g, " "))
+      .join(" ").toLowerCase();
+
+    if (/\bsocial\b/.test(classification)) return "Social Bundle";
+    if (/\bsme\s*2\b|\bsme2\b/.test(classification)) return "SME 2 Data";
+    if (/\bsme\b/.test(classification)) return "SME Data";
+    if (/\bawuf\b|\bawoof\b/.test(classification)) return "Awuf Data";
+    if (/\bgifting\b|\bgift\s*data\b/.test(classification)) return "Gifting Data";
+    if (/\bnormal\s*data\b/.test(classification)) return "Normal Data";
+
+    // Do not invent a description when the provider supplied no description
+    // and no recognizable plan classification.
     return "";
   }
 
@@ -877,13 +924,20 @@
     const measure = () => {
       viewport.classList.remove("is-overflowing");
       viewport.style.removeProperty("--plan-description-duration");
+      viewport.style.removeProperty("--plan-description-start");
+      viewport.style.removeProperty("--plan-description-end");
 
       const availableWidth = viewport.clientWidth;
       const textWidth = text.scrollWidth;
       if (availableWidth > 0 && textWidth > availableWidth + 2) {
-        // A moderate pixel-per-second speed keeps the complete sentence readable.
-        const durationSeconds = Math.max(6, Math.min(24, (availableWidth + textWidth) / 34));
+        // Move the complete sentence left-to-right at a readable pixel speed.
+        // The sentence begins just outside the left edge and exits past the right edge.
+        const travelDistance = availableWidth + textWidth;
+        const pixelsPerSecond = 30;
+        const durationSeconds = Math.max(8, travelDistance / pixelsPerSecond);
         viewport.style.setProperty("--plan-description-duration", `${durationSeconds.toFixed(2)}s`);
+        viewport.style.setProperty("--plan-description-start", `${-textWidth}px`);
+        viewport.style.setProperty("--plan-description-end", `${availableWidth}px`);
         viewport.classList.add("is-overflowing");
       }
     };
